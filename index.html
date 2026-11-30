@@ -23,7 +23,7 @@ window.BN_ACT={arrel:"./",tornaAuto:true};
 // En tornar a l'app després de més de 10 minuts amagada: a la portada recarrega sola; dins d'un món, com que el nen pot
 // estar a mig test, només surt un avís amb un botó per actualitzar quan vulgui.
 (function(){
- const C=window.BN_ACT||{},ARREL=C.arrel||"./",VER="086c0ae0ef",KR="bn_act_recarrega",DEU=6e5;
+ const C=window.BN_ACT||{},ARREL=C.arrel||"./",VER="f9ed9c9d1b",KR="bn_act_recarrega",DEU=6e5;
  if(location.protocol==="file:"||VER.indexOf("__")===0||!window.fetch)return;
  let fet=0,amagat=0;
  const quan=f=>document.body?f():document.addEventListener("DOMContentLoaded",f);
@@ -1093,7 +1093,7 @@ footer small{display:block;margin-top:12px;font-size:12px;font-weight:600}
  </div>
 </div>
 
-<footer><b>★</b> Bona Nota · el progrés de cada nen es guarda amb el seu nom i PIN <b>★</b><br><a class="pares-lk" href="pares/">👨‍👩‍👧 famílies</a><a class="pares-lk" href="suggeriments/">✉️ suggeriments</a><a class="admin" href="admin/">🔐 admin</a><small class="bn-versio">versió 2.83.0</small></footer>
+<footer><b>★</b> Bona Nota · el progrés de cada nen es guarda amb el seu nom i PIN <b>★</b><br><a class="pares-lk" href="pares/">👨‍👩‍👧 famílies</a><a class="pares-lk" href="suggeriments/">✉️ suggeriments</a><a class="admin" href="admin/">🔐 admin</a><small class="bn-versio">versió 2.83.1</small></footer>
 
 <script src="sprites.js?v=90af40be"></script>
 <script>
@@ -2522,13 +2522,13 @@ document.querySelector(".hs-caixa").addEventListener("pointerdown",e=>{if(e.butt
  const TRIM_ACTIU=Math.max(1,...cs0.map(c=>+c.dataset.trimestre||1));
  let TRIM_SEL=0,MAT_SEL="",DECK_GRAN=false;
  function pintaTabs(){
-  const html=[1,2,3].map(t=>{
+  const html=`<button class="trim-bt" type="button" role="tab" data-trim="0" aria-selected="${TRIM_SEL===0}">🗂️ Tots <span class="tn">${cs0.length}</span></button>`+[1,2,3].map(t=>{
    const n=compt(t),act=t===TRIM_ACTIU,sel=TRIM_SEL===t;
    const ic=act?"🔥":n>0?"📚":"📅";
    const dis=n===0?" disabled":"";
    const txt=n>0?`${ic} ${TRIM_NOM[t]} <span class="tn">${n}</span>`:`${ic} ${TRIM_CURT[t]} · aviat`;
    return `<button class="trim-bt" type="button" role="tab" data-trim="${t}" aria-selected="${sel}"${dis}>${txt}</button>`;
-  }).join("")+`<button class="trim-bt" type="button" role="tab" data-trim="0" aria-selected="${TRIM_SEL===0}">🗂️ Tots <span class="tn">${cs0.length}</span></button>`;
+  }).join("");
   tBox.innerHTML=html;
   tBox.querySelectorAll("[data-trim]").forEach(b=>b.onclick=()=>{if(b.disabled)return;TRIM_SEL=+b.dataset.trim;MAT_SEL="";DECK_GRAN=false;pintaTabs();pintaMats();aplica()});
  }

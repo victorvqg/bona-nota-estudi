@@ -5,6 +5,11 @@ Com es numeren i com es puja una versió: apartat «Versions» del [README](READ
 
 Les versions fins a la 2.3.0 es van numerar després de publicar-les, a partir de l'historial de commits.
 
+## 2.83.1 · 2026-11-30
+
+### Canviat
+- **Portada (`index.html` · `n3017`):** mogut el botó **«🗂️ Tots»** al primer lloc de la barra de trimestres (abans de *1r Trimestre*, *2n Trimestre* i *3r T*).
+
 ## 2.83.0 · 2026-11-28
 
 ### Afegit
