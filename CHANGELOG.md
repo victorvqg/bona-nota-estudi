@@ -5,6 +5,14 @@ Com es numeren i com es puja una versió: apartat «Versions» del [README](READ
 
 Les versions fins a la 2.3.0 es van numerar després de publicar-les, a partir de l'historial de commits.
 
+## 2.86.0 · 2026-12-01
+
+### Afegit
+- **Popup d'invitació a Arkanoid amb control ON/OFF a `/admin/` (`n3020`):**
+  - Nou control **«🎮 Invitació a Arkanoid»** a `/admin/` (`Control ràpid`) amb interruptor **ON/OFF** d'1 clic i llindars editables (`Minuts` i `Estrelles ⭐`, per defecte `10 min` i `25 ⭐`), sincronitzat via `bn_admin_control` i `bn_estat_web` (`supabase/bn_control.sql`).
+  - Popup `#modalInvArkanoid` dins dels 10 mons amb captura atractiva del joc (`jocs/arkanoid/preview.webp`), respectant `docs/BON-US.md` (màx. 1 cop/dia, mai de nit ni a mitja pregunta/test, llindar ampliat en vigília) i retorn directe **`← Torna al món`** des de `/jocs/arkanoid/?retorn=<carpeta>`.
+  - Documentació SDD completa arxivada a `docs/superpowers/specs/2026-12-01-arkanoid-bonanota-pla-mestre.md` i `docs/superpowers/specs/2026-12-01-invitacio-arkanoid-pla-mestre.md`.
+
 ## 2.85.0 · 2026-12-01
 
 ### Afegit

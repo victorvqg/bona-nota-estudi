@@ -22,7 +22,7 @@ window.BN_ACT={arrel:"../../"};
 // En tornar a l'app després de més de 10 minuts amagada: a la portada recarrega sola; dins d'un món, com que el nen pot
 // estar a mig test, només surt un avís amb un botó per actualitzar quan vulgui.
 (function(){
- const C=window.BN_ACT||{},ARREL=C.arrel||"./",VER="dd0c2c8faa",KR="bn_act_recarrega",DEU=6e5;
+ const C=window.BN_ACT||{},ARREL=C.arrel||"./",VER="d5d00f801e",KR="bn_act_recarrega",DEU=6e5;
  if(location.protocol==="file:"||VER.indexOf("__")===0||!window.fetch)return;
  let fet=0,amagat=0;
  const quan=f=>document.body?f():document.addEventListener("DOMContentLoaded",f);
@@ -848,7 +848,7 @@ body.suau svg .fgL{animation:none!important;stroke-dashoffset:0}
 </header>
 <div id="avisNitWrap" class="avis-global-wrap"></div>
 <main id="app"></main>
-<div class="peu-pag"><a id="lkSugMon" href="../../suggeriments/?tipus=error" style="color:var(--gris);text-decoration:none;font-weight:700;font-size:12.5px;margin-right:10px">🐛 Has trobat un error?</a><small class="bn-versio">versió 2.85.0</small></div>
+<div class="peu-pag"><a id="lkSugMon" href="../../suggeriments/?tipus=error" style="color:var(--gris);text-decoration:none;font-weight:700;font-size:12.5px;margin-right:10px">🐛 Has trobat un error?</a><small class="bn-versio">versió 2.86.0</small></div>
 
 <script src="../../sprites.js?v=90af40be"></script>
 <script src="../../assets/bonanota-visuals.js?v=0b523622"></script>
@@ -1580,7 +1580,7 @@ const NIVELLS=[[0,"Aprenent","🐣"],[10,"Explorador","🧭"],[25,"Investigador"
 function nivell(p){let i=0;while(i<NIVELLS.length-1&&p>=NIVELLS[i+1][0])i++;const [min,nom,ic]=NIVELLS[i],seg=NIVELLS[i+1];
  return {n:i+1,nom,ic,min,seg,falten:seg?seg[0]-p:0,pc:seg?Math.round((p-min)*100/(seg[0]-min)):100}}
 let NIVPEND=null;
-function suma(n){if(MODE_TAST)return;const a=nivell(S.punts).n,t0=puntsTots();S.punts+=n;if(nivell(S.punts).n>a)NIVPEND=nivell(S.punts);
+function suma(n){if(MODE_TAST)return;const a=nivell(S.punts).n,t0=puntsTots();S.punts+=n;if(n>0&&S.nom&&typeof anotaEstudiAvui==="function")anotaEstudiAvui(0,n);if(nivell(S.punts).n>a)NIVPEND=nivell(S.punts);
  {const sp=Math.floor(puntsTots()/SUPER);if(sp>Math.floor(t0/SUPER)&&sp>superFetes())SUPPEND=sp}
  // d'on surt cada estrella: temes (i quin), jocs (i quin), examen, obertes, combo
  S.fonts=S.fonts||{};S.ftema=S.ftema||{};S.fjoc=S.fjoc||{};const [f,id]=FONT;S.fonts[f]=(S.fonts[f]||0)+n;
@@ -2071,7 +2071,7 @@ function cartaAlbum(){
  </section>`;
 }
 function inici(){
- marcaDia();aplicaSuau();
+ marcaDia();aplicaSuau();if(typeof comprovaInvitacioArkanoid==="function")setTimeout(()=>comprovaInvitacioArkanoid(true),300);
  const aprov=T.filter(t=>(millor(t.id)??0)>=APROVA).length, sp=seguentPendent();
  const res=resumGlobal(),nv=nivell(S.punts);
  const tastBar=MODE_TAST?`<div class="tast-bar" id="tastBanner"><div class="tast-txt"><b>👀 Estàs en mode tast anònim</b> · Cap estrella ni nom es guarda ni surt al rànquing. Tens obert el <b>Tema 1</b>, el <b>primer joc</b> i la <b>1a pregunta oberta</b>.</div><div class="tast-acc"><button class="btn verd btn-petit" type="button" id="btTastLogin" onclick="surtTast(false)">🔐 Entra amb nom i PIN</button><a class="btn sec btn-petit" href="../../?tast=1#mons" style="text-decoration:none">🚪 Altres mons</a></div></div>`:"";
@@ -2650,7 +2650,7 @@ let SEST=0,AMAGAT=0;const DESCANS_S=1500;
 function saltsDescans(){const e=diaEst();return Math.max(0,(e.ds_salts||0)-(e.ds_base||0))}
 const maxSaltsDescans=()=>esVigilia()?3:2;
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")AMAGAT=Date.now();else if(AMAGAT&&Date.now()-AMAGAT>5*60000)SEST=0});
-setInterval(()=>{if(MODE_TAST||document.visibilityState!=="visible"||!S.nom||document.querySelector(".descans"))return;SEST+=15;if(SEST>=DESCANS_S)descans()},15000);
+setInterval(()=>{if(MODE_TAST||document.visibilityState!=="visible"||!S.nom||document.querySelector(".descans"))return;SEST+=15;anotaEstudiAvui(15,0);comprovaInvitacioArkanoid(false);if(SEST>=DESCANS_S)descans()},15000);
 function descans(durada){aturaSeg();calla();const d=document.createElement("div");d.className="descans";let s=durada||300,jaFet=false;
  const salts=saltsDescans(),maxS=maxSaltsDescans(),potSaltar=salts<maxS;
  d.innerHTML=`<div style="font-size:64px">🧠</div><h2>Ja portes 25 minuts, ${S.nom}! Toca descans</h2><p>El cervell guarda millor el que has après si fas una pausa curta. Aixeca't i mou-te una mica:</p><ul><li>🚰 Beu un got d'aigua</li><li>🤸 Estira braços i esquena</li><li>👀 Mira lluny per la finestra</li></ul><div class="rel" id="dRel">${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}</div><div class="fila"><button class="btn verd" id="dTorna" disabled>Torno a estudiar ▶</button>${potSaltar?`<button class="btn sec" id="dSalta">Ara no, continuo</button>`:""}</div>${potSaltar?"":`<p class="desc-oblig" id="dOblig">🧘 Ja has ajornat el descans ${salts} vegades: ara toca fer els 5 minuts de pausa perquè el cervell guardi el que has estudiat.</p>`}`;
@@ -2658,6 +2658,40 @@ function descans(durada){aturaSeg();calla();const d=document.createElement("div"
  const t=setInterval(()=>{s--;const el=document.getElementById("dRel");if(!el){clearInterval(t);return}el.textContent=`${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`;if(s<=0){clearInterval(t);el.textContent="✅ Fet!";so("win");if(!jaFet){jaFet=true;const e=diaEst();e.ds_base=e.ds_salts||0;e.ds_fets=(e.ds_fets||0)+1;desa();registra("descans",{accio:"fet",salts,fase:faseActual()})}const b=document.getElementById("dTorna");b.disabled=false;b.focus()}},1000);
  const fi=()=>{clearInterval(t);d.remove();SEST=0};
  document.getElementById("dTorna").onclick=fi;const ds=document.getElementById("dSalta");if(ds)ds.onclick=()=>{const e=diaEst();e.ds_salts=(e.ds_salts||0)+1;const ns=saltsDescans();desa();registra("descans",{accio:"salta",salts:ns,fase:faseActual()});fi();SEST=DESCANS_S-600}}
+
+// ====================== INVITACIÓ A ARKANOID (PAUSA MERESCUDA · CONTROLABLE A /ADMIN/) ======================
+let ARK_CFG=(()=>{try{const c=JSON.parse(localStorage.getItem("bn_arkanoid_inv")||"null");if(c&&typeof c==="object")return {actiu:c.actiu!==false,min_min:Math.max(1,Math.min(60,+c.min_min||10)),min_pts:Math.max(1,Math.min(500,+c.min_pts||25))}}catch(e){}return {actiu:true,min_min:10,min_pts:25}})();
+let ARK_PENDENT=false;
+function estudiAvui(){const d=avui(),nom=(S.nom||"").trim().toLowerCase();try{const m=JSON.parse(localStorage.getItem("bn_estudi_avui")||"{}")||{};if(m.d===d&&m.n===nom)return m}catch(e){}return {d,n:nom,s:0,pts:0}}
+function anotaEstudiAvui(ds,dp){if(MODE_TAST||!S.nom)return;const e=estudiAvui();e.s=(+e.s||0)+(+ds||0);e.pts=(+e.pts||0)+(+dp||0);try{localStorage.setItem("bn_estudi_avui",JSON.stringify(e))}catch(x){}}
+function arkInvJaAvui(){const d=avui(),nom=(S.nom||"").trim().toLowerCase();try{return localStorage.getItem("bn_ark_inv_"+nom)===d}catch(e){return false}}
+function marcaArkInvAvui(){const nom=(S.nom||"").trim().toLowerCase();try{localStorage.setItem("bn_ark_inv_"+nom,avui())}catch(e){}}
+function carpetaMonActual(){const m=location.pathname.match(/\/([a-z0-9-]+\/[a-z0-9-]+)\/(?:index\.html)?$/i);return m?m[1]:""}
+function comprovaInvitacioArkanoid(enSegur){
+ if(MODE_TAST||!S.nom||!ARK_CFG.actiu||MON_TANCAT||esHoraNit()||arkInvJaAvui()||document.querySelector(".descans"))return false;
+ const e=estudiAvui(),vig=esVigilia();
+ const minM=vig?Math.max(ARK_CFG.min_min,15):ARK_CFG.min_min,minP=vig?Math.max(ARK_CFG.min_pts,40):ARK_CFG.min_pts;
+ if(e.s<minM*60||e.pts<minP)return false;
+ if(!enSegur){ARK_PENDENT=true;return false}
+ ARK_PENDENT=false;mostraInvitacioArkanoid(false,Math.max(minM,Math.round(e.s/60)),Math.max(minP,e.pts));return true;
+}
+function mostraInvitacioArkanoid(forca,mins,pts){
+ if(document.getElementById("modalInvArkanoid"))return;
+ if(!forca)marcaArkInvAvui();
+ aturaSeg();calla();
+ const mTxt=mins||ARK_CFG.min_min,pTxt=pts||ARK_CFG.min_pts,ret=carpetaMonActual();
+ const url=`../../jocs/arkanoid/${ret?`?retorn=${encodeURIComponent(ret)}`:""}`;
+ const d=document.createElement("div");d.className="descans";d.id="modalInvArkanoid";d.setAttribute("role","dialog");d.setAttribute("aria-modal","true");d.setAttribute("aria-labelledby","arkInvTit");
+ d.innerHTML=`<div style="position:relative;max-width:340px;width:92%;margin:0 auto 12px;border-radius:16px;overflow:hidden;border:2px solid #facc15;box-shadow:0 12px 32px rgba(0,0,0,.45),0 0 24px rgba(250,204,21,.28)"><img src="../../jocs/arkanoid/preview.webp" alt="Previsualització d'Arkanoid Bona Nota" style="display:block;width:100%;height:auto"><span style="position:absolute;top:8px;right:8px;padding:3px 9px;border-radius:999px;background:#0b1033dd;border:1px solid #facc15;color:#fef08a;font-size:11px;font-weight:900">🔫 Canó Làser +6s</span></div><h2 id="arkInvTit">Pausa arcade merescuda, ${S.nom||"Campió"}!</h2><p>Portes <b>${mTxt} minuts</b> estudiant i has sumat <b>+${pTxt} ⭐</b> avui! T'has guanyat una partida ràpida a <b>Arkanoid Bona Nota</b> amb el <b>🎓 Bonus d'Estudiant</b> activat.</p><p style="font-size:13.5px;opacity:.85">El teu progrés d'estudi queda guardat al núvol i podràs tornar a aquest món en un clic.</p><div class="fila" style="justify-content:center"><a class="btn verd" id="btArkInvJuga" href="${url}" style="text-decoration:none">🎮 Juga a Arkanoid ▶</a><button class="btn sec" type="button" id="btArkInvNo">📚 Continuo estudiant</button></div>`;
+ document.body.appendChild(d);so("coin");
+ if(!forca)registra("joc_inv",{joc:"arkanoid",accio:"mostra",m:mTxt,pts:pTxt});
+ const tanca=()=>{d.remove()};
+ document.getElementById("btArkInvJuga").onclick=()=>{desa();if(typeof nuvolPuja==="function")nuvolPuja();if(!forca)registra("joc_inv",{joc:"arkanoid",accio:"accepta"})};
+ document.getElementById("btArkInvNo").onclick=()=>{if(!forca)registra("joc_inv",{joc:"arkanoid",accio:"refusa"});tanca()};
+ const onEsc=ev=>{if(ev.key==="Escape"){document.removeEventListener("keydown",onEsc);tanca()}};
+ document.addEventListener("keydown",onEsc);
+ document.getElementById("btArkInvJuga").focus();
+}
 
 // ====================== EXAMEN DE VERITAT ======================
 // 10 preguntes de tots els temes, sense correcció fins al final; nota sobre 10; temps opcional (10 min).
@@ -4355,6 +4389,10 @@ function demoRescatVista(){
    rpc("bn_estat_web",{}).then(r=>{
     if(!r||typeof r!=="object")return;
     if(r.horari&&typeof r.horari==="object"){HOR_SRV=r.horari;if(!MODE_TAST&&!tastP)try{localStorage.setItem("bn_horari_web",JSON.stringify(r.horari))}catch(e){}}
+    if(r.arkanoid_inv&&typeof r.arkanoid_inv==="object"){
+     ARK_CFG={actiu:r.arkanoid_inv.actiu!==false,min_min:Math.max(1,Math.min(60,+r.arkanoid_inv.min_min||10)),min_pts:Math.max(1,Math.min(500,+r.arkanoid_inv.min_pts||25))};
+     if(!MODE_TAST&&!tastP)try{localStorage.setItem("bn_arkanoid_inv",JSON.stringify(ARK_CFG))}catch(e){}
+    }
     if(Array.isArray(r.mons_tancats)){
      if(!MODE_TAST&&!tastP)try{localStorage.setItem("bn_mons_tancats",JSON.stringify(r.mons_tancats))}catch(e){}
      MON_TANCAT_MANUAL=r.mons_tancats.includes(ASSIG.id);
@@ -4383,7 +4421,9 @@ function demoRescatVista(){
  if(S.nom&&jP){joc(jP);return}
  if(S.nom&&tP!==null&&T[+tP]){obre(+tP);return}
  if(S.nom&&vP){vista(vP);return}
- vista("inici")})();
+ vista("inici");
+ if(new URLSearchParams(location.search).get("demoInvArk")==="1"){setTimeout(()=>mostraInvitacioArkanoid(true,ARK_CFG.min_min,ARK_CFG.min_pts),150)}
+ else if(ARK_PENDENT){setTimeout(()=>comprovaInvitacioArkanoid(true),350)}})();
 </script>
 </body>
 </html>

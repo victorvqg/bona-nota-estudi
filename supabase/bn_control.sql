@@ -17,7 +17,8 @@ revoke all on bn_priv.examens from public, anon, authenticated;
 insert into bn_priv.config(clau, valor)
 values
   ('xat_horari', '{"actiu":false,"tanca_mons":false,"tanca_h":"21:30","obre_h":"07:00","mons_tanca_h":"22:00","mons_obre_h":"08:00","mons_cap_actiu":false,"mons_cap_tanca_h":"23:00","mons_cap_obre_h":"09:00"}'),
-  ('mons', '{"tancats":[]}')
+  ('mons', '{"tancats":[]}'),
+  ('arkanoid_inv', '{"actiu":true,"min_min":10,"min_pts":25}')
 on conflict (clau) do nothing;
 
 -- 1. Configuració d'horari automàtic del xat i horari propi dels mons (amb valors per defecte segurs)
@@ -476,7 +477,29 @@ begin
 end $$;
 revoke all on function bn_priv.examens_propers() from public, anon, authenticated;
 
--- 5. RPC pública: estat de la web (mons tancats, estat del xat/horari, rànquing i exàmens propers, sense PIN)
+-- 4c. Configuració de la invitació a Arkanoid (ON/OFF i llindars de minuts + estrelles)
+create or replace function bn_priv.arkanoid_inv_cfg() returns jsonb
+language plpgsql stable set search_path = '' as $$
+declare
+  t text;
+  j jsonb;
+  v_min int;
+  v_pts int;
+begin
+  select c.valor into t from bn_priv.config c where c.clau = 'arkanoid_inv';
+  begin j := t::jsonb; exception when others then j := null; end;
+  if jsonb_typeof(j) is distinct from 'object' then j := '{}'::jsonb; end if;
+  begin v_min := (j->>'min_min')::int; exception when others then v_min := 10; end;
+  begin v_pts := (j->>'min_pts')::int; exception when others then v_pts := 25; end;
+  return jsonb_build_object(
+    'actiu',   case when j->>'actiu' in ('true', 'false') then (j->>'actiu')::boolean else true end,
+    'min_min', greatest(1, least(coalesce(v_min, 10), 60)),
+    'min_pts', greatest(1, least(coalesce(v_pts, 25), 500))
+  );
+end $$;
+revoke all on function bn_priv.arkanoid_inv_cfg() from public, anon, authenticated;
+
+-- 5. RPC pública: estat de la web (mons tancats, estat del xat/horari, rànquing, exàmens propers i invitació Arkanoid, sense PIN)
 create or replace function public.bn_estat_web() returns jsonb
 language plpgsql stable security definer set search_path = '' as $$
 declare
@@ -503,7 +526,8 @@ begin
     ),
     'mons_tancats', bn_priv.mons_tancats(),
     'ranquing', bn_priv.ranquing_cfg(),
-    'examens', bn_priv.examens_propers()
+    'examens', bn_priv.examens_propers(),
+    'arkanoid_inv', bn_priv.arkanoid_inv_cfg()
   );
 end $$;
 
@@ -528,6 +552,8 @@ declare
   rk jsonb;
   rk_in jsonb;
   rk_ps jsonb;
+  ark jsonb;
+  ark_in jsonb;
   t text;
   m int;
   mon_id text;
@@ -543,6 +569,7 @@ begin
   tancats := bn_priv.mons_tancats();
   ll := bn_priv.llindars_cfg();
   rk := bn_priv.ranquing_cfg();
+  ark := bn_priv.arkanoid_inv_cfg();
 
   if p_cfg is not null then
     if jsonb_typeof(p_cfg) <> 'object' then
@@ -824,6 +851,32 @@ begin
       values ('ranquing', rk::text)
       on conflict (clau) do update set valor = excluded.valor;
     end if;
+
+    -- I) Invitació a Arkanoid (ON/OFF i llindars de minuts + estrelles)
+    if p_cfg ? 'arkanoid_inv' then
+      ark_in := p_cfg->'arkanoid_inv';
+      if ark_in is null or jsonb_typeof(ark_in) <> 'object' then
+        raise exception 'arkanoid_inv ha de ser un objecte' using errcode = '22023';
+      end if;
+      if ark_in ? 'actiu' then
+        t := ark_in->>'actiu';
+        if t is null or t not in ('true', 'false') then
+          raise exception 'arkanoid_inv.actiu ha de ser true o false' using errcode = '22023';
+        end if;
+        ark := ark || jsonb_build_object('actiu', t::boolean);
+      end if;
+      if ark_in ? 'min_min' then
+        begin m := (ark_in->>'min_min')::int; exception when others then raise exception 'min_min ha de ser un enter' using errcode = '22023'; end;
+        ark := ark || jsonb_build_object('min_min', greatest(1, least(m, 60)));
+      end if;
+      if ark_in ? 'min_pts' then
+        begin m := (ark_in->>'min_pts')::int; exception when others then raise exception 'min_pts ha de ser un enter' using errcode = '22023'; end;
+        ark := ark || jsonb_build_object('min_pts', greatest(1, least(m, 500)));
+      end if;
+      insert into bn_priv.config(clau, valor)
+      values ('arkanoid_inv', ark::text)
+      on conflict (clau) do update set valor = excluded.valor;
+    end if;
   end if;
 
   en_horari := bn_priv.xat_en_horari_tancat((h->>'actiu')::boolean, h->>'tanca_h', h->>'obre_h', now());
@@ -850,7 +903,8 @@ begin
     ),
     'mons_tancats', tancats,
     'llindars', ll,
-    'ranquing', rk
+    'ranquing', rk,
+    'arkanoid_inv', ark
   );
 end $$;
 
