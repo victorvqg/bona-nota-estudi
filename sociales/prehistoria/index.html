@@ -22,7 +22,7 @@ window.BN_ACT={arrel:"../../"};
 // En tornar a l'app després de més de 10 minuts amagada: a la portada recarrega sola; dins d'un món, com que el nen pot
 // estar a mig test, només surt un avís amb un botó per actualitzar quan vulgui.
 (function(){
- const C=window.BN_ACT||{},ARREL=C.arrel||"./",VER="d5d00f801e",KR="bn_act_recarrega",DEU=6e5;
+ const C=window.BN_ACT||{},ARREL=C.arrel||"./",VER="4fdce66375",KR="bn_act_recarrega",DEU=6e5;
  if(location.protocol==="file:"||VER.indexOf("__")===0||!window.fetch)return;
  let fet=0,amagat=0;
  const quan=f=>document.body?f():document.addEventListener("DOMContentLoaded",f);
@@ -848,7 +848,7 @@ body.suau svg .fgL{animation:none!important;stroke-dashoffset:0}
 </header>
 <div id="avisNitWrap" class="avis-global-wrap"></div>
 <main id="app"></main>
-<div class="peu-pag"><a id="lkSugMon" href="../../suggeriments/?tipus=error" style="color:var(--gris);text-decoration:none;font-weight:700;font-size:12.5px;margin-right:10px">🐛 Has trobat un error?</a><small class="bn-versio">versió 2.86.0</small></div>
+<div class="peu-pag"><a id="lkSugMon" href="../../suggeriments/?tipus=error" style="color:var(--gris);text-decoration:none;font-weight:700;font-size:12.5px;margin-right:10px">🐛 Has trobat un error?</a><small class="bn-versio">versió 2.86.1</small></div>
 
 <script src="../../sprites.js?v=90af40be"></script>
 <script src="../../assets/bonanota-visuals.js?v=0b523622"></script>
@@ -2660,7 +2660,7 @@ function descans(durada){aturaSeg();calla();const d=document.createElement("div"
  document.getElementById("dTorna").onclick=fi;const ds=document.getElementById("dSalta");if(ds)ds.onclick=()=>{const e=diaEst();e.ds_salts=(e.ds_salts||0)+1;const ns=saltsDescans();desa();registra("descans",{accio:"salta",salts:ns,fase:faseActual()});fi();SEST=DESCANS_S-600}}
 
 // ====================== INVITACIÓ A ARKANOID (PAUSA MERESCUDA · CONTROLABLE A /ADMIN/) ======================
-let ARK_CFG=(()=>{try{const c=JSON.parse(localStorage.getItem("bn_arkanoid_inv")||"null");if(c&&typeof c==="object")return {actiu:c.actiu!==false,min_min:Math.max(1,Math.min(60,+c.min_min||10)),min_pts:Math.max(1,Math.min(500,+c.min_pts||25))}}catch(e){}return {actiu:true,min_min:10,min_pts:25}})();
+let ARK_CFG=(()=>{try{const c=JSON.parse(localStorage.getItem("bn_arkanoid_inv")||"null");if(c&&typeof c==="object")return {obert:c.obert!==false,actiu:c.actiu!==false,min_min:Math.max(1,Math.min(60,+c.min_min||10)),min_pts:Math.max(1,Math.min(500,+c.min_pts||25))}}catch(e){}return {obert:true,actiu:true,min_min:10,min_pts:25}})();
 let ARK_PENDENT=false;
 function estudiAvui(){const d=avui(),nom=(S.nom||"").trim().toLowerCase();try{const m=JSON.parse(localStorage.getItem("bn_estudi_avui")||"{}")||{};if(m.d===d&&m.n===nom)return m}catch(e){}return {d,n:nom,s:0,pts:0}}
 function anotaEstudiAvui(ds,dp){if(MODE_TAST||!S.nom)return;const e=estudiAvui();e.s=(+e.s||0)+(+ds||0);e.pts=(+e.pts||0)+(+dp||0);try{localStorage.setItem("bn_estudi_avui",JSON.stringify(e))}catch(x){}}
@@ -2668,7 +2668,7 @@ function arkInvJaAvui(){const d=avui(),nom=(S.nom||"").trim().toLowerCase();try{
 function marcaArkInvAvui(){const nom=(S.nom||"").trim().toLowerCase();try{localStorage.setItem("bn_ark_inv_"+nom,avui())}catch(e){}}
 function carpetaMonActual(){const m=location.pathname.match(/\/([a-z0-9-]+\/[a-z0-9-]+)\/(?:index\.html)?$/i);return m?m[1]:""}
 function comprovaInvitacioArkanoid(enSegur){
- if(MODE_TAST||!S.nom||!ARK_CFG.actiu||MON_TANCAT||esHoraNit()||arkInvJaAvui()||document.querySelector(".descans"))return false;
+ if(MODE_TAST||!S.nom||!ARK_CFG.obert||!ARK_CFG.actiu||MON_TANCAT||esHoraNit()||arkInvJaAvui()||document.querySelector(".descans"))return false;
  const e=estudiAvui(),vig=esVigilia();
  const minM=vig?Math.max(ARK_CFG.min_min,15):ARK_CFG.min_min,minP=vig?Math.max(ARK_CFG.min_pts,40):ARK_CFG.min_pts;
  if(e.s<minM*60||e.pts<minP)return false;
@@ -4390,7 +4390,7 @@ function demoRescatVista(){
     if(!r||typeof r!=="object")return;
     if(r.horari&&typeof r.horari==="object"){HOR_SRV=r.horari;if(!MODE_TAST&&!tastP)try{localStorage.setItem("bn_horari_web",JSON.stringify(r.horari))}catch(e){}}
     if(r.arkanoid_inv&&typeof r.arkanoid_inv==="object"){
-     ARK_CFG={actiu:r.arkanoid_inv.actiu!==false,min_min:Math.max(1,Math.min(60,+r.arkanoid_inv.min_min||10)),min_pts:Math.max(1,Math.min(500,+r.arkanoid_inv.min_pts||25))};
+     ARK_CFG={obert:r.arkanoid_inv.obert!==false,actiu:r.arkanoid_inv.actiu!==false,min_min:Math.max(1,Math.min(60,+r.arkanoid_inv.min_min||10)),min_pts:Math.max(1,Math.min(500,+r.arkanoid_inv.min_pts||25))};
      if(!MODE_TAST&&!tastP)try{localStorage.setItem("bn_arkanoid_inv",JSON.stringify(ARK_CFG))}catch(e){}
     }
     if(Array.isArray(r.mons_tancats)){
