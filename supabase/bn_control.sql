@@ -18,7 +18,7 @@ insert into bn_priv.config(clau, valor)
 values
   ('xat_horari', '{"actiu":false,"tanca_mons":false,"tanca_h":"21:30","obre_h":"07:00","mons_tanca_h":"22:00","mons_obre_h":"08:00","mons_cap_actiu":false,"mons_cap_tanca_h":"23:00","mons_cap_obre_h":"09:00"}'),
   ('mons', '{"tancats":[]}'),
-  ('arkanoid_inv', '{"obert":true,"actiu":true,"min_min":10,"min_pts":25}')
+  ('arkanoid_inv', '{"obert":true,"actiu":true,"anunci":true,"min_min":10,"min_pts":25}')
 on conflict (clau) do nothing;
 
 -- 1. Configuració d'horari automàtic del xat i horari propi dels mons (amb valors per defecte segurs)
@@ -494,6 +494,7 @@ begin
   return jsonb_build_object(
     'obert',   case when j->>'obert' in ('true', 'false') then (j->>'obert')::boolean else true end,
     'actiu',   case when j->>'actiu' in ('true', 'false') then (j->>'actiu')::boolean else true end,
+    'anunci',  case when j->>'anunci' in ('true', 'false') then (j->>'anunci')::boolean else true end,
     'min_min', greatest(1, least(coalesce(v_min, 10), 60)),
     'min_pts', greatest(1, least(coalesce(v_pts, 25), 500))
   );
@@ -872,6 +873,13 @@ begin
           raise exception 'arkanoid_inv.actiu ha de ser true o false' using errcode = '22023';
         end if;
         ark := ark || jsonb_build_object('actiu', t::boolean);
+      end if;
+      if ark_in ? 'anunci' then
+        t := ark_in->>'anunci';
+        if t is null or t not in ('true', 'false') then
+          raise exception 'arkanoid_inv.anunci ha de ser true o false' using errcode = '22023';
+        end if;
+        ark := ark || jsonb_build_object('anunci', t::boolean);
       end if;
       if ark_in ? 'min_min' then
         begin m := (ark_in->>'min_min')::int; exception when others then raise exception 'min_min ha de ser un enter' using errcode = '22023'; end;

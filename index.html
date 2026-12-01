@@ -23,7 +23,7 @@ window.BN_ACT={arrel:"./",tornaAuto:true};
 // En tornar a l'app després de més de 10 minuts amagada: a la portada recarrega sola; dins d'un món, com que el nen pot
 // estar a mig test, només surt un avís amb un botó per actualitzar quan vulgui.
 (function(){
- const C=window.BN_ACT||{},ARREL=C.arrel||"./",VER="85f68fdd98",KR="bn_act_recarrega",DEU=6e5;
+ const C=window.BN_ACT||{},ARREL=C.arrel||"./",VER="5717580142",KR="bn_act_recarrega",DEU=6e5;
  if(location.protocol==="file:"||VER.indexOf("__")===0||!window.fetch)return;
  let fet=0,amagat=0;
  const quan=f=>document.body?f():document.addEventListener("DOMContentLoaded",f);
@@ -738,6 +738,23 @@ h1 span{display:inline-block}
 .np-pop p b{color:#fff}.np-ex{letter-spacing:2px;color:var(--groc)!important}
 .np-pop input{font:inherit;font-weight:900;font-size:22px;text-align:center;color:#1e1b4b;background:#fff;border:3px solid #c7d2fe;border-radius:14px;padding:11px 8px}
 .np-pop input:focus{outline:none;border-color:#facc15;box-shadow:0 0 0 4px #facc1555}
+.ark-pop{position:fixed;inset:0;z-index:65;background:#020617e8;backdrop-filter:blur(5px);display:flex;padding:14px;overflow:auto}
+.ark-pop[hidden]{display:none}
+.ark-box{margin:auto;max-width:440px;width:100%;background:linear-gradient(180deg,#111842,#0b1033);border:2px solid #facc15;border-radius:22px;padding:18px 18px 20px;box-shadow:0 20px 50px rgba(0,0,0,.65),0 0 28px rgba(250,204,21,.22);text-align:center;color:#e0e7ff}
+.ark-img{position:relative;max-width:340px;width:100%;margin:0 auto 14px;border-radius:14px;overflow:hidden;border:2px solid #facc15;box-shadow:0 10px 26px rgba(0,0,0,.45)}
+.ark-img img{display:block;width:100%;height:auto}
+.ark-tag{position:absolute;top:8px;right:8px;padding:4px 10px;border-radius:999px;background:#0b1033dd;border:1px solid #facc15;color:#fef08a;font-size:11px;font-weight:900;letter-spacing:.4px}
+.ark-box h2{margin:0 0 10px;font-family:'Press Start 2P',monospace;font-size:13.5px;line-height:1.55;color:var(--groc)}
+.ark-box p{margin:0 0 10px;font-size:14.5px;font-weight:700;line-height:1.45;color:#e0e7ff}
+.ark-box p b{color:#fff}
+.ark-llista{margin:10px 0 12px;padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.06);border:1px solid rgba(250,204,21,.28);text-align:left;list-style:none;display:grid;gap:8px;font-size:14px;line-height:1.4;font-weight:700;color:#e0e7ff}
+.ark-llista b{color:#fef08a}
+.ark-nota{font-size:12.5px!important;opacity:.82;margin-bottom:14px!important}
+.ark-acc{display:flex;flex-direction:column;gap:8px;align-items:stretch}
+.ark-ok{font:inherit;font-weight:900;font-size:15px;padding:12px 16px;border-radius:14px;border:0;cursor:pointer;background:linear-gradient(180deg,#4ade80,#16a34a);color:#052e16;box-shadow:0 4px 0 #14532d}
+.ark-ok:active{transform:translateY(2px);box-shadow:0 2px 0 #14532d}
+.ark-tard{font:inherit;font-weight:800;font-size:13.5px;padding:9px 14px;border-radius:12px;border:1px solid rgba(199,210,254,.35);background:transparent;color:#c7d2fe;cursor:pointer}
+@media(prefers-reduced-motion:reduce){.ark-pop{backdrop-filter:none}.ark-ok:active{transform:none}}
 .np-ara{font:inherit;font-weight:800;font-size:14px;color:#c7d2fe;background:none;border:1px solid #ffffff40;border-radius:999px;padding:8px 14px;cursor:pointer}
 .np-ara[hidden]{display:none}
 .en-camps input:focus{outline:none;border-color:#facc15;box-shadow:0 0 0 4px #facc1555}
@@ -919,6 +936,7 @@ footer small{display:block;margin-top:12px;font-size:12px;font-weight:600}
    <li><b>👾 Boss del món</b>: el repte final de cada món.</li>
    <li><b>📊 Com vaig</b>: mira on encertes més, on et costa i què et toca repassar.</li>
    <li><b>🏆 Rànquing</b>: mira com vas amb la colla.</li>
+   <li id="introArkItem"><b>🕹️ Joc amagat (Arkanoid)</b>: no té botó al menú! Estudia <b id="introArkMin">10</b> minuts i suma <b id="introArkPts">+25 ⭐</b> avui dins els mons i apareixerà una invitació sorpresa.</li>
   </ul>
   <p class="peu-intro">Escriu el teu nom i el teu PIN per començar (o fes un <b>tast anònim sense compte</b> per provar un món per dins). Amb el PIN pots continuar des de qualsevol mòbil, tauleta o ordinador. <a href="pares/" style="color:var(--groc);font-weight:900">👨‍👩‍👧 Guia per a les famílies →</a></p>
  </div>
@@ -1093,7 +1111,7 @@ footer small{display:block;margin-top:12px;font-size:12px;font-weight:600}
  </div>
 </div>
 
-<footer><b>★</b> Bona Nota · el progrés de cada nen es guarda amb el seu nom i PIN <b>★</b><br><a class="pares-lk" href="pares/">👨‍👩‍👧 famílies</a><a class="pares-lk" href="suggeriments/">✉️ suggeriments</a><a class="admin" href="admin/">🔐 admin</a><small class="bn-versio">versió 2.87.1</small></footer>
+<footer><b>★</b> Bona Nota · el progrés de cada nen es guarda amb el seu nom i PIN <b>★</b><br><a class="pares-lk" href="pares/">👨‍👩‍👧 famílies</a><a class="pares-lk" href="suggeriments/">✉️ suggeriments</a><a class="admin" href="admin/">🔐 admin</a><small class="bn-versio">versió 2.88.0</small></footer>
 
 <script src="sprites.js?v=90af40be"></script>
 <script>
@@ -1148,7 +1166,35 @@ const bnSo=(()=>{let ctx=null,armat=false,tocat=false,volOn=true,mut=null;const 
 (function(){const c=document.getElementById('cel');let h='';for(let i=0;i<90;i++){const s=Math.random()<.15?4:Math.random()<.5?2:3;
  h+=`<i style="left:${Math.random()*100}%;top:${Math.random()*70}%;width:${s}px;height:${s}px;animation-delay:${(-Math.random()*3).toFixed(2)}s;animation-duration:${(2+Math.random()*3).toFixed(2)}s"></i>`}c.innerHTML=h})();
 // progrés guardat per cada assignatura (mateix navegador)
-let TAST_ACTIU=false,MOSTRA_FORM=false,HOR_PORTADA=null,EXAMENS_PORTADA={},ULT_ESTAT_PORTADA=0,MONS_TANCATS_MANUAL=new Set();
+let TAST_ACTIU=false,MOSTRA_FORM=false,HOR_PORTADA=null,EXAMENS_PORTADA={},ULT_ESTAT_PORTADA=0,MONS_TANCATS_MANUAL=new Set(),ARK_ESTAT_REBUT=false;
+let ARK_PORTADA=(()=>{try{const c=JSON.parse(localStorage.getItem('bn_arkanoid_inv')||'null');if(c&&typeof c==='object')return{obert:c.obert!==false,actiu:c.actiu!==false,anunci:c.anunci!==false,min_min:Math.max(1,Math.min(60,+c.min_min||10)),min_pts:Math.max(1,Math.min(500,+c.min_pts||25))}}catch(e){}return{obert:true,actiu:true,anunci:true,min_min:10,min_pts:25}})();
+function avuiPortada(){try{return new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Madrid'}).format(new Date())}catch(e){return new Date().toISOString().slice(0,10)}}
+function actualitzaIntroArk(){const el=document.getElementById('introArkItem');if(!el)return;el.hidden=!ARK_PORTADA.obert||!ARK_PORTADA.actiu;const m=document.getElementById('introArkMin'),p=document.getElementById('introArkPts');if(m)m.textContent=String(ARK_PORTADA.min_min);if(p)p.textContent=`+${ARK_PORTADA.min_pts} ⭐`}
+function esNitPortada(){const perm=(!window.BN_NO_LOG&&!/[?&]demo\b/.test(location.search)&&!/^file:/.test(location.protocol))||!!window.__bnHoraProva;if(!perm)return false;if(esMonsTancatsNitPortada())return true;const {tanca,obre}=horariNitPortada(),hm=araHmMadrid();return tanca<obre?(hm>=tanca&&hm<obre):(hm>=tanca||hm<obre)}
+function arkAnunciJaVistPortada(nom){const k=String(nom||'').trim().toLowerCase();if(!k)return true;const d=avuiPortada();try{if(localStorage.getItem('bn_ark_anunci_v1_'+k)==='1')return true;if(localStorage.getItem('bn_ark_anunci_dia_'+k)===d)return true;if(localStorage.getItem('bn_ark_inv_'+k)===d)return true}catch(e){}return false}
+function mostraAnunciArkanoidPortada(forca){
+ if(document.getElementById('modalAnunciArk'))return;
+ const nom=jugador(),k=String(nom||'').trim().toLowerCase(),prev=document.activeElement;
+ const mTxt=ARK_PORTADA.min_min||10,pTxt=ARK_PORTADA.min_pts||25;
+ const d=document.createElement('div');d.className='ark-pop';d.id='modalAnunciArk';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.setAttribute('aria-labelledby','arkAnunciTit');
+ d.innerHTML=`<div class="ark-box"><div class="ark-img"><img src="jocs/arkanoid/preview.webp" alt="Previsualització d'Arkanoid Bona Nota"><span class="ark-tag">🔒 JOC AMAGAT</span></div><h2 id="arkAnunciTit">HI HA UN JOC AMAGAT A BONA NOTA!</h2><p>Sabies que dins Bona Nota s'hi amaga <b>Arkanoid Bona Nota</b>? No el trobaràs a cap menú: només apareix quan te'l guanyes estudiant!</p><ul class="ark-llista"><li>📚 <b>1. Estudia</b> en qualsevol món (fitxes, tests, jocs o repàs).</li><li>⏱️ <b>2. Aguanta ${mTxt} minuts</b> i suma <b>+${pTxt} ⭐</b> avui.</li><li>🎮 <b>3. Espera la invitació sorpresa!</b> Apareixerà sola quan acabis un test o un joc, amb el teu avatar i el <b>🎓 Bonus d'Estudiant</b>.</li></ul><p class="ark-nota">Els dies abans d'un examen es demana una mica més d'estudi per ajudar-te a repassar bé.</p><div class="ark-acc"><button class="ark-ok" type="button" id="btArkAnunciOk">🚀 Entesos, anem a estudiar!</button><button class="ark-tard" type="button" id="btArkAnunciMesTard">Recorda-m'ho demà</button></div></div>`;
+ document.body.appendChild(d);document.body.classList.add('modal-obert');
+ const tanca=()=>{document.removeEventListener('keydown',onEsc);d.remove();document.body.classList.remove('modal-obert');if(prev&&prev.focus)prev.focus()};
+ const marcaVist=()=>{if(!forca&&k)try{localStorage.setItem('bn_ark_anunci_v1_'+k,'1')}catch(e){}};
+ const marcaDema=()=>{if(!forca&&k)try{localStorage.setItem('bn_ark_anunci_dia_'+k,avuiPortada())}catch(e){}};
+ const onEsc=ev=>{if(ev.key==='Escape'){marcaDema();tanca()}};
+ document.addEventListener('keydown',onEsc);
+ document.getElementById('btArkAnunciOk').onclick=()=>{marcaVist();tanca()};
+ document.getElementById('btArkAnunciMesTard').onclick=()=>{marcaDema();tanca()};
+ document.getElementById('btArkAnunciOk').focus();
+}
+function comprovaAnunciArkanoidPortada(){
+ const G=jugador();
+ if(!ARK_ESTAT_REBUT||tastActiu()||!G||MOSTRA_FORM||!ARK_PORTADA.obert||!ARK_PORTADA.actiu||!ARK_PORTADA.anunci||esNitPortada()||arkAnunciJaVistPortada(G))return false;
+ const hs=document.getElementById('hsPop'),np=document.getElementById('npPop');
+ if(document.getElementById('modalAnunciArk')||(hs&&!hs.hidden)||(np&&!np.hidden))return false;
+ mostraAnunciArkanoidPortada(false);return true;
+}
 try{const hw=JSON.parse(localStorage.getItem('bn_horari_web')||'null');if(hw&&typeof hw==='object')HOR_PORTADA=hw}catch(e){}
 try{const ew=JSON.parse(localStorage.getItem('bn_examens_web')||'null');if(ew&&typeof ew==='object'&&!Array.isArray(ew))EXAMENS_PORTADA=ew}catch(e){}
 function araDiaMadrid(){if(typeof window.__bnDiaProva==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(window.__bnDiaProva))return window.__bnDiaProva;
@@ -1362,7 +1408,8 @@ function iniciEntrada(){
  const dins=n=>{TAST_ACTIU=false;MOSTRA_FORM=false;try{sessionStorage.removeItem('bn_tast')}catch(e){}fixaUrlTast(false);
   try{localStorage.setItem('bn_jugador',n);const l=JSON.parse(localStorage.getItem('bn_noms_aparell')||'[]')||[];if(!l.some(x=>x.toLowerCase()===n.toLowerCase())){l.push(n);localStorage.setItem('bn_noms_aparell',JSON.stringify(l))}}catch(e){}
   pintaHola();const m=document.querySelector('main');m.classList.remove('ilumina');void m.offsetWidth;m.classList.add('ilumina');
-  setTimeout(()=>document.getElementById('tria').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'}),150)};
+  setTimeout(()=>document.getElementById('tria').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'}),150);
+  setTimeout(()=>comprovaAnunciArkanoidPortada(),550)};
  const desaPinP=(n,p)=>{const x=pinsP();x[n.trim().toLowerCase()]=p;try{localStorage.setItem('bn_pins',JSON.stringify(x))}catch(e){}};
  f.onsubmit=async e=>{e.preventDefault();let n=iN.value.trim().replace(/\s+/g,' ');if(!n)return err('Escriu el teu nom.');
   n=n.charAt(0).toUpperCase()+n.slice(1);
@@ -1451,9 +1498,18 @@ function iniciEntrada(){
    if(r.examens&&typeof r.examens==='object'&&!Array.isArray(r.examens)){EXAMENS_PORTADA=r.examens;if(!tastActiu())try{localStorage.setItem('bn_examens_web',JSON.stringify(r.examens))}catch(e){}}
    if(r.xat&&typeof r.xat.actiu==='boolean'&&typeof XAT==='object')XAT.actiu=r.xat.actiu;
    if(r.ranquing&&typeof r.ranquing==='object'&&typeof aplicaRkEstat==='function')aplicaRkEstat(r.ranquing,true);
+   if(r.arkanoid_inv&&typeof r.arkanoid_inv==='object'){
+    ARK_ESTAT_REBUT=true;
+    ARK_PORTADA={obert:r.arkanoid_inv.obert!==false,actiu:r.arkanoid_inv.actiu!==false,anunci:r.arkanoid_inv.anunci!==false,min_min:Math.max(1,Math.min(60,+r.arkanoid_inv.min_min||10)),min_pts:Math.max(1,Math.min(500,+r.arkanoid_inv.min_pts||25))};
+    if(!tastActiu())try{localStorage.setItem('bn_arkanoid_inv',JSON.stringify(ARK_PORTADA))}catch(e){}
+    actualitzaIntroArk();
+   }
    pintaAvisNitPortada();pintaAvisosMons();
+   if(ARK_ESTAT_REBUT)setTimeout(()=>comprovaAnunciArkanoidPortada(),350);
   }).catch(()=>{});
  };
+ actualitzaIntroArk();
+ if(new URLSearchParams(location.search).get('demoAnunciArk')==='1'){setTimeout(()=>mostraAnunciArkanoidPortada(true),150)}
  if(/^https?:/.test(location.protocol)&&!/[?&]demo\b/.test(location.search)){
   setTimeout(sincronitzaEstatPortada,0);
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){refrescaMonsTancatsPortada();pintaAvisNitPortada();if(Date.now()-ULT_ESTAT_PORTADA>20000)sincronitzaEstatPortada()}});

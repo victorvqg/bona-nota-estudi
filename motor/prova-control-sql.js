@@ -251,6 +251,26 @@ const ADM = ["admin@prova.cat", "contrasenya-de-prova"], DOLENTA = [ADM[0], "dol
     await db.exec("delete from bn_priv.examens");
   }
 
+  console.log("10) arkanoid_inv (obert, actiu, anunci, min_min, min_pts)");
+  {
+    const w0 = await val("select public.bn_estat_web()");
+    ok(w0.arkanoid_inv && w0.arkanoid_inv.obert === true && w0.arkanoid_inv.actiu === true && w0.arkanoid_inv.anunci === true && w0.arkanoid_inv.min_min === 10 && w0.arkanoid_inv.min_pts === 25,
+      "arkanoid_inv retorna valors inicials complets incloent anunci=true");
+
+    const d1 = await ctrl({ arkanoid_inv: { obert: true, actiu: true, anunci: false, min_min: 12, min_pts: 30 } });
+    ok(d1.arkanoid_inv.anunci === false && d1.arkanoid_inv.min_min === 12 && d1.arkanoid_inv.min_pts === 30,
+      "bn_admin_control permet desactivar anunci i ajustar min_min/min_pts");
+
+    const w1 = await val("select public.bn_estat_web()");
+    ok(w1.arkanoid_inv.anunci === false && w1.arkanoid_inv.min_min === 12 && w1.arkanoid_inv.min_pts === 30,
+      "bn_estat_web reflecteix anunci=false i els nous llindars");
+
+    ok(await falla("select public.bn_admin_control('prova1234', 'set', '{\"arkanoid_inv\":{\"anunci\":\"no\"}}'::jsonb)") !== null,
+      "arkanoid_inv.anunci rebutja valors no booleans");
+
+    await ctrl({ arkanoid_inv: { obert: true, actiu: true, anunci: true, min_min: 10, min_pts: 25 } });
+  }
+
   if (fallades) {
     console.error(`✗ ${fallades} errors de ${passades + fallades}`);
     process.exit(1);

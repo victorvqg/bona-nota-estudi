@@ -832,7 +832,7 @@ tr.ll-off td:first-child,tr.ll-off .ll-nums{opacity:.55}
 <script>
 // ====================== CONFIGURACIÓ ======================
 const DEMO=/[?&]demo\b/.test(location.search);
-const VERSIO_ADMIN="2.87.1";
+const VERSIO_ADMIN="2.88.0";
 window.addEventListener("error",e=>{const b=document.getElementById("errG");if(b){b.style.display="flex";b.textContent="⚠ Error del tauler (envia-ho a Claude): "+(e.message||e)+(e.lineno?" · línia "+e.lineno:"")}});
 window.addEventListener("unhandledrejection",e=>{const b=document.getElementById("errG");if(b){b.style.display="flex";b.textContent="⚠ Error del tauler (envia-ho a Claude): "+((e.reason&&e.reason.message)||e.reason)}});
 // a localhost, fora el service worker d'abans (si n'hi havia un de vell, podia deixar /admin en blanc)
@@ -3224,8 +3224,8 @@ function pintaControl(d){const el=$("#tCtrl");if(!el)return;el.removeAttribute("
  const tancats=new Set(aR(d.mons_tancats).map(x=>String(x).trim().toLowerCase()));
  const ms=(MONSL&&MONSL.length?MONSL:Object.entries(ASSIGS).map(([id,nom])=>({id,nom}))),nOb=ms.filter(m=>!tancats.has(m.id)).length;
  const pillX=!xatAct?`<span class="pill bad" id="ctrlXatEstat">malament · Tancat manualment</span>`:tancatH?`<span class="pill warn" id="ctrlXatEstat">avís · Tancat per horari (${minAHora(tancaM)}–${minAHora(obreM)})</span>`:`<span class="pill ok" id="ctrlXatEstat">bé · Obert ara${hAct?` (${minAHora(tancaM)})`:""}</span>`;
- const ark=oB(d.arkanoid_inv),arkOb=ark.obert!==false,arkAct=ark.actiu!==false,arkMin=Math.max(1,Math.min(60,+(ark.min_min||10)||10)),arkPts=Math.max(1,Math.min(500,+(ark.min_pts||25)||25));
- const pillArk=!arkOb?`<span class="pill bad" id="ctrlArkEstat">malament · 🔒 Paralitzat per l'Admin</span>`:arkAct?`<span class="pill ok" id="ctrlArkEstat">bé · Joc obert · Invitació (${arkMin} min · ${arkPts} ⭐)</span>`:`<span class="pill warn" id="ctrlArkEstat">avís · Joc obert · Invitació parada</span>`;
+ const ark=oB(d.arkanoid_inv),arkOb=ark.obert!==false,arkAct=ark.actiu!==false,arkAn=ark.anunci!==false,arkMin=Math.max(1,Math.min(60,+(ark.min_min||10)||10)),arkPts=Math.max(1,Math.min(500,+(ark.min_pts||25)||25));
+ const pillArk=!arkOb?`<span class="pill bad" id="ctrlArkEstat">malament · 🔒 Paralitzat per l'Admin</span>`:arkAct?`<span class="pill ok" id="ctrlArkEstat">bé · Joc obert · Invitació (${arkMin} min · ${arkPts} ⭐)${arkAn?"":" · Anunci OFF"}</span>`:`<span class="pill warn" id="ctrlArkEstat">avís · Joc obert · Invitació parada</span>`;
  const capEt=monsEnCap?" · ds/dg":"";
  el.innerHTML=`<div class="ctrl-grid">
   <div class="ctrl-box ctrl-xat">
@@ -3251,6 +3251,7 @@ function pintaControl(d){const el=$("#tCtrl");if(!el)return;el.removeAttribute("
      <button class="btn sec petit" type="submit" id="ctrlArkDesa"${nd}>Desa</button>
     </form>
     <button class="sw" type="button" role="switch" id="ctrlArkSw" aria-label="Activa o desactiva la invitació a Arkanoid" aria-checked="${arkAct}"${nd}><i></i><span>${arkAct?"Invitació ON":"Invitació OFF"}</span></button>
+    <button class="sw" type="button" role="switch" id="ctrlArkAnunciSw" aria-label="Activa o desactiva l'anunci inicial del joc amagat" aria-checked="${arkAn}"${nd}><i></i><span>${arkAn?"Anunci ON":"Anunci OFF"}</span></button>
     <button class="linkb" type="button" id="ctrlArkAct">${ic("joc")}Activitat ${ic("endavant")}</button>
    </div>
   </div>
@@ -3288,11 +3289,12 @@ function pintaControl(d){const el=$("#tCtrl");if(!el)return;el.removeAttribute("
   e.preventDefault();
   const v=llegeixArk(true);if(!v)return;
   const b=$("#ctrlArkDesa");if(b){b.disabled=true;b.textContent="Desant…"}
-  await ctrlCanvia({arkanoid_inv:{obert:arkOb,actiu:arkAct,min_min:v.mm,min_pts:v.mp}},`Arkanoid desat: ${v.mm} min · ${v.mp} ⭐`);
+  await ctrlCanvia({arkanoid_inv:{obert:arkOb,actiu:arkAct,anunci:arkAn,min_min:v.mm,min_pts:v.mp}},`Arkanoid desat: ${v.mm} min · ${v.mp} ⭐`);
   const b2=$("#ctrlArkDesa");if(b2&&b2.disabled){b2.disabled=false;marcaArkBrut()}
  };
- $("#ctrlArkJocSw").onclick=()=>{const v=llegeixArk(false);ctrlCanvia({arkanoid_inv:{obert:!arkOb,actiu:arkAct,min_min:v.mm,min_pts:v.mp}},arkOb?"🔒 Arkanoid paralitzat per l'Admin":"🎮 Arkanoid obert de nou ✓")};
- $("#ctrlArkSw").onclick=()=>{const v=llegeixArk(false);ctrlCanvia({arkanoid_inv:{obert:arkOb,actiu:!arkAct,min_min:v.mm,min_pts:v.mp}},arkAct?"Invitació a Arkanoid desactivada":"Invitació a Arkanoid activada ✓")};
+ $("#ctrlArkJocSw").onclick=()=>{const v=llegeixArk(false);ctrlCanvia({arkanoid_inv:{obert:!arkOb,actiu:arkAct,anunci:arkAn,min_min:v.mm,min_pts:v.mp}},arkOb?"🔒 Arkanoid paralitzat per l'Admin":"🎮 Arkanoid obert de nou ✓")};
+ $("#ctrlArkSw").onclick=()=>{const v=llegeixArk(false);ctrlCanvia({arkanoid_inv:{obert:arkOb,actiu:!arkAct,anunci:arkAn,min_min:v.mm,min_pts:v.mp}},arkAct?"Invitació a Arkanoid desactivada":"Invitació a Arkanoid activada ✓")};
+ $("#ctrlArkAnunciSw").onclick=()=>{const v=llegeixArk(false);ctrlCanvia({arkanoid_inv:{obert:arkOb,actiu:arkAct,anunci:!arkAn,min_min:v.mm,min_pts:v.mp}},arkAn?"Anunci inicial del joc amagat desactivat":"Anunci inicial del joc amagat activat ✓")};
  const btArkAct=$("#ctrlArkAct");if(btArkAct)btArkAct.onclick=()=>navega("sessions",{tab:"jocs"});
  $("#ctrlMonsObre").onclick=()=>ctrlCanvia({mons_tancats:[]},"Tots els mons activats");
  $("#ctrlMonsTanca").onclick=async()=>{if(await dialeg({titol:"Tancar tots els mons?",ok:"Sí, tanca'ls tots",icona:"llibre",cos:`<p>Tots els mons sortiran amb <b>🔒 TANCAT</b> a la portada i els nens no hi podran entrar fins que en tornis a activar algun.</p><p>Les estrelles del rànquing es mantenen intactes.</p>`}))ctrlCanvia({mons_tancats:ms.map(m=>m.id)},"Tots els mons tancats")};
@@ -3643,6 +3645,7 @@ async function vistaMissatgesNen(cos,tok){
  const {mTM,mOM,capActiu:hCap,capTM,capOM}=monsHorariEfectiu(hor);
  const tH=minAHora(tM),oH=minAHora(oM),mTH=minAHora(mTM),mOH=minAHora(mOM),cTH=minAHora(capTM),cOH=minAHora(capOM),tVigH=tM>=1080&&tM<=1409?minAHora(tM+30):"22:00";
  const estCred=nN(xc&&xc.est_credit)||10,maxDia=nN(xc&&xc.max_dia)||5;
+ const ark=oB(ctrl&&ctrl.arkanoid_inv),arkOb=ark.obert!==false,arkAct=ark.actiu!==false,arkAn=ark.anunci!==false,arkMin=Math.max(1,Math.min(60,+(ark.min_min||10)||10)),arkPts=Math.max(1,Math.min(500,+(ark.min_pts||25)||25));
  const CATS=[["tots","Tots"],["nit","🌙 Nit i horari"],["pauses","⏳ Pauses i temps"],["pla","📅 Pla i vigília"],["anims","💛 Ànims i ajuda"],["xat","💬 Xat i privacitat"]];
  const EF={
   acompanya:["ok","🟢 Només avisa (no bloqueja)"],
@@ -3675,6 +3678,14 @@ async function vistaMissatgesNen(cos,tok){
    prev:`⏳ <b>Ja portes 60 minuts avui, Pau!</b> Per avui ja està molt bé: si vols anar plegant, demà ho recordaràs encara millor. <div class="mn-bts"><span class="mn-bt sec">Entesos ✓</span></div>`,
    quan:`Un sol cop al dia en arribar a <b>60 minuts</b> acumulats el mateix dia en aquell món (o <b>120 minuts</b> si és vigília d'examen). No bloqueja l'estudi.`,
    perque:`Premiar l'esforç fet i evitar maratons innecessàries per pur afany de sumar estrelles.`},
+  {cat:"pauses",on:"Portada i mons",ef:"acompanya",tit:"🔒 Anunci inicial del joc amagat (Arkanoid)",cls:"p-pla",
+   prev:`<b>HI HA UN JOC AMAGAT A BONA NOTA!</b><br>Sabies que dins Bona Nota s'hi amaga <b>Arkanoid Bona Nota</b>? Estudia <b>${arkMin} minuts</b> i suma <b>+${arkPts} ⭐</b> avui i apareixerà una invitació sorpresa!<div class="mn-bts"><span class="mn-bt">🚀 Entesos, anem a estudiar!</span><span class="mn-bt sec">Recorda-m'ho demà</span></div>`,
+   quan:`<b>1 sol cop per alumne</b> en entrar a la portada (o a l'inici d'un món si entra directe), sempre que Arkanoid estigui obert, la invitació activa i l'anunci encès (ara mateix: <b>${arkOb&&arkAct&&arkAn?"ACTIU":"desactivat"}</b>). Mai de nit ni en mode tast.`,
+   perque:`Explicar als nens que el joc amagat existeix i com es guanya estudiant, sense posar cap botó fix ni compte enrere que distregui.`},
+  {cat:"pauses",on:"Dins dels mons",ef:"acompanya",tit:"🎮 Invitació a Arkanoid (pausa merescuda)",cls:"p-pla",
+   prev:`<b>Pausa arcade merescuda, Pau!</b><br>Portes <b>${arkMin} minuts</b> estudiant i has sumat <b>+${arkPts} ⭐</b> avui! T'has guanyat una partida ràpida a <b>Arkanoid Bona Nota</b> amb el <b>🎓 Bonus d'Estudiant</b>.<div class="mn-bts"><span class="mn-bt">🎮 Juga a Arkanoid ▶</span><span class="mn-bt sec">📚 Continuo estudiant</span></div>`,
+   quan:`Màxim <b>1 cop al dia</b> en un moment segur (inici o final de test/joc) en complir <b>${arkMin} min + ${arkPts} ⭐</b> (o <b>${Math.max(arkMin,15)} min + ${Math.max(arkPts,40)} ⭐</b> en vigília). Ara mateix: <b>${!arkOb?"🔒 Paralitzat":arkAct?"ACTIVA":"apagada"}</b> a Control ràpid.`,
+   perque:`Recompensar l'esforç real d'estudi amb una pausa curta i controlada, sense interrompre mai una activitat a mitges ni sortir de nit.`},
   {cat:"pla",on:"Inici del món",ef:"acompanya",tit:"📅 Pla d'estudi del dia i botó «Demà tinc examen»",cls:"p-pla",
    prev:`<b>📅 Pla d'estudi d'avui</b> · <small>Dia 4 del món</small><br>Et queden <b>2 temes</b> per aprovar. Pla d'avui: fes <b>🌡️ Temps i clima</b> i repassa <b>3 errors</b>.<div class="mn-bts"><span class="mn-bt sec">📅 Demà tinc examen</span></div>`,
    quan:`A la pantalla inicial de cada món mentre està en fase d'aprenentatge. El botó «Demà tinc examen» demana confirmació en <b>2 tocs</b>, es pot desmarcar si s'ha tocat per error i té un límit de <b>2 dies per món</b>.`,
@@ -5962,7 +5973,7 @@ function demoMon(k,a){const L=DEMO_L.filter(l=>clauNen(l)===k&&l.assig===a),net=
  return {assig:a,mod:ts,ts,reinici:null,punts,temps,dies:dies.size,dia_ult:[...dies].sort().pop()||null,ultim:null,temes,rep,rep_n:rep.length,rep_avui:rep.filter(r=>r.prox<=av).length,
   ob,examens:examens.slice(-20),boss:boss.v?boss:null,apresos,jocs,fonts,ftema,fjoc,est:null}}
 let DEMO_CTRL=null;
-function demoControlRpc(cfg){if(!DEMO_CTRL)DEMO_CTRL={xat_actiu:true,horari:{actiu:true,tanca_mons:false,mons_cap_actiu:false,tanca_min:1290,obre_min:420,mons_tanca_min:1320,mons_obre_min:480,mons_tanca_h:"22:00",mons_obre_h:"08:00",mons_cap_tanca_min:1380,mons_cap_obre_min:540,mons_cap_tanca_h:"23:00",mons_cap_obre_h:"09:00"},mons_tancats:[],llindars:llindarsNorm(null),ranquing:rkCfgNorm(null),arkanoid_inv:{obert:true,actiu:true,min_min:10,min_pts:25}};
+function demoControlRpc(cfg){if(!DEMO_CTRL)DEMO_CTRL={xat_actiu:true,horari:{actiu:true,tanca_mons:false,mons_cap_actiu:false,tanca_min:1290,obre_min:420,mons_tanca_min:1320,mons_obre_min:480,mons_tanca_h:"22:00",mons_obre_h:"08:00",mons_cap_tanca_min:1380,mons_cap_obre_min:540,mons_cap_tanca_h:"23:00",mons_cap_obre_h:"09:00"},mons_tancats:[],llindars:llindarsNorm(null),ranquing:rkCfgNorm(null),arkanoid_inv:{obert:true,actiu:true,anunci:true,min_min:10,min_pts:25}};
  if(cfg&&typeof cfg==="object"){if(typeof cfg.xat_actiu==="boolean")DEMO_CTRL.xat_actiu=cfg.xat_actiu;
   if(typeof cfg.horari_actiu==="boolean")DEMO_CTRL.horari.actiu=cfg.horari_actiu;
   if(typeof cfg.horari_tanca_mons==="boolean")DEMO_CTRL.horari.tanca_mons=cfg.horari_tanca_mons;
