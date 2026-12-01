@@ -5,6 +5,14 @@ Com es numeren i com es puja una versió: apartat «Versions» del [README](READ
 
 Les versions fins a la 2.3.0 es van numerar després de publicar-les, a partir de l'historial de commits.
 
+## 2.85.0 · 2026-12-01
+
+### Afegit
+- **Mini-joc Arkanoid Bona Nota (`/jocs/arkanoid/` · `n3019`):**
+  - Nova pàgina [jocs/arkanoid/index.html](jocs/arkanoid/index.html) integrada amb l'estètica arcade oficial de Bona Nota (`sprites.js`, `actualitza.js`, `sw.js`), el perfil real de l'alumne (`bn_jugador`, `bn_aspectes`, poders passius segons la categoria de `BN_SKILLS`) i marca d'aigua personalitzada al fons del tauler.
+  - 5 mons de 1r d'ESO amb 1 logo rival de la colla per món (escut d'energia, contraatacs esquivables i bafarades esportives), arma **🔫 Canó Làser** amb canons dobles al llapis-pala, 6 power-ups, barra **⚡ SÚPER**, **🎓 Bonus d'Estudiant**, mode suau i barra tàctil inferior al mòbil.
+  - Rànquing arcade independent estil `#hsPop` connectat a Supabase (`supabase/bn_jocs_ranking.sql`: `bn_priv.jocs_scores`, `bn_joc_desa` i `bn_joc_ranking`, separat de les estrelles d'estudi) + prova automatitzada `motor/prova-jocs-sql.js` a `prova-tot.js` i a la CI.
+
 ## 2.84.0 · 2026-12-01
 
 ### Afegit
