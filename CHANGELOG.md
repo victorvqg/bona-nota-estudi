@@ -5,6 +5,15 @@ Com es numeren i com es puja una versió: apartat «Versions» del [README](READ
 
 Les versions fins a la 2.3.0 es van numerar després de publicar-les, a partir de l'historial de commits.
 
+## 2.88.0 · 2026-12-01
+
+### Afegit
+- **Popup inicial d'anunci del joc amagat (Arkanoid · `n3026`):**
+  - Nou popup `#modalAnunciArk` a la portada ([index.html](index.html)) i com a fallback a l'inici dels 10 mons ([motor/plantilla-estudi-interactiu.html](motor/plantilla-estudi-interactiu.html)) que explica als alumnes que hi ha **Arkanoid Bona Nota** amagat dins Bona Nota i que apareix sol quan estudien `min_min` minuts i sumen `+min_pts ⭐` avui (llegits dinàmicament de `bn_estat_web().arkanoid_inv`).
+  - Surt **1 sol cop per alumne** (`bn_ark_anunci_v1_<nom>`), amb botons **«🚀 Entesos, anem a estudiar!»** i **«Recorda-m'ho demà»**, paràmetre `?demoAnunciArk=1`, línia discreta a `? Com funciona` (`#intro`) i respecte estricte a `docs/BON-US.md` (mai de nit, en mode tast ni sobre altres modals).
+  - Nou interruptor **`Anunci ON` / `Anunci OFF`** (`#ctrlArkAnunciSw`) a `Control ràpid → 🎮 Arkanoid Bona Nota` d'[admin/index.html](admin/index.html) sincronitzat via `arkanoid_inv.anunci` ([supabase/bn_control.sql](supabase/bn_control.sql)), i dues fitxes noves a `Nens → Missatges al nen` (`Anunci inicial` i `Invitació a Arkanoid`).
+  - Nova prova Playwright [motor/prova-anunci-arkanoid.js](motor/prova-anunci-arkanoid.js) i ampliació de [motor/prova-control-sql.js](motor/prova-control-sql.js); especificació SDD a `docs/superpowers/specs/2026-12-01-anunci-joc-amagat-arkanoid-pla-mestre.md`.
+
 ## 2.87.1 · 2026-12-01
 
 ### Canviat

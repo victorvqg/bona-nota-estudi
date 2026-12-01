@@ -16,7 +16,7 @@ const GRUPS = {
     "prova-control-sql", "prova-pin-intents-sql", "prova-pin-reset-sql", "prova-fotos-sql", "prova-dificultat-sql", "prova-admin-logs-sql",
     "prova-suggeriments-sql", "prova-visual-premi-sql", "prova-jocs-sql", "prova-jocs-activitat-sql"].map(p => ["node", `motor/${p}.js`]),
   interficie: ["prova-nuvol", "prova-perfil", "prova-pares", "prova-tast", "prova-404", "prova-xat", "prova-admin-xat", "prova-admin-fitxa",
-    "prova-admin-benestar", "prova-admin-fonts-rep", "prova-admin-alta", "prova-admin-dificultat", "prova-admin-evolucio", "prova-admin-auto", "prova-admin-pagines", "prova-admin-ordre", "prova-admin-pin", "prova-pin-reset", "prova-suggeriments"].map(p => ["node", `motor/${p}.js`])
+    "prova-admin-benestar", "prova-admin-fonts-rep", "prova-admin-alta", "prova-admin-dificultat", "prova-admin-evolucio", "prova-admin-auto", "prova-admin-pagines", "prova-admin-ordre", "prova-admin-pin", "prova-pin-reset", "prova-suggeriments", "prova-anunci-arkanoid"].map(p => ["node", `motor/${p}.js`])
 };
 const args = process.argv.slice(2), grup = args[0];
 let tasques;
