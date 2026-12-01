@@ -5,6 +5,22 @@ Com es numeren i com es puja una versió: apartat «Versions» del [README](READ
 
 Les versions fins a la 2.3.0 es van numerar després de publicar-les, a partir de l'historial de commits.
 
+## 2.84.0 · 2026-12-01
+
+### Afegit
+- **SQL i proves dels laboratoris visuals (`supabase/bn_visual_premi.sql` · `n3018`):** versionat el DDL idempotent de `bn_priv.premis_visuals` i `public.bn_visual_premi` amb prova automatitzada a PGlite (`motor/prova-visual-premi-sql.js`), i connectades tant aquesta prova com `motor/prova-suggeriments-sql.js` a `motor/prova-tot.js` i a la CI (`.github/workflows/revisa.yml`).
+- **Super Combo a `enters` i `prehistoria` (`motor/dificultat.json` · `n3018`):** marcades `14` preguntes difícils ⚡ a Matemàtiques (Enters) i `16` a Socials (La Prehistòria) (`177` en total a `docs/DIFICILS.md`), amb verificació de cobertura a `motor/prova-mons.js`.
+- **Optimització d'índexs Supabase (`supabase/bn_indexs_neteja.sql` · `n3018`):** nous índexs per a les claus foranes `frase`, `peca` i `reply_to` de `bn_priv.xat_msg` (aplicats a producció) i neteja de l'índex duplicat de `public.bn_log`.
+
+### Corregit
+- **Seguretat del webhook `avisa-suggeriment` (`supabase/functions/avisa-suggeriment/index.ts` · `n3018`):** canviat a mode *fail-closed* (retorna `500` si falta `WEBHOOK_SECRET` i `401` si no coincideix) i redesplegat a Supabase.
+- **Segell «🧪 Científic» de l'Àlbum (`motor/plantilla-estudi-interactiu.html` · `n3018`):** substituïda la crida inexistent `obreVisual()` per `BonaNotaVisuals.obre()` perquè clicar el segell obri realment el laboratori visual.
+- **Placeholder de correu a `/suggeriments/` (`n3018`):** separat el text d'ajuda entre la categoria *Privacitat o perfil* i *Recuperació de PIN*.
+
+### Canviat
+- **Rendiment del laboratori visual de Prehistòria i PWA (`visuals/prehistoria.html`, `motor/tot.py` · `n3018`):** recomprimides les 26 imatges incrustades a WebP (`2,07 MB` → `897 KB`, `-56,7 %`) i afegits `assets/bonanota-visuals.js` i `motor/mons.json` a la memòria cau de `sw.js`.
+- **Neteja i documentació (`admin/index.html`, `docs/ESTAT.md`, `docs/ARQUITECTURA.md`, `README.md` · `n3018`):** eliminades les mencions obsoletes a «fotos de quadern» als subtítols/informes d'`/admin/` i actualitzada la documentació als 10 mons actuals i Xat 3.0.
+
 ## 2.83.1 · 2026-11-30
 
 ### Canviat

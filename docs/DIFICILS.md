@@ -188,3 +188,43 @@ Llista generada amb `python3 motor/dificultat.py` a partir de `motor/dificultat.
 | `origen/3` | Com es van formar les capes | Per què el nucli és de ferro i níquel? | Perquè són els més densos i es van enfonsar | Cal explicar la separació per densitat; distractors plausibles |
 | `propietats/2` | Les propietats dels minerals | Per què la ratlla serveix més que el color per identificar un mineral? | Perquè no canvia encara que hi hagi impureses | Ratlla i color es confonen; cal saber que la ratlla no canvia |
 | `roques/2` | Els tres tipus de roques | Les roques metamòrfiques es formen… | per molta pressió i calor, sense fondre's | Metamorfisme sense fondre's: es confon amb la fusió |
+
+## 🌡️ Tema 3: Els nombres enters (`enters`) · 14 de 62
+
+| Id | Tema | Pregunta | Resposta correcta | Per què |
+|---|---|---|---|---|
+| `combinades/7` | Operacions combinades | 6 − 4 · (−3) = ? | 18 |  |
+| `combinades/9` | Operacions combinades | (−18) : (−3) + (−2) · (+5) = ? | −4 |  |
+| `conjunt/7` | El conjunt dels enters: ordre, valor absolut i oposat | Quins dos enters oposats estan separats per 12 unitats a la recta? | −6 i +6 |  |
+| `conjunt/8` | El conjunt dels enters: ordre, valor absolut i oposat | Quina frase és certa? | Qualsevol positiu és més gran que el zero |  |
+| `multdiv/7` | Multiplicació i divisió d'enters | Quina propietat té la multiplicació i NO la divisió? | És associativa: pots agrupar els factors com vulguis |  |
+| `multdiv/9` | Multiplicació i divisió d'enters | (+3) · (−5) · (+2) = ? | −30 |  |
+| `parentesis/7` | Sumes i restes amb parèntesis | Quina història explica que −(−5) = +5? | Em perdonen una factura de 5 € |  |
+| `parentesis/8` | Sumes i restes amb parèntesis | 15 − [12 − (6 − 11) + (3 − 9)] = ? | 4 |  |
+| `positius/7` | Nombres positius i negatius | Quin d'aquests és el mateix que +15? | 15 |  |
+| `positius/9` | Nombres positius i negatius | Quina situació correspon al nombre −6? | El termòmetre baixa 6 graus |  |
+| `potencies/7` | Potències i arrels d'enters | (−5)⁷ : (−5)⁴ = ? | (−5)³ = −125 |  |
+| `potencies/8` | Potències i arrels d'enters | Entre quins dos enters positius consecutius és √45? | Entre 6 i 7 |  |
+| `sumes/8` | Sumes i restes d'enters | −6 + 19 − 15 + 23 − 12 = ? | +9 |  |
+| `sumes/9` | Sumes i restes d'enters | A les 7 h fa −4 °C i fins al migdia puja 9 graus. Quina temperatura fa al migdia? | +5 °C |  |
+
+## 🔥 La Prehistòria (`prehistoria`) · 16 de 71
+
+| Id | Tema | Pregunta | Resposta correcta | Per què |
+|---|---|---|---|---|
+| `art/7` | L'art de les cavernes | Quin d'aquests jaciments és d'art franco-cantàbric? | Altamira (Cantàbria) |  |
+| `art/9` | L'art de les cavernes | Un penjoll d'os gravat que es pot portar al coll és un exemple de… | art mobiliari |  |
+| `catalunya/7` | La prehistòria a Catalunya | En què consistia la cultura dels camps d'urnes? | Incineraven els morts i guardaven les cendres en urnes |  |
+| `catalunya/8` | La prehistòria a Catalunya | Quin jaciment de les Garrigues és un poblat fortificat de l'edat del ferro? | Els Vilars d'Arbeca |  |
+| `hominids/7` | Els primers éssers humans | Quina espècie va ser la primera a enterrar els morts? | Homo neanderthalensis |  |
+| `hominids/9` | Els primers éssers humans | Quina frase sobre els humans i els ximpanzés és correcta? | Tenim avantpassats comuns |  |
+| `metalls/7` | L'edat dels metalls | Per què es van construir muralles i torres al voltant de les ciutats? | Per protegir riqueses i collites |  |
+| `metalls/8` | L'edat dels metalls | Com es diu el cap militar que acaba convertint el seu poder en hereditari (rei)? | Cabdill |  |
+| `neolitic/7` | El neolític: producció d'aliments | Amb què es decorava la ceràmica cardial? | Amb closca d'escopinya |  |
+| `neolitic/9` | El neolític: producció d'aliments | Quin megàlit és una cambra funerària coberta amb una gran llosa? | Un dolmen |  |
+| `paleolitic/8` | El paleolític: caça i recol·lecció | Què col·locaven sovint els neandertals al costat dels morts? | Un aixovar funerari |  |
+| `paleolitic/9` | El paleolític: caça i recol·lecció | Què s'ha trobat a l'Abric Romaní de Capellades (Anoia)? | Fogars i pedra tallada neandertals |  |
+| `peninsula/6` | La prehistòria a la Península Ibèrica | Quins pobles arriben a la Península a l'edat del ferro (I mil·lenni aC)? | Fenicis, grecs, cartaginesos i celtes |  |
+| `peninsula/8` | La prehistòria a la Península Ibèrica | Quins anys comprèn el II mil·lenni aC? | Del 2.000 al 1.001 aC |  |
+| `quees/7` | Què és la prehistòria? | Quina d'aquestes dates és més antiga? | 8.000 aC |  |
+| `quees/9` | Què és la prehistòria? | Quina afirmació és correcta sobre els dinosaures i la prehistòria humana? | Mai no van conviure |  |
