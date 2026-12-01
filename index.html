@@ -23,7 +23,7 @@ window.BN_ACT={arrel:"./",tornaAuto:true};
 // En tornar a l'app després de més de 10 minuts amagada: a la portada recarrega sola; dins d'un món, com que el nen pot
 // estar a mig test, només surt un avís amb un botó per actualitzar quan vulgui.
 (function(){
- const C=window.BN_ACT||{},ARREL=C.arrel||"./",VER="62f5a1aecf",KR="bn_act_recarrega",DEU=6e5;
+ const C=window.BN_ACT||{},ARREL=C.arrel||"./",VER="9e9d60aaf4",KR="bn_act_recarrega",DEU=6e5;
  if(location.protocol==="file:"||VER.indexOf("__")===0||!window.fetch)return;
  let fet=0,amagat=0;
  const quan=f=>document.body?f():document.addEventListener("DOMContentLoaded",f);
@@ -342,7 +342,7 @@ h1 span{display:inline-block}
 @media(min-width:641px){.hs-taula{min-width:calc(430px + var(--nw) * 48px)}}
 .ht-fila{--fbg:#171a38;position:relative;display:grid;grid-template-columns:30px 34px minmax(210px,1fr) repeat(var(--nw),42px) 58px 66px;align-items:center;gap:6px;padding:9px 10px;border-radius:14px;
  background:var(--fbg);border:1px solid #ffffff14;animation:filaPuja .4s cubic-bezier(.2,1.3,.4,1) both;transition:transform .22s cubic-bezier(.3,1.5,.5,1),border-color .2s,box-shadow .2s}
-.ht-fila[data-rk-nom],.pd[data-rk-nom]{cursor:pointer}
+/* Targeta de perfil al rànquing desactivada (n3023) */
 .ht-fila .av,.pd-av{transition:transform .24s cubic-bezier(.3,1.6,.5,1)}
 .ht-fila .av-sk,.ht-fila .av-cmp,.pd-av .av-sk,.pd-av .av-cmp{transition:transform .22s cubic-bezier(.3,1.6,.5,1)}
 /* Vida suau automàtica al Podi i a la teva fila (visible a mòbil, tablet i escriptori) */
@@ -1093,7 +1093,7 @@ footer small{display:block;margin-top:12px;font-size:12px;font-weight:600}
  </div>
 </div>
 
-<footer><b>★</b> Bona Nota · el progrés de cada nen es guarda amb el seu nom i PIN <b>★</b><br><a class="pares-lk" href="pares/">👨‍👩‍👧 famílies</a><a class="pares-lk" href="suggeriments/">✉️ suggeriments</a><a class="admin" href="admin/">🔐 admin</a><small class="bn-versio">versió 2.86.2</small></footer>
+<footer><b>★</b> Bona Nota · el progrés de cada nen es guarda amb el seu nom i PIN <b>★</b><br><a class="pares-lk" href="pares/">👨‍👩‍👧 famílies</a><a class="pares-lk" href="suggeriments/">✉️ suggeriments</a><a class="admin" href="admin/">🔐 admin</a><small class="bn-versio">versió 2.86.3</small></footer>
 
 <script src="sprites.js?v=90af40be"></script>
 <script>
@@ -1836,43 +1836,9 @@ function pintaHs(){
  if(rows.length&&!matchMedia("(prefers-reduced-motion:reduce)").matches)confetiHs();
  xatLectura();xatFlash();
 }
-// ---- Targeta Ràpida d'Heroi + toc animat al rànquing (mòbil, tablet i escriptori · n3001) ----
-function obreCartaHeroi(nom,pos){
- const r=(HSD||[]).find(x=>x.nom.trim().toLowerCase()===String(nom||"").trim().toLowerCase());if(!r)return;
- let ov=document.getElementById("rkCardOv");
- if(!ov){ov=document.createElement("div");ov.id="rkCardOv";ov.className="rk-card-ov";ov.hidden=true;ov.setAttribute("role","dialog");ov.setAttribute("aria-modal","true");
-  ov.onclick=e=>{if(e.target===ov)tancaCartaHeroi()};document.body.appendChild(ov)}
- const av=avatar(r.nom),n=niv(r.punts_max||0),sup=Math.floor((r.punts||0)/SUPER),m=r.mons||{};
- const meu=DEMO?"laia":tastActiu()?"":((document.querySelector("#hola em")||{}).textContent||"").trim().toLowerCase();
- const esJo=meu&&r.nom.trim().toLowerCase()===meu;
- const bd=[];
- if(av.titol)bd.push(bnTitolHtml(av.titol,"rk-ttl"));
- if(av.comp&&BN_COMP_META[av.comp])bd.push(`<span class="rk-cmp">${BN_COMP_META[av.comp][0]} ${esc(BN_COMP_META[av.comp][1])}</span>`);
- if(av.sk&&BN_SKILL_INFO[av.sk])bd.push(`<span class="rk-sk">⚔️ ${esc(BN_SKILL_INFO[av.sk].n)} · ${esc(BN_SKILL_ESTILS[av.v])}</span>`);
- const monsH=MONS_IC.filter(([id])=>m[id]>0).map(([id,ic])=>`<span>${ic} ${m[id]}</span>`).join("");
- ov.innerHTML=`<div class="rk-card">
-  <button class="rk-card-x" type="button" aria-label="Tanca" onclick="tancaCartaHeroi()">✕</button>
-  <div class="rk-card-top"><span>#${pos||"·"}</span><span>·</span><span>${nivIc(n)} Nivell ${n+1} (${NIV[n][1]})</span><span>·</span><span>⭐ ${r.punts||0}</span></div>
-  ${avHtml(r.nom,"rk-card-av")}
-  <h3 class="rk-card-nom">${esc(r.nom)}${esJo?` <span class="tu">TU</span>`:""}</h3>
-  ${bd.length?`<div class="rk-card-badges">${bd.join("")}</div>`:""}
-  ${sup?`<div style="font-size:12px;font-weight:900;color:#fde047;margin-bottom:4px">${spr("superstar")} ${sup} superestrell${sup===1?"a":"es"}</div>`:""}
-  ${monsH?`<div class="rk-card-mons">${monsH}</div>`:""}
-  ${esJo?`<a class="rk-card-bt" href="perfil/">✏️ Personalitza el meu perfil →</a>`:""}
- </div>`;
- ov.hidden=false;
-}
+// ---- Targeta Ràpida d'Heroi desactivada al rànquing (n3023) ----
+function obreCartaHeroi(){}
 function tancaCartaHeroi(){const ov=document.getElementById("rkCardOv");if(ov)ov.hidden=true;document.querySelectorAll("#hs .rk-act").forEach(e=>e.classList.remove("rk-act"))}
-(function(){const hs=document.getElementById("hs");if(!hs)return;
- hs.addEventListener("click",e=>{
-  if(e.target.closest("button,a,.xbaf"))return;
-  const el=e.target.closest("[data-rk-nom]");if(!el)return;
-  hs.querySelectorAll(".rk-act").forEach(x=>{if(x!==el)x.classList.remove("rk-act")});
-  el.classList.remove("rk-act");void el.offsetWidth;el.classList.add("rk-act");
-  obreCartaHeroi(el.dataset.rkNom,+el.dataset.rkPos||0);
- });
- document.addEventListener("keydown",e=>{if(e.key==="Escape")tancaCartaHeroi()});
-})();
 // ---- 📰 CINTA DE NOTÍCIES (n2490) ----
 // Cada notícia és una peça petita que creua la cinta de dreta a esquerra (Web Animations) i, quan la cua ha deixat
 // prou lloc, n'entra la següent; quan s'acaben, tornen a començar. Abans era UNA sola tira enorme (l'amplada de la
@@ -2149,7 +2115,7 @@ const xatVotHtml=m=>{const jo=xatEsJo(m.nom),on=XAT.meus.has(m.id);return `<butt
 const xatReacHtml=m=>{const rs=XAT.reacs[m.id]||{},me=XAT.mevesReacs[m.id]||[];return XAT_REAC.map(([k,em])=>{const n=+rs[k]||0,on=me.includes(k);return `<button class="x-reac${on?" on":""}" type="button" data-xreac="${m.id}:${k}" aria-pressed="${on}" title="Reacciona amb ${em}">${em}${n?`<i>${n}</i>`:""}</button>`}).join("")};
 const xatCitaHtml=m=>{if(!m.re)return "";const o=XAT.msgs.find(x=>x.id===m.re);if(!o)return "";return `<div class="x-cita" data-xm="${o.id}" title="Ves al missatge original"><b>↩️ ${esc(o.nom)}:</b><span>${esc(xatTxt(o).text)}</span></div>`};
 const xatMsgHtml=m=>{const av=avatar(m.nom),ttl=bnTitolHtml(av.titol,"rk-ttl"),menc=xatMencionaJo(m);
- return `<div class="x-msg${xatEsJo(m.nom)?" jo":""}${menc?" mencio":""}${m.id===XAT.nou?" nou":""}" data-xid="${m.id}"><span data-rk-nom="${esc(m.nom)}" title="Veure perfil de ${esc(m.nom)}">${avHtml(m.nom,"av")}</span><div class="x-bomb">${menc?`<span class="x-mencio-tag">✨ T'han esmentat!</span>`:""}${xatCitaHtml(m)}<div class="x-mh"><b data-rk-nom="${esc(m.nom)}" style="cursor:pointer">${esc(m.nom)}</b>${ttl}${xatEsRei(m.nom)?`<span class="x-cor" title="Missatge del dia d'ahir">👑 Ahir</span>`:""}<time>${xatHH(m.ts)}</time></div><p class="x-mt">${xatTxt(m).html}</p><div class="x-acc">${xatVotHtml(m)}<span class="x-reacs">${xatReacHtml(m)}</span><button class="x-rep-bt" type="button" data-xrep="${m.id}" title="Respon a ${esc(m.nom)}">↩️ Respon</button></div></div></div>`};
+ return `<div class="x-msg${xatEsJo(m.nom)?" jo":""}${menc?" mencio":""}${m.id===XAT.nou?" nou":""}" data-xid="${m.id}"><span>${avHtml(m.nom,"av")}</span><div class="x-bomb">${menc?`<span class="x-mencio-tag">✨ T'han esmentat!</span>`:""}${xatCitaHtml(m)}<div class="x-mh"><b>${esc(m.nom)}</b>${ttl}${xatEsRei(m.nom)?`<span class="x-cor" title="Missatge del dia d'ahir">👑 Ahir</span>`:""}<time>${xatHH(m.ts)}</time></div><p class="x-mt">${xatTxt(m).html}</p><div class="x-acc">${xatVotHtml(m)}<span class="x-reacs">${xatReacHtml(m)}</span><button class="x-rep-bt" type="button" data-xrep="${m.id}" title="Respon a ${esc(m.nom)}">↩️ Respon</button></div></div></div>`};
 function xatVot(m){const b=document.querySelector(`#xFeed .x-vot[data-xv="${m.id}"]`);if(!b)return;const on=XAT.meus.has(m.id);b.classList.toggle("on",on);b.setAttribute("aria-pressed",on);b.setAttribute("aria-label",xatVotLab(m));b.querySelector("i").textContent=m.v;if(on&&!suau()){b.classList.remove("pop");void b.offsetWidth;b.classList.add("pop")}
  const rc=document.querySelector(`#xFeed .x-msg[data-xid="${m.id}"] .x-reacs`);if(rc)xatSet(rc,xatReacHtml(m))}
 // missatges com un WhatsApp: en obrir, tots; després només s'hi afegeixen els nous i es refresquen els vots (sense perdre el focus ni el lloc)
