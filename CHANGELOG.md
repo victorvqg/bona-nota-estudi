@@ -5,6 +5,17 @@ Com es numeren i com es puja una versió: apartat «Versions» del [README](READ
 
 Les versions fins a la 2.3.0 es van numerar després de publicar-les, a partir de l'historial de commits.
 
+## 2.87.0 · 2026-12-01
+
+### Afegit
+- **Activitat de Jocs / Arkanoid a `/admin/` (`n3024`):**
+  - Nou SQL idempotent [supabase/bn_jocs_activitat.sql](supabase/bn_jocs_activitat.sql) (aplicat a Supabase `bonanota`) amb `bn_priv.jocs_partides`, RPC `bn_joc_registra` (rècord + historial amb anti-duplicats 8 s) i `bn_admin_jocs` (resum, evolució diària, comparativa Estudi vs. Joc creuant `bn_log` només lectura, últimes 200 partides i alertes suaus de `docs/BON-US.md`).
+  - Nova pestanya **`🎮 Jocs`** dins d'`Activitat` (`?v=sessions&tab=jocs`) a [admin/index.html](admin/index.html), drecera **`Activitat →`** des de `Control ràpid`, mode demo i prova PGlite [motor/prova-jocs-activitat-sql.js](motor/prova-jocs-activitat-sql.js) integrada a `prova-tot.js` i a la CI.
+  - Telemetria de durada, món màxim, origen (`invitacio` / `directe`) i motiu de finalització a [jocs/arkanoid/index.html](jocs/arkanoid/index.html).
+- **Accés directe a `/jocs/arkanoid/` protegit per contrasenya d'admin (`n3024`):**
+  - L'entrada normal dels alumnes a `/jocs/arkanoid/` només s'obre quan cliquen el popup d'invitació dins d'un món (`sessionStorage.bn_arkanoid_pass`, vàlid 45 min).
+  - Si algú entra directament per URL (`/jocs/arkanoid/`), apareix la pantalla **«🔐 ACCÉS NOMÉS PER INVITACIÓ»** (`#ovClauAdmin`) que demana la contrasenya d'administrador (verificada per hash SHA-256).
+
 ## 2.86.3 · 2026-12-01
 
 ### Canviat

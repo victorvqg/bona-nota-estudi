@@ -1,6 +1,6 @@
 # ⭐ Bona Nota · Estudia jugant (1r ESO)
 
-**Web:** https://bonanota.net · **Versió:** 2.86.3 ([historial de canvis](CHANGELOG.md))
+**Web:** https://bonanota.net · **Versió:** 2.87.0 ([historial de canvis](CHANGELOG.md))
 
 Bona Nota és una web per **repassar els temes de 1r d'ESO jugant**. Cada tema és un «món» amb fitxes, targetes, tests, jocs i preguntes d'examen.
 Els nens hi guanyen estrelles, pugen de nivell i competeixen en un rànquing.
@@ -863,7 +863,7 @@ Els tres jobs amb navegador tenen Chromium en memòria cau. El ruleset «main pr
 | 12e | `motor/prova-admin-ordre.js` | L'ordre del tauler: menú amb Activitat i Xat, alertes a dalt d'Inici, Rànquing sense Xat, adreça vella del xat i barra del mòbil amb 6 botons |
 | 12f | `motor/prova-admin-logs-sql.js` | La baixada incremental del registre: `bn_admin_logs(…, p_des_id)` torna només les files noves i substitueix la versió vella de 3 paràmetres |
 | 12g | `motor/prova-pin-reset-sql.js`, `prova-admin-pin.js`, `prova-pin-reset.js` | Gestió i recuperació de PIN perdut (`supabase/bn_pin_reset.sql`, pestanya Nens → PINs, modal de PIN temporal, desbloqueig d'intents, drecera des de Bústia, canvi obligatori a portada/mons i avís de sessió caducada) |
-| 12h | `motor/prova-suggeriments-sql.js`, `prova-suggeriments.js`, `prova-visual-premi-sql.js`, `prova-jocs-sql.js` | Bústia privada de contacte i recuperació de PIN (`supabase/bn_suggeriments.sql` i `/suggeriments/`), premis únics `+10 ⭐` dels laboratoris visuals (`supabase/bn_visual_premi.sql`) i rànquing independent de mini-jocs (`supabase/bn_jocs_ranking.sql`) |
+| 12h | `motor/prova-suggeriments-sql.js`, `prova-suggeriments.js`, `prova-visual-premi-sql.js`, `prova-jocs-sql.js`, `prova-jocs-activitat-sql.js` | Bústia privada de contacte i recuperació de PIN (`supabase/bn_suggeriments.sql` i `/suggeriments/`), premis únics `+10 ⭐` dels laboratoris visuals (`supabase/bn_visual_premi.sql`), rànquing independent de mini-jocs (`supabase/bn_jocs_ranking.sql`) i activitat de jocs a `/admin/` (`supabase/bn_jocs_activitat.sql`) |
 | 13 | `motor/prova.js` (un cop per món, amb `ESTRICTE=1`) | Cada món sencer: tests, jocs, exàmens, repàs, obertes, estrelles, superestrelles i capçalera |
 | 14 | `motor/prova-visual.js` (un cop per món) | A 360, 390 i 430 px no hi ha scroll horitzontal i cap text d'un SVG surt del dibuix ni del seu requadre |
 

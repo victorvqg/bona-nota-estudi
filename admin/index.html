@@ -832,7 +832,7 @@ tr.ll-off td:first-child,tr.ll-off .ll-nums{opacity:.55}
 <script>
 // ====================== CONFIGURACIÓ ======================
 const DEMO=/[?&]demo\b/.test(location.search);
-const VERSIO_ADMIN="2.86.3";
+const VERSIO_ADMIN="2.87.0";
 window.addEventListener("error",e=>{const b=document.getElementById("errG");if(b){b.style.display="flex";b.textContent="⚠ Error del tauler (envia-ho a Claude): "+(e.message||e)+(e.lineno?" · línia "+e.lineno:"")}});
 window.addEventListener("unhandledrejection",e=>{const b=document.getElementById("errG");if(b){b.style.display="flex";b.textContent="⚠ Error del tauler (envia-ho a Claude): "+((e.reason&&e.reason.message)||e.reason)}});
 // a localhost, fora el service worker d'abans (si n'hi havia un de vell, podia deixar /admin en blanc)
@@ -3251,6 +3251,7 @@ function pintaControl(d){const el=$("#tCtrl");if(!el)return;el.removeAttribute("
      <button class="btn sec petit" type="submit" id="ctrlArkDesa"${nd}>Desa</button>
     </form>
     <button class="sw" type="button" role="switch" id="ctrlArkSw" aria-label="Activa o desactiva la invitació a Arkanoid" aria-checked="${arkAct}"${nd}><i></i><span>${arkAct?"Invitació ON":"Invitació OFF"}</span></button>
+    <button class="linkb" type="button" id="ctrlArkAct">${ic("joc")}Activitat ${ic("endavant")}</button>
    </div>
   </div>
   <div class="ctrl-box ctrl-mons-box">
@@ -3292,6 +3293,7 @@ function pintaControl(d){const el=$("#tCtrl");if(!el)return;el.removeAttribute("
  };
  $("#ctrlArkJocSw").onclick=()=>{const v=llegeixArk(false);ctrlCanvia({arkanoid_inv:{obert:!arkOb,actiu:arkAct,min_min:v.mm,min_pts:v.mp}},arkOb?"🔒 Arkanoid paralitzat per l'Admin":"🎮 Arkanoid obert de nou ✓")};
  $("#ctrlArkSw").onclick=()=>{const v=llegeixArk(false);ctrlCanvia({arkanoid_inv:{obert:arkOb,actiu:!arkAct,min_min:v.mm,min_pts:v.mp}},arkAct?"Invitació a Arkanoid desactivada":"Invitació a Arkanoid activada ✓")};
+ const btArkAct=$("#ctrlArkAct");if(btArkAct)btArkAct.onclick=()=>navega("sessions",{tab:"jocs"});
  $("#ctrlMonsObre").onclick=()=>ctrlCanvia({mons_tancats:[]},"Tots els mons activats");
  $("#ctrlMonsTanca").onclick=async()=>{if(await dialeg({titol:"Tancar tots els mons?",ok:"Sí, tanca'ls tots",icona:"llibre",cos:`<p>Tots els mons sortiran amb <b>🔒 TANCAT</b> a la portada i els nens no hi podran entrar fins que en tornis a activar algun.</p><p>Les estrelles del rànquing es mantenen intactes.</p>`}))ctrlCanvia({mons_tancats:ms.map(m=>m.id)},"Tots els mons tancats")};
  el.querySelectorAll("[data-ctrl-mon]").forEach(b=>b.onclick=()=>{const id=b.dataset.ctrlMon,nou=new Set(tancats);if(nou.has(id))nou.delete(id);else nou.add(id);
@@ -4156,20 +4158,21 @@ function pintaMonTaller(monId){
 }
 async function vistaSessionsSeccio(c){
  const tIn=TAB==="log"?"registre":TAB;
- const ll=[["sessions","Sessions"],["registre","Log per dia"],["activitat","Gràfics"]],tab=ll.some(x=>x[0]===tIn)?tIn:"sessions";
+ const ll=[["sessions","Sessions"],["registre","Log per dia"],["activitat","Gràfics"],["jocs","🎮 Jocs"]],tab=ll.some(x=>x[0]===tIn)?tIn:"sessions";
  TAB=tab;escriuUrl(false);
+ const senseFiltreLocal=tab==="activitat"||tab==="jocs";
  const renderTab=async()=>{
   const tk=++TOK;
   GRAF.forEach(g=>g.destroy());GRAF=[];temaGrafics();
-  if(tab==="activitat")netejaTF();
+  if(senseFiltreLocal)netejaTF();
   else if(tab==="sessions"){TF.ev="";TF.q=""}
   if(tab==="sessions"||tab==="registre"){try{await asseguraLogs()}catch(e){c.innerHTML=avisErr(`No s'han pogut carregar els registres (${e}).`);return}}
   if(tk!==TOK||VISTA!=="sessions")return;
   const fOpts=tab==="registre"?{assig:true,nen:true,dia:true,ev:true,cerca:true}:{assig:true,nen:true,dia:true};
-  c.innerHTML=htmlPestanyes(ll,tab,"Seccions d'Activitat")+(tab!=="activitat"?`<div id="sesFiltres">${barraFiltresLocals(fOpts)}</div>`:"")+`<div id="sesCos">${tab==="activitat"?esqTaula():""}</div>`;
+  c.innerHTML=htmlPestanyes(ll,tab,"Seccions d'Activitat")+(!senseFiltreLocal?`<div id="sesFiltres">${barraFiltresLocals(fOpts)}</div>`:"")+`<div id="sesCos">${senseFiltreLocal?esqTaula():""}</div>`;
   lligaPestanyes(c,ll);
   const cos=$("#sesCos");if(!cos)return;
-  if(tab!=="activitat")lligaFiltresLocals(renderTab,()=>{
+  if(!senseFiltreLocal)lligaFiltresLocals(renderTab,()=>{
    const bNet=$("#fNeteja"),act=!!(TF.assig||TF.nom||TF.dia||TF.ev||TF.q);
    if(act&&!bNet){const fl=$("#sesFiltres .filtres-loc");if(fl){const b=document.createElement("button");b.className="btn sec petit";b.type="button";b.id="fNeteja";b.textContent="Neteja filtres";b.onclick=()=>{netejaTF();BEN=null;FDIA=null;REPP=null;DIFR=null;renderTab()};fl.appendChild(b)}}
    else if(!act&&bNet)bNet.remove();
@@ -4177,9 +4180,135 @@ async function vistaSessionsSeccio(c){
   });
   if(tab==="sessions")vistaSessions(cos);
   else if(tab==="registre")vistaLog(cos,renderTab);
+  else if(tab==="jocs")await vistaActivitatJocs(cos,tk);
   else await vistaActivitatGrafics(cos,tk);
  };
  await renderTab();
+}
+// ====================== ACTIVITAT -> JOCS / ARKANOID (n3024 · supabase/bn_jocs_activitat.sql) ======================
+const JOCS_F={joc:"arkanoid",nom:""};
+const JOCS_NOM={arkanoid:"🎮 Arkanoid Bona Nota"};
+const JOCS_MOTIU={victoria:["ok","🏆 Victòria"],vides:["neutre","💀 Vides"],sortida:["info","🚪 Sortida"],paralitzat:["bad","🔒 Paralitzat"]};
+function demoJocsRpc(p,joc,nom){
+ const ara=Date.now(),dia=d=>new Date(ara-d*864e5).toISOString().slice(0,10);
+ const rows=[
+  {id:106,ts:new Date(ara-42*6e4).toISOString(),k:"guillem",nom:"Guillem",joc:"arkanoid",punts:6420,mon_max:5,bosses:4,estrelles:18,durada_s:420,bonus_estudiant:true,origen:"invitacio",motiu_fi:"victoria"},
+  {id:105,ts:new Date(ara-3*36e5).toISOString(),k:"laia",nom:"Laia",joc:"arkanoid",punts:4890,mon_max:4,bosses:3,estrelles:14,durada_s:360,bonus_estudiant:true,origen:"invitacio",motiu_fi:"vides"},
+  {id:104,ts:new Date(ara-7*36e5).toISOString(),k:"marc",nom:"Marc",joc:"arkanoid",punts:3150,mon_max:3,bosses:2,estrelles:9,durada_s:780,bonus_estudiant:false,origen:"directe",motiu_fi:"vides"},
+  {id:103,ts:new Date(ara-26*36e5).toISOString(),k:"mireia",nom:"Mireia",joc:"arkanoid",punts:5240,mon_max:4,bosses:3,estrelles:15,durada_s:300,bonus_estudiant:true,origen:"invitacio",motiu_fi:"victoria"},
+  {id:102,ts:new Date(ara-28*36e5).toISOString(),k:"marc",nom:"Marc",joc:"arkanoid",punts:2800,mon_max:2,bosses:1,estrelles:7,durada_s:660,bonus_estudiant:false,origen:"directe",motiu_fi:"sortida"},
+  {id:101,ts:new Date(ara-52*36e5).toISOString(),k:"laia",nom:"Laia",joc:"arkanoid",punts:3920,mon_max:3,bosses:2,estrelles:11,durada_s:240,bonus_estudiant:true,origen:"invitacio",motiu_fi:"vides"}
+ ].filter(r=>(!joc||r.joc===joc)&&(!nom||r.k===nom.toLowerCase()));
+ const minT=Math.round(rows.reduce((s,r)=>s+r.durada_s,0)/6)/10;
+ const top=rows.slice().sort((a,b)=>b.punts-a.punts)[0];
+ return {
+  periode:p||"7d",joc:joc||null,jocs:["arkanoid"],
+  resum:{partides:rows.length,nens:new Set(rows.map(r=>r.k)).size,minuts:minT,durada_mitja_s:rows.length?Math.round(rows.reduce((s,r)=>s+r.durada_s,0)/rows.length):0,record_punts:top?top.punts:0,record_nom:top?top.nom:null,bosses_totals:rows.reduce((s,r)=>s+r.bosses,0),victories:rows.filter(r=>r.motiu_fi==="victoria").length,pct_invitacio:rows.length?Math.round(rows.filter(r=>r.origen==="invitacio").length*100/rows.length):0,pct_bonus:rows.length?Math.round(rows.filter(r=>r.bonus_estudiant).length*100/rows.length):0},
+  abans:{partides:4,nens:3,minuts:22,record_punts:4500},
+  per_dia:[{dia:dia(2),partides:1,minuts:4,nens:1},{dia:dia(1),partides:2,minuts:16,nens:2},{dia:dia(0),partides:3,minuts:26,nens:3}],
+  per_nen:[
+   {k:"marc",nom:"Marc",partides:2,minuts:24,record_punts:3150,max_mon:3,max_bosses:2,per_invitacio:0,ultima_ts:rows[2]?rows[2].ts:new Date().toISOString(),min_estudi:15,ratio_joc_pct:62},
+   {k:"laia",nom:"Laia",partides:2,minuts:10,record_punts:4890,max_mon:4,max_bosses:3,per_invitacio:2,ultima_ts:rows[1]?rows[1].ts:new Date().toISOString(),min_estudi:65,ratio_joc_pct:13},
+   {k:"guillem",nom:"Guillem",partides:1,minuts:7,record_punts:6420,max_mon:5,max_bosses:4,per_invitacio:1,ultima_ts:rows[0]?rows[0].ts:new Date().toISOString(),min_estudi:82,ratio_joc_pct:8},
+   {k:"mireia",nom:"Mireia",partides:1,minuts:5,record_punts:5240,max_mon:4,max_bosses:3,per_invitacio:1,ultima_ts:rows[3]?rows[3].ts:new Date().toISOString(),min_estudi:54,ratio_joc_pct:8}
+  ].filter(r=>!nom||r.k===nom.toLowerCase()),
+  partides:rows,
+  alertes:[{tipus:"desequilibri",nivell:"warn",k:"marc",nom:"Marc",text:"Marc dedica més temps a jugar (24 min) que a estudiar (15 min)"}]
+ };
+}
+async function rpcJocs(p,joc,nom){
+ if(DEMO)return demoJocsRpc(p,joc,nom);
+ const r=await fetch(API.replace("bn_admin_logs","bn_admin_jocs"),{method:"POST",cache:"no-store",headers:{apikey:KEY,"Content-Type":"application/json"},
+  body:JSON.stringify({p_email:CRED.e,p_pass:CRED.p,p_periode:p||"7d",p_joc:joc||null,p_nom:nom||null})});
+ if(r.status===404)throw "falta";
+ if(!r.ok)throw r.status;
+ return r.json();
+}
+async function vistaActivitatJocs(cos,tk){
+ const p=PERIODE[DIES]||"7d";
+ cos.innerHTML=`<div class="pila">${esqKpis(4)}<div class="graella"><div class="esq esq-g c-7" style="height:260px"></div><div class="esq esq-g c-5" style="height:260px"></div></div></div>`;
+ let d,ctrl=null;
+ try{
+  const [jd,cd]=await Promise.all([rpcJocs(p,JOCS_F.joc||null,JOCS_F.nom||null),ctrlDe().catch(()=>null)]);
+  d=jd;ctrl=cd;
+ }catch(e){
+  if(tk!==TOK||VISTA!=="sessions"||TAB!=="jocs")return;
+  cos.innerHTML=e==="falta"?avisSQL("supabase/bn_jocs_activitat.sql","El seguiment d'activitat de jocs encara no està activat a la base de dades."):avisErr(`No s'ha pogut carregar l'activitat de jocs (${e}).`);
+  return;
+ }
+ if(tk!==TOK||VISTA!=="sessions"||TAB!=="jocs")return;
+ const R=oB(d&&d.resum),B=oB(d&&d.abans),dies=aR(d&&d.per_dia),nensL=aR(d&&d.per_nen),parts=aR(d&&d.partides),als=aR(d&&d.alertes),jocsL=aR(d&&d.jocs);
+ const ark=oB(ctrl&&ctrl.arkanoid_inv),arkOb=ark.obert!==false,arkAct=ark.actiu!==false;
+ const pillEst=!arkOb?`<span class="pill bad">🔒 Paralitzat per l'Admin</span>`:arkAct?`<span class="pill ok">🎮 Obert · Invitació ON (${ark.min_min||10}m · ${ark.min_pts||25}⭐)</span>`:`<span class="pill warn">🎮 Obert · Invitació OFF</span>`;
+ const kpis=filaKpis([
+  {t:"Partides",v:R.partides??0,p:deltaKpi(R,B,"partides")},
+  {t:"Alumnes jugadors",v:R.nens??0,p:deltaKpi(R,B,"nens")},
+  {t:"Temps jugat",v:fmtM(R.minuts),p:deltaKpi(R,B,"minuts")},
+  {t:"Rècord del període",v:R.record_punts?`${Number(R.record_punts).toLocaleString("ca-ES")} pts`:"—",p:R.record_nom?`<span class="pill info">🏆 ${esc(R.record_nom)}</span>`:""}
+ ],4);
+ const bar=`<div class="ag-bar" role="region" aria-label="Filtres d'activitat de jocs">
+  <div class="ag-grp"><label class="ag-lbl" for="jocSel">Joc</label><select id="jocSel"><option value="">Tots els jocs</option>${(jocsL.length?jocsL:["arkanoid"]).map(j=>`<option value="${esc(j)}"${JOCS_F.joc===j?" selected":""}>${esc(JOCS_NOM[j]||j)}</option>`).join("")}</select></div>
+  <div class="ag-grp"><label class="ag-lbl" for="jocNenSel">Alumne</label><select id="jocNenSel"><option value="">Tots els alumnes</option>${nensL.map(x=>`<option value="${esc(x.k)}"${JOCS_F.nom===x.k?" selected":""}>${esc(x.nom)}</option>`).join("")}</select></div>
+  ${pillEst}
+  <span style="flex:1"></span>
+  <button type="button" class="btn sec petit" id="btJocCtrl">${ic("ajust")}<span>Control ràpid</span></button>
+ </div>`;
+ const bonUsCos=`<div class="pila" style="gap:10px">
+  <div class="cp-det" style="margin:0">
+   <div><span class="muted">Entrades per invitació</span><b>${R.pct_invitacio||0}%</b></div>
+   <div><span class="muted">Amb 🎓 Bonus d'Estudiant</span><b>${R.pct_bonus||0}%</b></div>
+   <div><span class="muted">Durada mitjana</span><b>${R.durada_mitja_s?fmtT(R.durada_mitja_s):"—"}</b></div>
+   <div><span class="muted">Victòries / Rivals KO</span><b>${R.victories||0} · ${R.bosses_totals||0} 👾</b></div>
+  </div>
+  ${als.length?`<div style="display:flex;flex-direction:column;gap:6px">${als.map(a=>`<div class="avis" style="padding:8px 10px;border-color:var(--warn);background:var(--warn-bg)">${ic("alerta")}<div style="font-size:12.5px"><b>${esc(a.nom)}</b>: ${esc(a.text)}</div></div>`).join("")}</div>`:`<p class="muted" style="margin:0;font-size:13px">${pillEstat("be")} Cap senyal d'excés ni desequilibri entre estudi i joc en aquest període.</p>`}
+ </div>`;
+ const colsN=[
+  {k:"nom",t:"Alumne",cls:"nw",v:r=>r.nom,h:r=>`<button type="button" class="nen-b" data-obre-nen="${esc(r.k)}">${avatar(r.nom,"p")}<span>${esc(r.nom)}</span></button>`},
+  {k:"partides",t:"Partides",num:true},
+  {k:"minuts",t:"Temps joc",num:true,h:r=>fmtM(r.minuts)},
+  {k:"ratio_joc_pct",t:"Estudi vs. Joc",num:true,v:r=>+r.ratio_joc_pct||0,h:r=>{const pc=Math.max(0,Math.min(100,+r.ratio_joc_pct||0));return `${mini(pc,100,pc>50?"bad":"primary",`${pc}% joc`)} <span class="muted">(${fmtM(r.min_estudi)} est.)</span>`}},
+  {k:"record_punts",t:"Rècord",num:true,h:r=>`<b>${Number(r.record_punts||0).toLocaleString("ca-ES")}</b> <span class="muted">· M${r.max_mon||1} · ${r.max_bosses||0}👾</span>`},
+  {k:"ultima_ts",t:"Última partida",cls:"nw",h:r=>r.ultima_ts?dataC(r.ultima_ts):"—"}
+ ];
+ const colsP=[
+  {k:"ts",t:"Quan",cls:"nw",h:r=>dataC(r.ts)},
+  {k:"nom",t:"Alumne",cls:"nw",v:r=>r.nom,h:r=>`<button type="button" class="nen-b" data-obre-nen="${esc(r.k)}">${avatar(r.nom,"p")}<span>${esc(r.nom)}</span></button>`},
+  {k:"punts",t:"Punts",num:true,h:r=>`<b>${Number(r.punts||0).toLocaleString("ca-ES")}</b> <span class="muted">· M${r.mon_max||1}</span>`},
+  {k:"durada_s",t:"Durada",num:true,h:r=>r.durada_s?fmtT(r.durada_s):"—"},
+  {k:"origen",t:"Origen",cls:"nw",h:r=>r.origen==="invitacio"?`<span class="pill ok">🎁 Invitació</span>`:`<span class="pill info">🔐 Directe</span>`},
+  {k:"motiu_fi",t:"Final",cls:"nw",h:r=>{const [cl,tx]=JOCS_MOTIU[r.motiu_fi]||["neutre",r.motiu_fi||"—"];return `<span class="pill ${cl}">${tx}</span>${r.bonus_estudiant?` <span class="pill neutre" title="Bonus d'Estudiant actiu">🎓</span>`:""}`}}
+ ];
+ cos.innerHTML=`<div class="pila">
+  ${DEMO?`<div class="avis">${ic("info")}<div><p style="margin:0"><b>Mode demo:</b> partides d'Arkanoid de mostra.</p></div></div>`:""}
+  ${bar}${kpis}
+  <div class="graella">
+   ${card("jocsEvo","c-7","calendari","Partides i minuts per dia","Evolució diària de partides i minuts jugats al període (separat de l'estudi).",`<div class="cv ag-cv"><canvas id="gJocsDia" aria-label="Gràfic d'activitat de jocs per dia" role="img"></canvas></div>`)}
+   ${card("jocsBonUs","c-5","cor","Equilibri Estudi vs. Joc","Seguiment de bon ús (docs/BON-US.md): origen de les partides, Bonus d'Estudiant i avisos suaus d'excés (>30 min/dia) o desequilibri.",bonUsCos)}
+  </div>
+  ${card("jocsNens","c-12","nens","Activitat per alumne","Comparativa del temps dedicat a mini-jocs respecte al temps d'estudi registrat en el mateix període.",nensL.length?taula("tJocsNens",colsN,nensL,{k:"minuts",desc:true,etiqueta:"Activitat de jocs per alumne",csvNom:"bona-nota-jocs-alumnes"}):buit("joc","Cap partida registrada en aquest període.","Quan els alumnes juguin a Arkanoid amb PIN, l'activitat sortirà aquí."))}
+  ${card("jocsParts","c-12","joc","Últimes partides","Historial de les últimes 200 partides amb durada, origen (invitació vs. directe) i resultat.",parts.length?taula("tJocsPartides",colsP,parts,{k:"ts",desc:true,alta:true,etiqueta:"Últimes partides de jocs",csvNom:"bona-nota-jocs-partides"}):buit("joc","Encara no hi ha partides registrades en aquest període."))}
+ </div>`;
+ const sj=$("#jocSel");if(sj)sj.onchange=e=>{JOCS_F.joc=e.target.value;vistaActivitatJocs(cos,++TOK)};
+ const sn=$("#jocNenSel");if(sn)sn.onchange=e=>{JOCS_F.nom=e.target.value;vistaActivitatJocs(cos,++TOK)};
+ const bc=$("#btJocCtrl");if(bc)bc.onclick=()=>navega("control");
+ // Gràfic diari Chart.js
+ const cv=$("#gJocsDia");
+ if(cv){
+  if(!dies.length){destrueixG("gJocsDia");cv.parentNode.innerHTML=buit("calendari","Sense partides en aquest període.")}
+  else{
+   const o=GOPC();o.scales.x.grid={display:false};o.interaction={mode:"index",intersect:false};
+   o.scales.y.title={display:true,text:"partides",color:cssV("--muted")};o.scales.y.ticks.precision=0;
+   o.scales.y1={position:"right",beginAtZero:true,grid:{drawOnChartArea:false},ticks:{color:cssV("--muted")},title:{display:true,text:"minuts",color:cssV("--muted")}};
+   o.plugins={legend:{display:true,labels:{color:cssV("--text"),usePointStyle:true,boxWidth:8}}};
+   nouG("gJocsDia",{type:"bar",data:{
+    labels:dies.map(x=>diaC(x.dia+"T12:00")),
+    datasets:[
+     {type:"bar",label:"Partides",backgroundColor:"rgba(79,70,229,.78)",hoverBackgroundColor:"#4f46e5",borderRadius:5,maxBarThickness:36,data:dies.map(x=>+x.partides||0)},
+     {type:"line",label:"Minuts jugats",yAxisID:"y1",borderColor:"#ea580c",backgroundColor:"#ea580c",tension:.28,borderWidth:2.4,pointRadius:3.5,data:dies.map(x=>+x.minuts||0)}
+    ]
+   },options:o});
+  }
+ }
 }
 async function rpcRankingMons(){
  if(DEMO){await preguntes();demoInit();const per={};DEMO_L.forEach(l=>{const k=clauNen(l),r=per[k]||(per[k]={nom:l.nom,mons:{},dies:new Set(),t:0});

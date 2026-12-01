@@ -22,7 +22,7 @@ window.BN_ACT={arrel:"../../"};
 // En tornar a l'app després de més de 10 minuts amagada: a la portada recarrega sola; dins d'un món, com que el nen pot
 // estar a mig test, només surt un avís amb un botó per actualitzar quan vulgui.
 (function(){
- const C=window.BN_ACT||{},ARREL=C.arrel||"./",VER="9e9d60aaf4",KR="bn_act_recarrega",DEU=6e5;
+ const C=window.BN_ACT||{},ARREL=C.arrel||"./",VER="3cf6a20e20",KR="bn_act_recarrega",DEU=6e5;
  if(location.protocol==="file:"||VER.indexOf("__")===0||!window.fetch)return;
  let fet=0,amagat=0;
  const quan=f=>document.body?f():document.addEventListener("DOMContentLoaded",f);
@@ -848,7 +848,7 @@ body.suau svg .fgL{animation:none!important;stroke-dashoffset:0}
 </header>
 <div id="avisNitWrap" class="avis-global-wrap"></div>
 <main id="app"></main>
-<div class="peu-pag"><a id="lkSugMon" href="../../suggeriments/?tipus=error" style="color:var(--gris);text-decoration:none;font-weight:700;font-size:12.5px;margin-right:10px">🐛 Has trobat un error?</a><small class="bn-versio">versió 2.86.3</small></div>
+<div class="peu-pag"><a id="lkSugMon" href="../../suggeriments/?tipus=error" style="color:var(--gris);text-decoration:none;font-weight:700;font-size:12.5px;margin-right:10px">🐛 Has trobat un error?</a><small class="bn-versio">versió 2.87.0</small></div>
 
 <script src="../../sprites.js?v=90af40be"></script>
 <script>
@@ -2649,7 +2649,7 @@ function mostraInvitacioArkanoid(forca,mins,pts){
  document.body.appendChild(d);so("coin");
  if(!forca)registra("joc_inv",{joc:"arkanoid",accio:"mostra",m:mTxt,pts:pTxt});
  const tanca=()=>{d.remove()};
- document.getElementById("btArkInvJuga").onclick=()=>{desa();if(typeof nuvolPuja==="function")nuvolPuja();if(!forca)registra("joc_inv",{joc:"arkanoid",accio:"accepta"})};
+ document.getElementById("btArkInvJuga").onclick=()=>{try{sessionStorage.setItem("bn_arkanoid_pass",JSON.stringify({ts:Date.now(),mon:ret||""}))}catch(e){}desa();if(typeof nuvolPuja==="function")nuvolPuja();if(!forca)registra("joc_inv",{joc:"arkanoid",accio:"accepta"})};
  document.getElementById("btArkInvNo").onclick=()=>{if(!forca)registra("joc_inv",{joc:"arkanoid",accio:"refusa"});tanca()};
  const onEsc=ev=>{if(ev.key==="Escape"){document.removeEventListener("keydown",onEsc);tanca()}};
  document.addEventListener("keydown",onEsc);

@@ -101,7 +101,7 @@ function respon(st, f) {
    const { ctx, p, errors } = await obre("/admin/?v=sessions");
    await p.waitForSelector("#tSes table");
    ok((await txt(p, "#titol")) === "Activitat" && (await p.$("#btVeureLog")) === null, "la secció es diu «Activitat» i ja no té el botó repetit «Log complet per dia»");
-   ok((await p.$$eval("main .pestanyes [data-vtab]", b => b.map(x => x.textContent.trim()).join(" · "))) === "Sessions · Log per dia · Gràfics", "pestanyes: Sessions · Log per dia · Gràfics");
+   ok((await p.$$eval("main .pestanyes [data-vtab]", b => b.map(x => x.textContent.trim()).join(" · "))) === "Sessions · Log per dia · Gràfics · 🎮 Jocs", "pestanyes: Sessions · Log per dia · Gràfics · 🎮 Jocs");
    await p.click('#nav [data-v="ranquing"]');
    await p.waitForSelector("main .pestanyes");
    ok((await p.$$eval("main .pestanyes [data-vtab]", b => b.map(x => x.dataset.vtab).join(","))) === "classificacio,reptes", "Rànquing només té Classificació i Reptes");

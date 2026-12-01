@@ -22,7 +22,7 @@ window.BN_ACT={arrel:"../../",tornaAuto:false};
 // En tornar a l'app després de més de 10 minuts amagada: a la portada recarrega sola; dins d'un món, com que el nen pot
 // estar a mig test, només surt un avís amb un botó per actualitzar quan vulgui.
 (function(){
- const C=window.BN_ACT||{},ARREL=C.arrel||"./",VER="9e9d60aaf4",KR="bn_act_recarrega",DEU=6e5;
+ const C=window.BN_ACT||{},ARREL=C.arrel||"./",VER="3cf6a20e20",KR="bn_act_recarrega",DEU=6e5;
  if(location.protocol==="file:"||VER.indexOf("__")===0||!window.fetch)return;
  let fet=0,amagat=0;
  const quan=f=>document.body?f():document.addEventListener("DOMContentLoaded",f);
@@ -551,6 +551,26 @@ body.suau .super-bt.llest{animation:none}
     </div>
    </div>
   </div>
+
+  <!-- PORTA D'ACCÉS DIRECTE: NOMÉS PER INVITACIÓ O CONTRASENYA D'ADMIN -->
+  <div class="overlay" id="ovClauAdmin" role="alertdialog" aria-modal="true" aria-labelledby="titClauAdm" style="z-index:25;background:rgba(7,11,36,.97)">
+   <div class="modal" style="max-width:460px;border-color:#facc15">
+    <div style="font-size:52px;line-height:1;margin-bottom:10px" aria-hidden="true">🔐</div>
+    <h2 id="titClauAdm" style="color:#facc15">ACCÉS NOMÉS PER INVITACIÓ</h2>
+    <p>Per jugar a <b>Arkanoid Bona Nota</b> has d'estudiar dins d'un món de Bona Nota fins que t'aparegui el popup d'invitació!</p>
+    <form id="fClauAdm" style="display:flex;flex-direction:column;gap:10px;align-items:center;margin:14px 0 6px" novalidate>
+     <label for="inClauAdm" style="font-size:12.5px;color:#cbd5e1;font-weight:700">Accés directe d'administrador</label>
+     <div style="display:flex;gap:8px;width:100%;max-width:320px">
+      <input id="inClauAdm" type="password" inputmode="numeric" autocomplete="off" placeholder="Contrasenya d'admin" style="flex:1;min-width:0;padding:10px 12px;border-radius:12px;border:2px solid #334180;background:#070b24;color:#fff;font-size:15px;font-weight:800;text-align:center;letter-spacing:2px">
+      <button type="submit" class="btn-prim" id="btClauAdm" style="padding:10px 14px;font-size:13px">Entra ▶</button>
+     </div>
+     <div id="errClauAdm" role="alert" style="min-height:18px;font-size:12.5px;font-weight:800;color:#fb7185"></div>
+    </form>
+    <div class="btn-row" style="margin-top:4px">
+     <a class="btn-sec" href="../../" style="text-decoration:none;display:inline-flex;align-items:center">← Torna a Bona Nota</a>
+    </div>
+   </div>
+  </div>
  </main>
 
  <div class="touch-row">
@@ -565,7 +585,7 @@ body.suau .super-bt.llest{animation:none}
   <span><span class="kbd">Espai</span> / clic: llança o <b>dispara 🔫</b></span>
   <span><span class="kbd">Shift</span> / <span class="kbd">E</span>: <b>⚡ SÚPER</b></span>
   <span><span class="kbd">P</span> pausa · <span class="kbd">M</span> so</span>
-  <small class="bn-versio">versió 2.86.3</small>
+  <small class="bn-versio">versió 2.87.0</small>
  </div>
 </div>
 
@@ -1758,15 +1778,52 @@ body.suau .super-bt.llest{animation:none}
   }
  }
 
- async function desaPuntuacioNuvol(){
+ let segonsPartida = 0, monMaxPartida = 1, origenPartida = "directe", ACCES_PERMES = false;
+ const ADMIN_CLAU_SHA = "9e1f341dff9161b69d6afc54140ea30e44676ed3600dc98f507f0678fe64e320";
+ function tePassInvitacio(){
+  try{
+   const raw = JSON.parse(sessionStorage.getItem("bn_arkanoid_pass") || "null");
+   if(raw && typeof raw.ts === "number" && (Date.now() - raw.ts) < 45 * 60 * 1000) return true;
+  }catch(e){}
+  return false;
+ }
+ function comprovaAccesDirecte(){
+  const inv = tePassInvitacio();
+  const adm = (() => { try{ return sessionStorage.getItem("bn_arkanoid_admin") === "1"; }catch(e){ return false; } })();
+  if(inv) origenPartida = "invitacio";
+  else origenPartida = "directe";
+  ACCES_PERMES = inv || adm || DEMO_BLOQ;
+  return ACCES_PERMES;
+ }
+ async function sha256Hex(txt){
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(String(txt || "")));
+  return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+ }
+
+ async function desaPuntuacioNuvol(motiuFi){
   const sess = pinActiu();
   if(!sess || ES_DEMO) return;
-  const pts = Math.max(record, punts), est = Math.max(bestEst, estrelles), bos = Math.max(bestBoss, bossesSessio);
-  if(pts <= 0) return;
-  const r = await rpcSB("bn_joc_desa", {
+  const pts = Math.max(0, Math.round(punts));
+  const est = Math.max(0, Math.round(estrelles));
+  const bos = Math.max(0, Math.round(bossesSessio));
+  const dur = Math.max(0, Math.min(3600, Math.round(segonsPartida)));
+  const monMax = Math.max(1, Math.min(MONS.length, monMaxPartida, monSel + 1));
+  if(pts <= 0 && dur < 15) return;
+  const payload = {
    p_nom: sess.nom, p_pin: sess.pin, p_joc: "arkanoid",
-   p_punts: pts, p_estrelles: est, p_bosses: bos
-  });
+   p_punts: pts, p_estrelles: est, p_bosses: bos,
+   p_durada_s: dur, p_mon_max: monMax,
+   p_bonus_estudiant: !!BONUS_ESTUDIANT,
+   p_origen: origenPartida,
+   p_motiu_fi: motiuFi || "vides"
+  };
+  let r = await rpcSB("bn_joc_registra", payload);
+  if(!r){
+   r = await rpcSB("bn_joc_desa", {
+    p_nom: sess.nom, p_pin: sess.pin, p_joc: "arkanoid",
+    p_punts: Math.max(record, pts), p_estrelles: Math.max(bestEst, est), p_bosses: Math.max(bestBoss, bos)
+   });
+  }
   if(r && r.ok){
    const rk = await rpcSB("bn_joc_ranking", { p_joc: "arkanoid" });
    if(Array.isArray(rk)){ RK_NUVOL = rk; actualitzaBadgeRk(); }
@@ -1821,11 +1878,12 @@ body.suau .super-bt.llest{animation:none}
  function aplicaBloqueig(bloq){
   JOC_BLOQUEJAT = DEMO_BLOQ || !!bloq;
   if(JOC_BLOQUEJAT){
+   if(estat === "jugant" && segonsPartida >= 15) desaPuntuacioNuvol("paralitzat");
    estat = "bloquejat";
    mostraOverlay("ovBloquejat");
   } else if(estat === "bloquejat"){
-   estat = "menu";
-   mostraOverlay("ovInici");
+   estat = ACCES_PERMES ? "menu" : "clau";
+   mostraOverlay(ACCES_PERMES ? "ovInici" : "ovClauAdmin");
   }
  }
 
@@ -1842,15 +1900,16 @@ body.suau .super-bt.llest{animation:none}
  }
 
  function mostraOverlay(id){
-  if(JOC_BLOQUEJAT && id !== "ovRanquing") id = "ovBloquejat";
-  ["ovInici","ovPausa","ovFi","ovAvatar","ovRanquing","ovBloquejat"].forEach(x => {
+  if(!ACCES_PERMES && !JOC_BLOQUEJAT) id = "ovClauAdmin";
+  else if(JOC_BLOQUEJAT && id !== "ovRanquing") id = "ovBloquejat";
+  ["ovInici","ovPausa","ovFi","ovAvatar","ovRanquing","ovBloquejat","ovClauAdmin"].forEach(x => {
    document.getElementById(x).classList.toggle("on", x === id);
   });
  }
 
  function acabaPartida(victoria){
   estat = "fi";
-  desaPuntuacioNuvol();
+  desaPuntuacioNuvol(victoria ? "victoria" : "vides");
   const m = MONS[monSel], teSeguent = victoria && monSel < MONS.length - 1;
   document.getElementById("fiSpr").innerHTML = sprHtml(victoria ? (teSeguent ? "trophy" : "crown") : perfil.av);
   document.getElementById("fiSpr").querySelector("svg")?.setAttribute("style","width:54px;height:54px;image-rendering:pixelated");
@@ -1985,9 +2044,9 @@ body.suau .super-bt.llest{animation:none}
   else if(estat === "pausa"){ estat = "jugant"; mostraOverlay(null); }
  };
  document.getElementById("btContinua").onclick = () => { estat = "jugant"; mostraOverlay(null); };
- document.getElementById("btMenuPausa").onclick = () => { estat = "menu"; pintaMonsSelector(); mostraOverlay("ovInici"); };
- document.getElementById("btFiMenu").onclick = () => { estat = "menu"; pintaMonsSelector(); mostraOverlay("ovInici"); };
- document.getElementById("btJuga").onclick = () => { actAudio(); carregaMon(monSel, true); mostraOverlay(null); estat = "jugant"; };
+ document.getElementById("btMenuPausa").onclick = () => { if(segonsPartida >= 15) desaPuntuacioNuvol("sortida"); segonsPartida = 0; estat = "menu"; pintaMonsSelector(); mostraOverlay("ovInici"); };
+ document.getElementById("btFiMenu").onclick = () => { segonsPartida = 0; estat = "menu"; pintaMonsSelector(); mostraOverlay("ovInici"); };
+ document.getElementById("btJuga").onclick = () => { if(!ACCES_PERMES){ mostraOverlay("ovClauAdmin"); return; } segonsPartida = 0; monMaxPartida = monSel + 1; actAudio(); carregaMon(monSel, true); mostraOverlay(null); estat = "jugant"; };
  document.getElementById("btDescansOk").onclick = () => { document.getElementById("descansBar").classList.remove("on"); };
  document.getElementById("btRanquing").onclick = obreRanquing;
  document.getElementById("btRkInici").onclick = obreRanquing;
@@ -2053,12 +2112,39 @@ body.suau .super-bt.llest{animation:none}
    });
   }
  }, 60000);
+ setInterval(() => {
+  if(estat === "jugant" && document.visibilityState === "visible"){
+   segonsPartida++;
+   if(monSel + 1 > monMaxPartida) monMaxPartida = monSel + 1;
+  }
+ }, 1000);
+ document.getElementById("fClauAdm").onsubmit = async e => {
+  e.preventDefault();
+  const inp = document.getElementById("inClauAdm"), err = document.getElementById("errClauAdm");
+  const clau = (inp.value || "").trim();
+  if(!clau){ err.textContent = "Escriu la contrasenya d'administrador."; inp.focus(); return; }
+  const h = await sha256Hex(clau);
+  if(h === ADMIN_CLAU_SHA){
+   try{ sessionStorage.setItem("bn_arkanoid_admin", "1"); }catch(_){}
+   ACCES_PERMES = true;
+   err.textContent = "";
+   inp.value = "";
+   estat = JOC_BLOQUEJAT ? "bloquejat" : "menu";
+   mostraOverlay(JOC_BLOQUEJAT ? "ovBloquejat" : "ovInici");
+  } else {
+   err.textContent = "❌ Contrasenya incorrecta";
+   inp.value = "";
+   inp.focus();
+  }
+ };
+ comprovaAccesDirecte();
  aplicaSuauUI();
  pintaAvatarUI();
  pintaMonsSelector();
  carregaMon(0, true);
  actualitzaSuperUI();
  actualitzaBadgeRk();
+ if(!ACCES_PERMES && !JOC_BLOQUEJAT){ estat = "clau"; mostraOverlay("ovClauAdmin"); }
  carregaNuvol();
  requestAnimationFrame(bucle);
 })();

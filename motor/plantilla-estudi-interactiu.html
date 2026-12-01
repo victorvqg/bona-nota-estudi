@@ -1951,7 +1951,7 @@ function mostraInvitacioArkanoid(forca,mins,pts){
  document.body.appendChild(d);so("coin");
  if(!forca)registra("joc_inv",{joc:"arkanoid",accio:"mostra",m:mTxt,pts:pTxt});
  const tanca=()=>{d.remove()};
- document.getElementById("btArkInvJuga").onclick=()=>{desa();if(typeof nuvolPuja==="function")nuvolPuja();if(!forca)registra("joc_inv",{joc:"arkanoid",accio:"accepta"})};
+ document.getElementById("btArkInvJuga").onclick=()=>{try{sessionStorage.setItem("bn_arkanoid_pass",JSON.stringify({ts:Date.now(),mon:ret||""}))}catch(e){}desa();if(typeof nuvolPuja==="function")nuvolPuja();if(!forca)registra("joc_inv",{joc:"arkanoid",accio:"accepta"})};
  document.getElementById("btArkInvNo").onclick=()=>{if(!forca)registra("joc_inv",{joc:"arkanoid",accio:"refusa"});tanca()};
  const onEsc=ev=>{if(ev.key==="Escape"){document.removeEventListener("keydown",onEsc);tanca()}};
  document.addEventListener("keydown",onEsc);
