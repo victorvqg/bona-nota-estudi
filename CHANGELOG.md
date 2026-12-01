@@ -5,6 +5,16 @@ Com es numeren i com es puja una versió: apartat «Versions» del [README](READ
 
 Les versions fins a la 2.3.0 es van numerar després de publicar-les, a partir de l'historial de commits.
 
+## 2.87.1 · 2026-12-01
+
+### Canviat
+- **CI selectiva per fitxers canviats (`.github/workflows/revisa.yml` · `n3025`):**
+  - El job `base` (`Motor, generat i regles`) detecta ara quins blocs cal executar segons `git diff`:
+    - **`mons`**: només aixeca Playwright per als mons concrets tocats (`motor/dades/<mon>.js`, il·lustració, visual o recursos propis); només passa tots els mons si es toca la plantilla/eines compartides o en `workflow_dispatch`.
+    - **`sql`**: només s'executa si es toca `supabase/**` o proves SQL.
+    - **`interficie`**: només s'executa si es toca portada, admin, perfil, pares, suggeriments, jocs o proves d'interfície.
+  - `Revisa Bona Nota · tot` accepta `success` o `skipped` als blocs no afectats, mantenint el mateix check únic exigit per `main`.
+
 ## 2.87.0 · 2026-12-01
 
 ### Afegit
