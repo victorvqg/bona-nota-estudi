@@ -23,7 +23,7 @@ window.BN_ACT={arrel:"../",tornaAuto:true};
 // En tornar a l'app després de més de 10 minuts amagada: a la portada recarrega sola; dins d'un món, com que el nen pot
 // estar a mig test, només surt un avís amb un botó per actualitzar quan vulgui.
 (function(){
- const C=window.BN_ACT||{},ARREL=C.arrel||"./",VER="f9ed9c9d1b",KR="bn_act_recarrega",DEU=6e5;
+ const C=window.BN_ACT||{},ARREL=C.arrel||"./",VER="8a30b114e8",KR="bn_act_recarrega",DEU=6e5;
  if(location.protocol==="file:"||VER.indexOf("__")===0||!window.fetch)return;
  let fet=0,amagat=0;
  const quan=f=>document.body?f():document.addEventListener("DOMContentLoaded",f);
@@ -337,7 +337,7 @@ footer .bn-versio{display:block;margin-top:6px;opacity:.7;font-size:12px}
 
 <footer>
  <b>★</b> Bona Nota · contacte i suggeriments <b>★</b>
- <small class="bn-versio">versió 2.83.1</small>
+ <small class="bn-versio">versió 2.84.0</small>
 </footer>
 
 <script>
@@ -373,7 +373,7 @@ footer .bn-versio{display:block;margin-top:6px;opacity:.7;font-size:12px}
   btEnvia.textContent=esPin?"Demana un PIN temporal ▶":"Envia el missatge ▶";
   if(esPriv){
    lblMail.innerHTML=esPin?'Correu del pare, mare o tutor/a <span class="opt" style="color:var(--groc-suau)">(obligatori · hi enviarem el PIN temporal)</span>':'5 · Correu del pare, mare o tutor/a <span class="opt" style="color:var(--groc-suau)">(obligatori)</span>';
-   sMail.placeholder="correu.familia@exemple.cat (obligatori per rebre el PIN temporal)";
+   sMail.placeholder=esPin?"correu.familia@exemple.cat (obligatori per rebre el PIN temporal)":"correu.familia@exemple.cat (obligatori per poder-te respondre i verificar la petició)";
   }else{
    lblMail.innerHTML='5 · Correu per rebre resposta <span class="opt">(opcional)</span>';
    sMail.placeholder="nom@exemple.cat (només si vols que et contestem)";

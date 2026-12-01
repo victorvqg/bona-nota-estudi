@@ -1,6 +1,6 @@
 # ⭐ Bona Nota · Estudia jugant (1r ESO)
 
-**Web:** https://bonanota.net · **Versió:** 2.83.1 ([historial de canvis](CHANGELOG.md))
+**Web:** https://bonanota.net · **Versió:** 2.84.0 ([historial de canvis](CHANGELOG.md))
 
 Bona Nota és una web per **repassar els temes de 1r d'ESO jugant**. Cada tema és un «món» amb fitxes, targetes, tests, jocs i preguntes d'examen.
 Els nens hi guanyen estrelles, pugen de nivell i competeixen en un rànquing.
@@ -775,7 +775,7 @@ El SQL és a `supabase/bn_control.sql`. Els mons es validen pel format de l'id (
 
 Les vistes s'alimenten amb les funcions agregades de `supabase/bn_admin_tauler.sql` (`bn_admin_resum`, `_activitat`, `_calor`, `_domini`, `_fallades`, `_evolucio`, `_alertes`) carregades sota demanda:
 - **Inici (`?v=inici`):** 6 xifres clau amb comparació amb el període anterior, targeta **Qui necessita ajuda avui** (Top 5 amb botó directe `Full A4` i `Copia resum`), **alertes plegables** (`bn_admin_alertes`, amb resum de pastilles, filtres per gravetat/tipus/món, enunciat real de les preguntes, drecera `⚙ Ajusta` i 10 alertes per pàgina), nens nous (`bn_admin_altes`) i resum d'estrelles per origen (`bn_admin_fonts_dia`).
-- **Mons (`?v=mons`) i Fitxa del món (`?v=mons&id=<mon>`):** llista dels 9 mons amb interruptor directe, matriu de domini nen × tema (`bn_admin_domini`) i **Matriu de preparació de classe (`bn_admin_matriu_mon`)**, preguntes més fallades amb el parany més triat (`bn_admin_fallades`), errors pendents (`bn_admin_rep_pendents`), dificultat real (`bn_admin_dificultat`), preguntes obertes al panell lateral i, a matemàtiques, **✏️ Taller de mates: on s'equivoquen** (`bn_admin_errors_taller`, a `supabase/bn_admin_errors_taller.sql`).
+- **Mons (`?v=mons`) i Fitxa del món (`?v=mons&id=<mon>`):** llista dels 10 mons amb interruptor directe, matriu de domini nen × tema (`bn_admin_domini`) i **Matriu de preparació de classe (`bn_admin_matriu_mon`)**, preguntes més fallades amb el parany més triat (`bn_admin_fallades`), errors pendents (`bn_admin_rep_pendents`), dificultat real (`bn_admin_dificultat`), preguntes obertes al panell lateral i, a matemàtiques, **✏️ Taller de mates: on s'equivoquen** (`bn_admin_errors_taller`, a `supabase/bn_admin_errors_taller.sql`).
 - **Activitat (`?v=sessions`):** `Sessions` (cronologia, amb el detall al panell lateral), **`Log per dia`** filtrable per món, nen i data (o en `Taula`, amb exportació CSV) i `Gràfics` (mapa de calor hora × dia, evolució diària i estrelles per origen).
 - **Rànquing (`?v=ranquing`):** `Classificació` pública (`Total`, `Per món`, `Setmana` via `bn_ranking_mons`) amb interruptor `Visible` i bloc inferior d'amagats, i `Reptes` (`Combos i repàs` i `Repàs, boss i missions` de `tMotivacio()`).
 - **Xat (`?v=xat`):** resum del dia, interruptor del xat, moderació dels missatges en 5 columnes i silenciats, amb dreceres al catàleg i als horaris de `Configuració`.
@@ -863,6 +863,7 @@ Els tres jobs amb navegador tenen Chromium en memòria cau. El ruleset «main pr
 | 12e | `motor/prova-admin-ordre.js` | L'ordre del tauler: menú amb Activitat i Xat, alertes a dalt d'Inici, Rànquing sense Xat, adreça vella del xat i barra del mòbil amb 6 botons |
 | 12f | `motor/prova-admin-logs-sql.js` | La baixada incremental del registre: `bn_admin_logs(…, p_des_id)` torna només les files noves i substitueix la versió vella de 3 paràmetres |
 | 12g | `motor/prova-pin-reset-sql.js`, `prova-admin-pin.js`, `prova-pin-reset.js` | Gestió i recuperació de PIN perdut (`supabase/bn_pin_reset.sql`, pestanya Nens → PINs, modal de PIN temporal, desbloqueig d'intents, drecera des de Bústia, canvi obligatori a portada/mons i avís de sessió caducada) |
+| 12h | `motor/prova-suggeriments-sql.js`, `prova-suggeriments.js`, `prova-visual-premi-sql.js` | Bústia privada de contacte i recuperació de PIN (`supabase/bn_suggeriments.sql` i `/suggeriments/`) i premis únics `+10 ⭐` dels laboratoris visuals (`supabase/bn_visual_premi.sql`) |
 | 13 | `motor/prova.js` (un cop per món, amb `ESTRICTE=1`) | Cada món sencer: tests, jocs, exàmens, repàs, obertes, estrelles, superestrelles i capçalera |
 | 14 | `motor/prova-visual.js` (un cop per món) | A 360, 390 i 430 px no hi ha scroll horitzontal i cap text d'un SVG surt del dibuix ni del seu requadre |
 

@@ -22,7 +22,7 @@ window.BN_ACT={arrel:"../../"};
 // En tornar a l'app després de més de 10 minuts amagada: a la portada recarrega sola; dins d'un món, com que el nen pot
 // estar a mig test, només surt un avís amb un botó per actualitzar quan vulgui.
 (function(){
- const C=window.BN_ACT||{},ARREL=C.arrel||"./",VER="f9ed9c9d1b",KR="bn_act_recarrega",DEU=6e5;
+ const C=window.BN_ACT||{},ARREL=C.arrel||"./",VER="8a30b114e8",KR="bn_act_recarrega",DEU=6e5;
  if(location.protocol==="file:"||VER.indexOf("__")===0||!window.fetch)return;
  let fet=0,amagat=0;
  const quan=f=>document.body?f():document.addEventListener("DOMContentLoaded",f);
@@ -848,7 +848,7 @@ body.suau svg .fgL{animation:none!important;stroke-dashoffset:0}
 </header>
 <div id="avisNitWrap" class="avis-global-wrap"></div>
 <main id="app"></main>
-<div class="peu-pag"><a id="lkSugMon" href="../../suggeriments/?tipus=error" style="color:var(--gris);text-decoration:none;font-weight:700;font-size:12.5px;margin-right:10px">🐛 Has trobat un error?</a><small class="bn-versio">versió 2.83.1</small></div>
+<div class="peu-pag"><a id="lkSugMon" href="../../suggeriments/?tipus=error" style="color:var(--gris);text-decoration:none;font-weight:700;font-size:12.5px;margin-right:10px">🐛 Has trobat un error?</a><small class="bn-versio">versió 2.84.0</small></div>
 
 <script src="../../sprites.js?v=90af40be"></script>
 <script>
@@ -1786,7 +1786,7 @@ function albumSegells(){
   {id:"exp",ic:"📖",nom:"Explorador",sub:`${T.length}/${T.length} fitxes`,fet:true,acc:"vista('temes')"},
   {id:"dom",ic:"🎯",nom:"Domini",sub:`${T.length}/${T.length} temes`,fet:true,acc:"vista('temes')"},
   {id:"mem",ic:"🧠",nom:"Memòria neta",sub:"0 pendents",fet:true,acc:"repas()"},
-  ASSIG.visual?{id:"lab",ic:"🧪",nom:"Científic",sub:"Completat",fet:true,acc:"obreVisual()"}:{id:"joc",ic:"🎮",nom:"Jugador",sub:"2/2 jocs",fet:true,acc:"vista('jocs')"},
+  ASSIG.visual?{id:"lab",ic:"🧪",nom:"Científic",sub:"Completat",fet:true,acc:"window.BonaNotaVisuals&&BonaNotaVisuals.obre?BonaNotaVisuals.obre():vista('jocs')"}:{id:"joc",ic:"🎮",nom:"Jugador",sub:"2/2 jocs",fet:true,acc:"vista('jocs')"},
   {id:"bos",ic:"👾",nom:"Caçabosses",sub:"Pendent",fet:false,acc:"boss()"},
   {id:"ex",ic:"🏆",nom:"Nota de 10",sub:"Examen ≥ 90%",fet:false,acc:"joc('examreal')"}
  ];
@@ -1799,7 +1799,7 @@ function albumSegells(){
   {id:"exp",ic:"📖",nom:"Explorador",sub:`${fitxes}/${nT} fitxes`,fet:nT>0&&fitxes>=nT,acc:"vista('temes')"},
   {id:"dom",ic:"🎯",nom:"Domini",sub:`${aprov}/${nT} temes`,fet:nT>0&&aprov>=nT,acc:"vista('temes')"},
   {id:"mem",ic:"🧠",nom:"Memòria neta",sub:testsFets?repP?`${repP} pendents`:"0 pendents":"Fes 1 test",fet:testsFets>0&&repP===0,acc:repP?"repas()":"vista('temes')"},
-  ASSIG.visual?{id:"lab",ic:"🧪",nom:"Científic",sub:visOk?"Completat":"Lab visual",fet:visOk,acc:"typeof obreVisual==='function'?obreVisual():vista('jocs')"}
+  ASSIG.visual?{id:"lab",ic:"🧪",nom:"Científic",sub:visOk?"Completat":"Lab visual",fet:visOk,acc:"window.BonaNotaVisuals&&BonaNotaVisuals.obre?BonaNotaVisuals.obre():vista('jocs')"}
    :{id:"joc",ic:"🎮",nom:"Jugador",sub:`${Math.min(2,jocsFets)}/2 jocs`,fet:jocsFets>=2,acc:"vista('jocs')"},
   {id:"bos",ic:"👾",nom:"Caçabosses",sub:bossV?`Vençut ×${bossV}`:"Pendent",fet:bossV>0,acc:"boss()"},
   {id:"ex",ic:"🏆",nom:"Nota de 10",sub:exam90?"≥ 90% ✓":"Examen ≥ 90%",fet:exam90,acc:"joc('examreal')"}

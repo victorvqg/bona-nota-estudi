@@ -832,7 +832,7 @@ tr.ll-off td:first-child,tr.ll-off .ll-nums{opacity:.55}
 <script>
 // ====================== CONFIGURACIÓ ======================
 const DEMO=/[?&]demo\b/.test(location.search);
-const VERSIO_ADMIN="2.83.1";
+const VERSIO_ADMIN="2.84.0";
 window.addEventListener("error",e=>{const b=document.getElementById("errG");if(b){b.style.display="flex";b.textContent="⚠ Error del tauler (envia-ho a Claude): "+(e.message||e)+(e.lineno?" · línia "+e.lineno:"")}});
 window.addEventListener("unhandledrejection",e=>{const b=document.getElementById("errG");if(b){b.style.display="flex";b.textContent="⚠ Error del tauler (envia-ho a Claude): "+((e.reason&&e.reason.message)||e.reason)}});
 // a localhost, fora el service worker d'abans (si n'hi havia un de vell, podia deixar /admin en blanc)
@@ -1704,7 +1704,7 @@ async function pintaFitxaApr(n,ls){
   ${card("fitxaDom","","diana","Domini per tema","Temes aprovats, per millorar o només estudiats d'aquest nen en el període.",`<div id="fDom" aria-busy="true"><div class="esq esq-f"></div><div class="esq esq-f"></div></div>`)}
   ${card("fitxaFal","","creu","Preguntes més fallades","Preguntes amb més errors d'aquest nen i l'opció trampa triada.",`<div id="fFal" aria-busy="true"><div class="esq esq-f"></div><div class="esq esq-f"></div></div>`)}
   ${card("fitxaMot","","foc","Combos, repàs i boss","Estrelles de combos i repàs del període, errors apresos i intents de boss.",`<div id="fMot" aria-busy="true"><div class="esq esq-f"></div></div>`)}
-  ${card("fitxaObe","","llapis","Respostes obertes","Totes les respostes obertes, punts de control i fotos de quadern del període. Clica una fila per veure'n el detall al panell lateral.",`<div id="fObe"></div>`)}
+  ${card("fitxaObe","","llapis","Respostes obertes","Totes les respostes obertes i punts de control del quadern del període. Clica una fila per veure'n el detall al panell lateral.",`<div id="fObe"></div>`)}
  </div>`;
  pintaObertesNen($("#fObe"),n,ls);
  const [,dom,fall,fd]=await faprDe(n);
@@ -2141,7 +2141,7 @@ th.num,td.num{text-align:right;white-space:nowrap}
   <h3>Preguntes més fallades</h3>${hFal}
   <h3>Combos, repàs, boss i missions</h3>${hCombos}
   ${hTaller}
-  <h3>Respostes obertes, quadern i fotos (${esc(A.obertes.length)})</h3>${hObe}
+  <h3>Respostes obertes i quadern (${esc(A.obertes.length)})</h3>${hObe}
  </section>
  <section class="sec" id="s-ses">
   <h2>3. Sessions i benestar (${esc(D.pNom)})</h2>
@@ -2202,7 +2202,7 @@ function generaInformeNenMd(D){
  L.push(`- **Combos i repàs:** ${C.est} ⭐ (${C.delPeriode?"del període":"acumulat"}) · **Errors apresos:** ${C.errApr} (${pl(C.repFets,"repàs","repassos")}) · **Boss guanyats:** ${C.bossWin}/${C.bossInt} · **Missions:** ${C.missioEst} ⭐`);
  if(C.fontsPeriode.length){L.push("");L.push(mdTbl(["Origen (estrelles noves del període)","Estrelles"],C.fontsPeriode.map(f=>[f.nom,`${f.v} ⭐`])))}else L.push("");
  if(A.taller.length){L.push(`### Errors al Taller de mates`);L.push(mdTbl(["Exercici","Pas","Error","Vegades"],A.taller.map(t=>[t.gen,t.pas,t.err,t.n])))}
- L.push(`### Respostes obertes, quadern i fotos (${A.obertes.length})`);
+ L.push(`### Respostes obertes i quadern (${A.obertes.length})`);
  if(!A.obertes.length)L.push(`_Cap resposta oberta en aquest període._\n`);
  else A.obertes.forEach((o,i)=>{
   L.push(`#### ${i+1}. ${o.nomMon} — ${o.tit} (${o.modeTxt} · ${o.data})`);
@@ -4072,7 +4072,7 @@ async function pintaMonObertes(monId,tok){
  const tp=$("#mtp-obertes");if(!tp||tp.dataset.estat)return;
  tp.dataset.estat="carrega";
  tp.innerHTML=`<div class="pila">
-  ${card("monObeLlista","c-12","llapis","Respostes obertes del món","Totes les preguntes obertes, punts de control i fotos de quadern registrades en el període. Clica una fila per llegir-ne el detall complet al panell lateral.",`<div id="tMonObe" aria-busy="true"><div class="esq esq-f"></div><div class="esq esq-f"></div></div>`)}
+  ${card("monObeLlista","c-12","llapis","Respostes obertes del món","Totes les preguntes obertes i punts de control del quadern registrats en el període. Clica una fila per llegir-ne el detall complet al panell lateral.",`<div id="tMonObe" aria-busy="true"><div class="esq esq-f"></div><div class="esq esq-f"></div></div>`)}
   ${card("obertes","c-12","alerta","Respostes sospitoses per nen","Nens amb textos rebutjats, intents d'enganxar text o idees marcades no trobades en aquest món.",`<div id="tObe" aria-busy="true"><div class="esq esq-f"></div></div>`)}
  </div>`;
  try{await Promise.all([asseguraLogs(),preguntes()])}

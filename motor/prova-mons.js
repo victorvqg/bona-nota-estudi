@@ -58,5 +58,12 @@ const sql = bloc(llegeix("supabase/bn_xat.sql"), "-- XAT-MONS:inici (generat per
 ok(sql !== null, "supabase/bn_xat.sql té el bloc XAT-MONS");
 if (sql !== null) ok(mons.every(m => m.xat.every(([id, t]) => sql.includes(`(${id}, 'P', '${t.replace(/'/g, "''")}', null, '${m.dades}')`))), "cada peça de món és al bloc SQL");
 
-console.log(errors ? `\n✗ ${errors} comprovacions han fallat` : "\n✓ prova-mons: mons.json, admin, sprites i xat coincideixen");
+console.log("5) motor/dificultat.json · cobertura de preguntes ⚡ difícils");
+const dif = JSON.parse(llegeix("motor/dificultat.json"));
+for (const m of mons) {
+  const n = dif[m.dades] ? Object.keys(dif[m.dades]).length : 0;
+  ok(n > 0, `${m.dades}: té preguntes difícils ⚡ a dificultat.json (${n})`);
+}
+
+console.log(errors ? `\n✗ ${errors} comprovacions han fallat` : "\n✓ prova-mons: mons.json, admin, sprites, xat i dificultat coincideixen");
 process.exit(errors ? 1 : 0);

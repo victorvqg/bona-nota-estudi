@@ -30,7 +30,14 @@ Deno.serve(async (req: Request) => {
   }
 
   const secret = Deno.env.get("WEBHOOK_SECRET");
-  if (secret && req.headers.get("x-webhook-secret") !== secret) {
+  if (!secret) {
+    return new Response(JSON.stringify({ ok: false, error: "WEBHOOK_SECRET no configurat" }), {
+      status: 500,
+      headers: { "Content-Type": "application/json" },
+    });
+  }
+  const got = req.headers.get("x-webhook-secret") || "";
+  if (got.length !== secret.length || got !== secret) {
     return new Response("Unauthorized", { status: 401 });
   }
 
