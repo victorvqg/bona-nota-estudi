@@ -832,7 +832,7 @@ tr.ll-off td:first-child,tr.ll-off .ll-nums{opacity:.55}
 <script>
 // ====================== CONFIGURACIÓ ======================
 const DEMO=/[?&]demo\b/.test(location.search);
-const VERSIO_ADMIN="2.86.0";
+const VERSIO_ADMIN="2.86.1";
 window.addEventListener("error",e=>{const b=document.getElementById("errG");if(b){b.style.display="flex";b.textContent="⚠ Error del tauler (envia-ho a Claude): "+(e.message||e)+(e.lineno?" · línia "+e.lineno:"")}});
 window.addEventListener("unhandledrejection",e=>{const b=document.getElementById("errG");if(b){b.style.display="flex";b.textContent="⚠ Error del tauler (envia-ho a Claude): "+((e.reason&&e.reason.message)||e.reason)}});
 // a localhost, fora el service worker d'abans (si n'hi havia un de vell, podia deixar /admin en blanc)
@@ -3224,8 +3224,8 @@ function pintaControl(d){const el=$("#tCtrl");if(!el)return;el.removeAttribute("
  const tancats=new Set(aR(d.mons_tancats).map(x=>String(x).trim().toLowerCase()));
  const ms=(MONSL&&MONSL.length?MONSL:Object.entries(ASSIGS).map(([id,nom])=>({id,nom}))),nOb=ms.filter(m=>!tancats.has(m.id)).length;
  const pillX=!xatAct?`<span class="pill bad" id="ctrlXatEstat">malament · Tancat manualment</span>`:tancatH?`<span class="pill warn" id="ctrlXatEstat">avís · Tancat per horari (${minAHora(tancaM)}–${minAHora(obreM)})</span>`:`<span class="pill ok" id="ctrlXatEstat">bé · Obert ara${hAct?` (${minAHora(tancaM)})`:""}</span>`;
- const ark=oB(d.arkanoid_inv),arkAct=ark.actiu!==false,arkMin=Math.max(1,Math.min(60,+(ark.min_min||10)||10)),arkPts=Math.max(1,Math.min(500,+(ark.min_pts||25)||25));
- const pillArk=arkAct?`<span class="pill ok" id="ctrlArkEstat">bé · Activa (${arkMin} min · ${arkPts} ⭐)</span>`:`<span class="pill bad" id="ctrlArkEstat">malament · Desactivada</span>`;
+ const ark=oB(d.arkanoid_inv),arkOb=ark.obert!==false,arkAct=ark.actiu!==false,arkMin=Math.max(1,Math.min(60,+(ark.min_min||10)||10)),arkPts=Math.max(1,Math.min(500,+(ark.min_pts||25)||25));
+ const pillArk=!arkOb?`<span class="pill bad" id="ctrlArkEstat">malament · 🔒 Paralitzat per l'Admin</span>`:arkAct?`<span class="pill ok" id="ctrlArkEstat">bé · Joc obert · Invitació (${arkMin} min · ${arkPts} ⭐)</span>`:`<span class="pill warn" id="ctrlArkEstat">avís · Joc obert · Invitació parada</span>`;
  const capEt=monsEnCap?" · ds/dg":"";
  el.innerHTML=`<div class="ctrl-grid">
   <div class="ctrl-box ctrl-xat">
@@ -3240,14 +3240,15 @@ function pintaControl(d){const el=$("#tCtrl");if(!el)return;el.removeAttribute("
   </div>
   <div class="ctrl-box ctrl-xat" id="ctrlArkBox">
    <div class="ctrl-xat-info">
-    <div class="ctrl-cap"><h3>🎮 Invitació a Arkanoid</h3>${pillArk}</div>
-    <small id="ctrlArkL">Popup de pausa merescuda dins dels mons (màx. 1/dia, mai de nit ni a mitja pregunta) · <a href="../jocs/arkanoid/" target="_blank" rel="noopener" style="color:var(--acc);font-weight:800">/jocs/arkanoid/</a></small>
+    <div class="ctrl-cap"><h3>🎮 Arkanoid Bona Nota</h3>${pillArk}</div>
+    <small id="ctrlArkL">Pots paralitzar el joc completament o activar/desactivar el popup d'invitació dins dels mons · <a href="../jocs/arkanoid/" target="_blank" rel="noopener" style="color:var(--acc);font-weight:800">/jocs/arkanoid/</a></small>
    </div>
    <div class="ctrl-xat-acc" style="gap:8px;flex-wrap:wrap">
+    <button class="sw" type="button" role="switch" id="ctrlArkJocSw" aria-label="Obre o paralitza el joc Arkanoid" aria-checked="${arkOb}"${nd}><i></i><span>${arkOb?"Joc obert":"🔒 Paralitzat"}</span></button>
     <label style="display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:800">Min <input id="ctrlArkMin" type="number" min="1" max="60" value="${arkMin}" style="width:54px;padding:4px 6px;border-radius:8px;border:1px solid var(--vora)"${nd}></label>
     <label style="display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:800">⭐ <input id="ctrlArkPts" type="number" min="1" max="500" value="${arkPts}" style="width:58px;padding:4px 6px;border-radius:8px;border:1px solid var(--vora)"${nd}></label>
     <button class="btn sec petit" type="button" id="ctrlArkDesa"${nd}>Desa</button>
-    <button class="sw" type="button" role="switch" id="ctrlArkSw" aria-labelledby="ctrlArkL" aria-checked="${arkAct}"${nd}><i></i><span>${arkAct?"Activa":"Parada"}</span></button>
+    <button class="sw" type="button" role="switch" id="ctrlArkSw" aria-label="Activa o desactiva la invitació a Arkanoid" aria-checked="${arkAct}"${nd}><i></i><span>${arkAct?"Invitació ON":"Invitació OFF"}</span></button>
    </div>
   </div>
   <div class="ctrl-box ctrl-mons-box">
@@ -3261,8 +3262,9 @@ function pintaControl(d){const el=$("#tCtrl");if(!el)return;el.removeAttribute("
   </div>
  </div>`;
  $("#ctrlXatSw").onclick=()=>ctrlCanvia({xat_actiu:!xatAct},xatAct?"Xat tancat":"Xat obert");
- $("#ctrlArkSw").onclick=()=>ctrlCanvia({arkanoid_inv:{actiu:!arkAct,min_min:arkMin,min_pts:arkPts}},arkAct?"Invitació a Arkanoid desactivada":"Invitació a Arkanoid activada ✓");
- $("#ctrlArkDesa").onclick=()=>{const mm=Math.max(1,Math.min(60,+$("#ctrlArkMin").value||10)),mp=Math.max(1,Math.min(500,+$("#ctrlArkPts").value||25));ctrlCanvia({arkanoid_inv:{actiu:arkAct,min_min:mm,min_pts:mp}},`Arkanoid: ${mm} min · ${mp} ⭐`)};
+ $("#ctrlArkJocSw").onclick=()=>ctrlCanvia({arkanoid_inv:{obert:!arkOb,actiu:arkAct,min_min:arkMin,min_pts:arkPts}},arkOb?"🔒 Arkanoid paralitzat per l'Admin":"🎮 Arkanoid obert de nou ✓");
+ $("#ctrlArkSw").onclick=()=>ctrlCanvia({arkanoid_inv:{obert:arkOb,actiu:!arkAct,min_min:arkMin,min_pts:arkPts}},arkAct?"Invitació a Arkanoid desactivada":"Invitació a Arkanoid activada ✓");
+ $("#ctrlArkDesa").onclick=()=>{const mm=Math.max(1,Math.min(60,+$("#ctrlArkMin").value||10)),mp=Math.max(1,Math.min(500,+$("#ctrlArkPts").value||25));ctrlCanvia({arkanoid_inv:{obert:arkOb,actiu:arkAct,min_min:mm,min_pts:mp}},`Arkanoid: ${mm} min · ${mp} ⭐`)};
  $("#ctrlMonsObre").onclick=()=>ctrlCanvia({mons_tancats:[]},"Tots els mons activats");
  $("#ctrlMonsTanca").onclick=async()=>{if(await dialeg({titol:"Tancar tots els mons?",ok:"Sí, tanca'ls tots",icona:"llibre",cos:`<p>Tots els mons sortiran amb <b>🔒 TANCAT</b> a la portada i els nens no hi podran entrar fins que en tornis a activar algun.</p><p>Les estrelles del rànquing es mantenen intactes.</p>`}))ctrlCanvia({mons_tancats:ms.map(m=>m.id)},"Tots els mons tancats")};
  el.querySelectorAll("[data-ctrl-mon]").forEach(b=>b.onclick=()=>{const id=b.dataset.ctrlMon,nou=new Set(tancats);if(nou.has(id))nou.delete(id);else nou.add(id);
@@ -5804,7 +5806,7 @@ function demoMon(k,a){const L=DEMO_L.filter(l=>clauNen(l)===k&&l.assig===a),net=
  return {assig:a,mod:ts,ts,reinici:null,punts,temps,dies:dies.size,dia_ult:[...dies].sort().pop()||null,ultim:null,temes,rep,rep_n:rep.length,rep_avui:rep.filter(r=>r.prox<=av).length,
   ob,examens:examens.slice(-20),boss:boss.v?boss:null,apresos,jocs,fonts,ftema,fjoc,est:null}}
 let DEMO_CTRL=null;
-function demoControlRpc(cfg){if(!DEMO_CTRL)DEMO_CTRL={xat_actiu:true,horari:{actiu:true,tanca_mons:false,mons_cap_actiu:false,tanca_min:1290,obre_min:420,mons_tanca_min:1320,mons_obre_min:480,mons_tanca_h:"22:00",mons_obre_h:"08:00",mons_cap_tanca_min:1380,mons_cap_obre_min:540,mons_cap_tanca_h:"23:00",mons_cap_obre_h:"09:00"},mons_tancats:[],llindars:llindarsNorm(null),ranquing:rkCfgNorm(null),arkanoid_inv:{actiu:true,min_min:10,min_pts:25}};
+function demoControlRpc(cfg){if(!DEMO_CTRL)DEMO_CTRL={xat_actiu:true,horari:{actiu:true,tanca_mons:false,mons_cap_actiu:false,tanca_min:1290,obre_min:420,mons_tanca_min:1320,mons_obre_min:480,mons_tanca_h:"22:00",mons_obre_h:"08:00",mons_cap_tanca_min:1380,mons_cap_obre_min:540,mons_cap_tanca_h:"23:00",mons_cap_obre_h:"09:00"},mons_tancats:[],llindars:llindarsNorm(null),ranquing:rkCfgNorm(null),arkanoid_inv:{obert:true,actiu:true,min_min:10,min_pts:25}};
  if(cfg&&typeof cfg==="object"){if(typeof cfg.xat_actiu==="boolean")DEMO_CTRL.xat_actiu=cfg.xat_actiu;
   if(typeof cfg.horari_actiu==="boolean")DEMO_CTRL.horari.actiu=cfg.horari_actiu;
   if(typeof cfg.horari_tanca_mons==="boolean")DEMO_CTRL.horari.tanca_mons=cfg.horari_tanca_mons;

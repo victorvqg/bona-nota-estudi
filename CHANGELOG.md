@@ -5,6 +5,13 @@ Com es numeren i com es puja una versió: apartat «Versions» del [README](READ
 
 Les versions fins a la 2.3.0 es van numerar després de publicar-les, a partir de l'historial de commits.
 
+## 2.86.1 · 2026-12-01
+
+### Afegit
+- **Botó per paralitzar Arkanoid des de `/admin/` (`n3021`):**
+  - Nou interruptor **`Joc obert` / `🔒 Paralitzat`** (`#ctrlArkJocSw`) a `Control ràpid` d'[admin/index.html](admin/index.html) sincronitzat via `arkanoid_inv.obert` (`supabase/bn_control.sql`, aplicat a producció).
+  - Quan està paralitzat, [jocs/arkanoid/index.html](jocs/arkanoid/index.html) bloqueja l'accés i mostra la pantalla **«🔒 PARALITZAT PER L'ADMIN»** (comprovat en obrir, en tornar a la pestanya i cada 60 s) i els mons deixen d'enviar invitacions al joc.
+
 ## 2.86.0 · 2026-12-01
 
 ### Afegit

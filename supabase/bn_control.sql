@@ -18,7 +18,7 @@ insert into bn_priv.config(clau, valor)
 values
   ('xat_horari', '{"actiu":false,"tanca_mons":false,"tanca_h":"21:30","obre_h":"07:00","mons_tanca_h":"22:00","mons_obre_h":"08:00","mons_cap_actiu":false,"mons_cap_tanca_h":"23:00","mons_cap_obre_h":"09:00"}'),
   ('mons', '{"tancats":[]}'),
-  ('arkanoid_inv', '{"actiu":true,"min_min":10,"min_pts":25}')
+  ('arkanoid_inv', '{"obert":true,"actiu":true,"min_min":10,"min_pts":25}')
 on conflict (clau) do nothing;
 
 -- 1. Configuració d'horari automàtic del xat i horari propi dels mons (amb valors per defecte segurs)
@@ -492,6 +492,7 @@ begin
   begin v_min := (j->>'min_min')::int; exception when others then v_min := 10; end;
   begin v_pts := (j->>'min_pts')::int; exception when others then v_pts := 25; end;
   return jsonb_build_object(
+    'obert',   case when j->>'obert' in ('true', 'false') then (j->>'obert')::boolean else true end,
     'actiu',   case when j->>'actiu' in ('true', 'false') then (j->>'actiu')::boolean else true end,
     'min_min', greatest(1, least(coalesce(v_min, 10), 60)),
     'min_pts', greatest(1, least(coalesce(v_pts, 25), 500))
@@ -852,11 +853,18 @@ begin
       on conflict (clau) do update set valor = excluded.valor;
     end if;
 
-    -- I) Invitació a Arkanoid (ON/OFF i llindars de minuts + estrelles)
+    -- I) Arkanoid: obertura/paralització del joc + invitació (ON/OFF i llindars de minuts + estrelles)
     if p_cfg ? 'arkanoid_inv' then
       ark_in := p_cfg->'arkanoid_inv';
       if ark_in is null or jsonb_typeof(ark_in) <> 'object' then
         raise exception 'arkanoid_inv ha de ser un objecte' using errcode = '22023';
+      end if;
+      if ark_in ? 'obert' then
+        t := ark_in->>'obert';
+        if t is null or t not in ('true', 'false') then
+          raise exception 'arkanoid_inv.obert ha de ser true o false' using errcode = '22023';
+        end if;
+        ark := ark || jsonb_build_object('obert', t::boolean);
       end if;
       if ark_in ? 'actiu' then
         t := ark_in->>'actiu';

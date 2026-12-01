@@ -22,7 +22,7 @@ window.BN_ACT={arrel:"../../",tornaAuto:false};
 // En tornar a l'app després de més de 10 minuts amagada: a la portada recarrega sola; dins d'un món, com que el nen pot
 // estar a mig test, només surt un avís amb un botó per actualitzar quan vulgui.
 (function(){
- const C=window.BN_ACT||{},ARREL=C.arrel||"./",VER="d5d00f801e",KR="bn_act_recarrega",DEU=6e5;
+ const C=window.BN_ACT||{},ARREL=C.arrel||"./",VER="4fdce66375",KR="bn_act_recarrega",DEU=6e5;
  if(location.protocol==="file:"||VER.indexOf("__")===0||!window.fetch)return;
  let fet=0,amagat=0;
  const quan=f=>document.body?f():document.addEventListener("DOMContentLoaded",f);
@@ -538,6 +538,19 @@ body.suau .super-bt.llest{animation:none}
     </div>
    </div>
   </div>
+
+  <!-- MODAL PARALITZAT PER L'ADMIN -->
+  <div class="overlay" id="ovBloquejat" role="alertdialog" aria-modal="true" aria-labelledby="titBloq" style="z-index:20;background:rgba(7,11,36,.95)">
+   <div class="modal" style="max-width:480px;border-color:#fb7185">
+    <div style="font-size:56px;line-height:1;margin-bottom:10px" aria-hidden="true">🔒</div>
+    <h2 id="titBloq" style="color:#fb7185">PARALITZAT PER L'ADMIN</h2>
+    <p>Ara mateix el joc d'<b>Arkanoid Bona Nota</b> està paralitzat per l'administració. Pots continuar estudiant als mons i tornar-hi quan es torni a obrir!</p>
+    <div class="btn-row">
+     <a class="btn-prim" id="btBloqTorna" href="../../" style="text-decoration:none;display:inline-flex;align-items:center">← Torna a Bona Nota</a>
+     <button type="button" class="btn-sec" id="btBloqRk">🏆 Veure el Rànquing</button>
+    </div>
+   </div>
+  </div>
  </main>
 
  <div class="touch-row">
@@ -552,7 +565,7 @@ body.suau .super-bt.llest{animation:none}
   <span><span class="kbd">Espai</span> / clic: llança o <b>dispara 🔫</b></span>
   <span><span class="kbd">Shift</span> / <span class="kbd">E</span>: <b>⚡ SÚPER</b></span>
   <span><span class="kbd">P</span> pausa · <span class="kbd">M</span> so</span>
-  <small class="bn-versio">versió 2.86.0</small>
+  <small class="bn-versio">versió 2.86.1</small>
  </div>
 </div>
 
@@ -566,6 +579,8 @@ body.suau .super-bt.llest{animation:none}
  const SB_URL = "https://agippwtqvhpxdockuigl.supabase.co/rest/v1/rpc/";
  const SB_KEY = "sb_publishable_e0JKwY8VUWCagsm2OzzKpg_9pU_M94p";
  const ES_DEMO = new URLSearchParams(location.search).has("demo") || location.protocol === "file:";
+ const DEMO_BLOQ = new URLSearchParams(location.search).get("demoBloq") === "1";
+ let JOC_BLOQUEJAT = DEMO_BLOQ;
  let RK_NUVOL = null; // null = encara no carregat o offline; array = dades reals de Supabase
 
  async function rpcSB(fn, body){
@@ -1708,14 +1723,20 @@ body.suau .super-bt.llest{animation:none}
  }
 
  async function carregaNuvol(){
+  if(JOC_BLOQUEJAT){ aplicaBloqueig(true); }
   if(ES_DEMO){
    document.getElementById("rkEstatTag").textContent = "🧪 Demo local";
    return;
   }
-  const [rk, asp] = await Promise.all([
+  const [rk, asp, ew] = await Promise.all([
    rpcSB("bn_joc_ranking", { p_joc: "arkanoid" }),
-   rpcSB("bn_aspectes", {})
+   rpcSB("bn_aspectes", {}),
+   rpcSB("bn_estat_web", {})
   ]);
+  if(ew && ew.arkanoid_inv && typeof ew.arkanoid_inv === "object"){
+   try{ localStorage.setItem("bn_arkanoid_inv", JSON.stringify(ew.arkanoid_inv)); }catch(e){}
+   aplicaBloqueig(ew.arkanoid_inv.obert === false);
+  }
   if(Array.isArray(asp) && asp.length){
    const m = aspectesBonaNota();
    asp.forEach(x => {
@@ -1792,9 +1813,20 @@ body.suau .super-bt.llest{animation:none}
   mostraOverlay("ovRanquing");
  }
  function tancaRanquing(){
+  if(JOC_BLOQUEJAT){ mostraOverlay("ovBloquejat"); estat = "bloquejat"; return; }
   if(estatAbansRk === "jugant"){ mostraOverlay(null); estat = "jugant"; }
   else if(estatAbansRk === "fi"){ mostraOverlay("ovFi"); estat = "fi"; }
   else { mostraOverlay("ovInici"); estat = "menu"; }
+ }
+ function aplicaBloqueig(bloq){
+  JOC_BLOQUEJAT = DEMO_BLOQ || !!bloq;
+  if(JOC_BLOQUEJAT){
+   estat = "bloquejat";
+   mostraOverlay("ovBloquejat");
+  } else if(estat === "bloquejat"){
+   estat = "menu";
+   mostraOverlay("ovInici");
+  }
  }
 
  function actualitzaPowerHUD(){
@@ -1810,7 +1842,8 @@ body.suau .super-bt.llest{animation:none}
  }
 
  function mostraOverlay(id){
-  ["ovInici","ovPausa","ovFi","ovAvatar","ovRanquing"].forEach(x => {
+  if(JOC_BLOQUEJAT && id !== "ovRanquing") id = "ovBloquejat";
+  ["ovInici","ovPausa","ovFi","ovAvatar","ovRanquing","ovBloquejat"].forEach(x => {
    document.getElementById(x).classList.toggle("on", x === id);
   });
  }
@@ -1960,7 +1993,9 @@ body.suau .super-bt.llest{animation:none}
  document.getElementById("btRkInici").onclick = obreRanquing;
  document.getElementById("btRkFi").onclick = obreRanquing;
  document.getElementById("btRkTanca").onclick = tancaRanquing;
+ document.getElementById("btBloqRk").onclick = obreRanquing;
  document.getElementById("btRkJuga").onclick = () => {
+  if(JOC_BLOQUEJAT){ mostraOverlay("ovBloquejat"); return; }
   if(estatAbansRk === "jugant"){ mostraOverlay(null); estat = "jugant"; }
   else { actAudio(); carregaMon(monSel, true); mostraOverlay(null); estat = "jugant"; }
  };
@@ -1996,8 +2031,28 @@ body.suau .super-bt.llest{animation:none}
   if(/^[a-z0-9-]+\/[a-z0-9-]+$/i.test(ret)){
    const a = document.querySelector(".torna");
    if(a){ a.href = `../../${ret}/`; a.textContent = "← Torna al món"; }
+   const b = document.getElementById("btBloqTorna");
+   if(b){ b.href = `../../${ret}/`; b.textContent = "← Torna al món"; }
   }
+  try{
+   const c = JSON.parse(localStorage.getItem("bn_arkanoid_inv")||"null");
+   if(c && c.obert === false) aplicaBloqueig(true);
+  }catch(e){}
  })();
+ document.addEventListener("visibilitychange", () => {
+  if(document.visibilityState === "visible" && !ES_DEMO){
+   rpcSB("bn_estat_web", {}).then(ew => {
+    if(ew && ew.arkanoid_inv && typeof ew.arkanoid_inv === "object") aplicaBloqueig(ew.arkanoid_inv.obert === false);
+   });
+  }
+ });
+ setInterval(() => {
+  if(document.visibilityState === "visible" && !ES_DEMO){
+   rpcSB("bn_estat_web", {}).then(ew => {
+    if(ew && ew.arkanoid_inv && typeof ew.arkanoid_inv === "object") aplicaBloqueig(ew.arkanoid_inv.obert === false);
+   });
+  }
+ }, 60000);
  aplicaSuauUI();
  pintaAvatarUI();
  pintaMonsSelector();
