@@ -1,9 +1,10 @@
-# Bona Nota · revisió automàtica a cada PR i a main (en paral·lel: base + SQL + interfície + 1 job per món)
-# 1) base: regenera tots els mons i la portada (motor/tot.py), comprova git diff --quiet i passa les proves pures sense navegador.
-# 2) sql: passa totes les proves de Supabase (supabase/*.sql) dins d'un Postgres de prova (PGlite, sense descarregar Chromium).
-# 3) interficie: passa les proves amb navegador (Playwright Chromium en memòria cau) de núvol, perfil/, pares/, xat i admin/.
-# 4) mons: passa en paral·lel la prova estricta (ESTRICTE=1 motor/prova.js) de cadascun dels mons de motor/mons.json.
-# 5) tot: «Revisa Bona Nota · tot» resumeix els quatre anteriors; és el check que exigeix el ruleset de main per fusionar sol.
+# Bona Nota · revisió automàtica selectiva a cada PR i a main (base + SQL/interfície/mons afectats)
+# 1) base: regenera tots els mons i la portada (motor/tot.py), comprova git diff --quiet, passa les proves pures
+#          i calcula quins blocs (sql, interficie, mons) cal executar segons els fitxers canviats.
+# 2) sql: passa les proves de Supabase (PGlite) només si el canvi toca supabase/** o proves SQL (o workflow_dispatch).
+# 3) interficie: passa les proves amb navegador de portada, perfil/, pares/, suggeriments/ i admin/ si s'han tocat.
+# 4) mons: passa en paral·lel la prova estricta + visual només als mons afectats (o a tots si es toca la plantilla/eines).
+# 5) tot: «Revisa Bona Nota · tot» resumeix els quatre anteriors (accepta success o skipped als blocs no afectats).
 name: Revisa Bona Nota
 on:
   push:
@@ -22,8 +23,13 @@ jobs:
     timeout-minutes: 10
     outputs:
       mons: ${{ steps.llista.outputs.mons }}
+      run_mons: ${{ steps.llista.outputs.run_mons }}
+      run_sql: ${{ steps.llista.outputs.run_sql }}
+      run_interficie: ${{ steps.llista.outputs.run_interficie }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
       - uses: actions/setup-node@v4
@@ -49,14 +55,98 @@ jobs:
         run: node motor/prova-revisa-mon.js && node motor/revisa-mon.js && node motor/prova-veu.js && node motor/prova-vistes-mates.js && node motor/prova-ui-es.js && node motor/prova-docs.js
       - name: Eines per crear i publicar mons (nou_mon.py i publica.py)
         run: python3 motor/prova_nou_mon.py && python3 motor/prova_publica.py && python3 motor/prova_registres.py
-      - name: Llista dinàmica de mons (motor/mons.json)
+      - name: Selecció intel·ligent de proves (mons, SQL i interfície afectats)
         id: llista
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BASE_REF: ${{ github.base_ref }}
         run: |
-          mons=$(python3 -c "import json; print(json.dumps([m['carpeta'] for m in json.load(open('motor/mons.json'))]))")
-          echo "mons=$mons" >> "$GITHUB_OUTPUT"
+          python3 - <<'PY'
+          import json, os, subprocess, sys
+
+          mons_cfg = json.load(open("motor/mons.json"))
+          tots_mons = [m["carpeta"] for m in mons_cfg]
+          event = os.environ.get("EVENT_NAME", "")
+          base_ref = os.environ.get("BASE_REF", "")
+
+          def write_out(run_mons, mons, run_sql, run_int):
+              with open(os.environ["GITHUB_OUTPUT"], "a") as f:
+                  f.write(f"run_mons={'true' if run_mons else 'false'}\n")
+                  f.write(f"mons={json.dumps(mons if run_mons else ['__cap__'])}\n")
+                  f.write(f"run_sql={'true' if run_sql else 'false'}\n")
+                  f.write(f"run_interficie={'true' if run_int else 'false'}\n")
+              print(f"Selecció CI -> run_mons={run_mons} ({len(mons)} mons: {mons}) · run_sql={run_sql} · run_interficie={run_int}")
+
+          if event == "workflow_dispatch":
+              write_out(True, tots_mons, True, True)
+              sys.exit(0)
+
+          changed = None
+          try:
+              if event == "pull_request" and base_ref:
+                  cmd = ["git", "diff", "--name-only", f"origin/{base_ref}...HEAD"]
+              else:
+                  cmd = ["git", "diff", "--name-only", "HEAD~1..HEAD"]
+              out = subprocess.check_output(cmd, text=True).strip()
+              changed = [l.strip() for l in out.splitlines() if l.strip()]
+          except Exception as e:
+              print(f"Avís git diff ({e}): s'executen totes les proves.")
+              write_out(True, tots_mons, True, True)
+              sys.exit(0)
+
+          print("Fitxers canviats:", changed)
+
+          # 1) SQL: només si es toca supabase/** o proves SQL o el workflow
+          run_sql = any(
+              f.startswith("supabase/")
+              or (f.startswith("motor/prova-") and f.endswith("-sql.js"))
+              or f in ("motor/prova-tot.js", ".github/workflows/revisa.yml")
+              for f in changed
+          )
+
+          # 2) Interfície (portada, perfil, pares, suggeriments, admin, jocs)
+          int_prefixes = ("admin/", "perfil/", "pares/", "suggeriments/", "jocs/", "motor/eines/", "motor/prova-")
+          int_exact = {"index.html", "404.html", "sprites.js", "motor/plantilla-estudi-interactiu.html", "motor/mons.json", ".github/workflows/revisa.yml"}
+          run_int = any(
+              f in int_exact or any(f.startswith(p) for p in int_prefixes)
+              for f in changed
+          )
+
+          # 3) Mons: plantilla/eines compartides -> tots; dades/assets d'un món -> només aquell món
+          shared_prefixes = ("motor/eines/", "assets/")
+          shared_exact = {
+              "motor/plantilla-estudi-interactiu.html",
+              "motor/tot.py",
+              "motor/prova.js",
+              "motor/prova-visual.js",
+              "motor/dificultat.json",
+              "motor/mons.json",
+              "sprites.js",
+          }
+          if any(f in shared_exact or any(f.startswith(p) for p in shared_prefixes) for f in changed):
+              mons = tots_mons
+          else:
+              mons = []
+              for m in mons_cfg:
+                  carp = m["carpeta"]
+                  dad = m["dades"]
+                  tocat = any(
+                      f == f"motor/dades/{dad}.js"
+                      or f == f"motor/ilu/{dad}.svg"
+                      or f == f"visuals/{dad}.html"
+                      or (f.startswith(carp + "/") and f != f"{carp}/index.html")
+                      for f in changed
+                  )
+                  if tocat:
+                      mons.append(carp)
+
+          write_out(len(mons) > 0, mons, run_sql, run_int)
+          PY
 
   sql:
     name: SQL a PGlite (Supabase)
+    needs: base
+    if: needs.base.outputs.run_sql == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -98,6 +188,8 @@ jobs:
 
   interficie:
     name: Portada, perfil, pares i admin
+    needs: base
+    if: needs.base.outputs.run_interficie == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -160,6 +252,7 @@ jobs:
   mons:
     name: Món (${{ matrix.mon }})
     needs: base
+    if: needs.base.outputs.run_mons == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     strategy:
@@ -219,6 +312,13 @@ jobs:
           MONS: ${{ needs.mons.result }}
         run: |
           echo "base=$BASE sql=$SQL interficie=$INTERFICIE mons=$MONS"
-          for r in "$BASE" "$SQL" "$INTERFICIE" "$MONS"; do
-            if [ "$r" != "success" ]; then echo "::error::Algun job de la revisió no ha passat ($r)"; exit 1; fi
+          if [ "$BASE" != "success" ]; then
+            echo "::error::El job base no ha passat ($BASE)"
+            exit 1
+          fi
+          for r in "$SQL" "$INTERFICIE" "$MONS"; do
+            if [ "$r" != "success" ] && [ "$r" != "skipped" ]; then
+              echo "::error::Algun job de la revisió no ha passat ($r)"
+              exit 1
+            fi
           done
