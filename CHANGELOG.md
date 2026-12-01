@@ -5,6 +5,13 @@ Com es numeren i com es puja una versió: apartat «Versions» del [README](READ
 
 Les versions fins a la 2.3.0 es van numerar després de publicar-les, a partir de l'historial de commits.
 
+## 2.86.2 · 2026-12-01
+
+### Corregit
+- **Edició i desat de Minuts i ⭐ d'Arkanoid a `/admin/` (`n3022`):**
+  - Corregides les variables CSS inexistents (`--vora` → `--border2`, `--acc` → `--primary`) als camps de Minuts i ⭐ de la targeta **🎮 Arkanoid Bona Nota** a `Control ràpid` ([admin/index.html](admin/index.html)), fent visibles els contorns i ampliant els inputs.
+  - Embolcallats en un formulari (`#ctrlArkForm`) amb enviament amb **Enter**, ressaltat automàtic del botó **«Desa canvis»** quan hi ha canvis pendents, estat **«Desant…»**, validació explícita d'enters (`1–60` min i `1–500` ⭐) i preservació dels valors editats en prémer els interruptors del joc o de la invitació.
+
 ## 2.86.1 · 2026-12-01
 
 ### Afegit
