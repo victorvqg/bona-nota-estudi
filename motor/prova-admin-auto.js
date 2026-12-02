@@ -240,9 +240,12 @@ function respon(st, f, cos) {
    await p.click("#novetats");
    await p.waitForSelector("#novetatsDlg[open]");
    ok((await p.textContent("#novetatsDlg")).includes("SUG-009"), "el popup mostra SUG-009 amb el seu resum");
+   ok(await p.isHidden("#novetats"), "en obrir el popup la pastilla d'avís #novetats desapareix immediatament");
    await p.click('#novetatsDlg [data-nov-sug="9"]');
    await p.waitForSelector("#panell:not([hidden])");
    ok(p.url().includes("v=bustia") && (await p.textContent("#panell")).includes("SUG-009"), "clicar el SUG porta a Bústia i obre el panell de SUG-009");
+   const rSug2 = await p.evaluate(() => window.bnAdminComprovaNovetats());
+   ok(rSug2 === false && await p.isHidden("#novetats"), "el SUG ja vist no torna a disparar la pastilla d'avís");
    ok(errors.length === 0, "cap error de JS" + (errors.length ? ": " + errors.join(" | ") : ""));
    await ctx.close();
   }
