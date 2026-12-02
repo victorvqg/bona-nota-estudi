@@ -303,7 +303,7 @@ CNAME                          Domini de la web: bonanota.net
 CHANGELOG.md                   Historial de versions
 .github/workflows/             revisa.yml (la revisió de cada PR) i etiqueta.yml (posa l'etiqueta vX.Y.Z)
 .claude/skills/nou-mon/        Skill de Claude Code que construeix i publica un món nou de cap a cap
-AGENTS.md, CLAUDE.md, nucli.json, docs/   Regles i memòria del projecte per als agents d'IA
+AGENTS.md, CLAUDE.md, nucli.json, docs/   Regles, nucli, especificacions SDD (docs/superpowers/) i memòria del projecte per als agents d'IA
 ```
 
 ---
@@ -925,11 +925,14 @@ Amb `ESTRICTE=1`, un món falla si té temes amb menys de 8 preguntes o si la re
 
 Bona Nota es programa amb agents d'IA. **Hi treballen Claude (Claude Code) i Gemini**, i les mateixes regles valen per a qualsevol altre agent (Kimi, Codex…).
 
-- **Regles comunes:** tots els agents segueixen [`AGENTS.md`](AGENTS.md) i el nucli (`nucli.json`). `CLAUDE.md` remet a `AGENTS.md`.
+- **Regles comunes:** tots els agents segueixen [`AGENTS.md`](AGENTS.md) i el **Nucli** (`nucli.json`). `CLAUDE.md` remet a `AGENTS.md`.
+- **Metodologia de treball: SDD (Spec-Driven Development) + Nucli:**
+  1. **Especificació abans del codi (SDD):** les funcionalitats noves, auditories o canvis grans comencen escrivint una especificació / pla mestre a `docs/superpowers/specs/` (i, si cal, el pla pas a pas a `docs/superpowers/plans/`), passant el filtre de [`docs/BON-US.md`](docs/BON-US.md) §6. No s'escriu codi fins que el disseny i els criteris d'acceptació queden aprovats.
+  2. **Pla de canvi i regles del Nucli (`nucli.json`):** si el canvi toca més d'un mòdul, es deixa el pla operatiu a `.nucli/pla-<id>.md` (i si no es pot acabar, s'explica a `.nucli/atura-<id>.md` sense fer commit a mitges). El hook de `nucli` valida el format dels commits en català (`tipus(àmbit): què (<id>)`) i bloqueja edicions fora de norma.
+  3. **Porta de verificació (`nucli ship`):** abans de pujar, `nucli ship plan` calcula quins checks exigeix el canvi (`generat`, `generadors`, `visual`, `sql`), `nucli ship run <check>` els executa i `nucli ship seal` segella el rebut de verificació. `motor/publica.py` ho fa sol (apartat 2).
 - **Numeració de Gemini:** les tasques i els blocs que fa Gemini es numeren amb la lletra `g` (`g1`, `g2`, `g3`…). L'id surt al final del commit.
 - **Memòria del projecte**, a `docs/`: `ESTAT.md` (com està tot), `DECISIONS.md` (què s'ha decidit i per què), `TRAMPES.md` (errors per no repetir),
-  `CONVENCIONS.md` (com es treballa) i `ARQUITECTURA.md` (on és cada cosa).
-- **Abans de publicar:** `nucli ship plan` diu quines comprovacions demana el canvi, `nucli ship run <check>` les passa i `nucli ship seal` les segella. `motor/publica.py` ho fa sol (apartat 2).
+  `CONVENCIONS.md` (com es treballa), `ARQUITECTURA.md` (on és cada cosa) i `superpowers/specs/` (plans mestres SDD).
 - **Un món nou d'una tirada:** amb Claude Code, la skill `nou-mon` (`.claude/skills/nou-mon/SKILL.md`) llegeix la carpeta de Drive del tema i fa la resta de cap a cap, sense preguntar res pel camí:
   1. `nou_mon.py` i les dades;
   2. el revisor i una revisió de fidelitat als apunts;
