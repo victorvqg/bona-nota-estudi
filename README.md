@@ -73,9 +73,11 @@ Python només intervé abans de publicar, per generar les pàgines. Supabase gua
 | **Motor** (`motor/`) | Tot el que fa un món: pantalles, tests, jocs, repàs, estrelles, so, sincronització |
 | **Portada** (`index.html`) | Entrada amb nom i PIN, targetes dels mons i rànquing |
 | **App** (`sw.js`, `manifest.webmanifest`) | Instal·lació al mòbil, funcionament sense connexió i actualització |
-| **Tauler** (`admin/`) | Activitat, domini per tema, gestió dels nens i còpies de seguretat |
-| **Supabase** (`supabase/`) | SQL de les funcions i taules, i la funció `bn-corregeix` |
-| **Perfil** (`perfil/`) | Pàgina on el nen tria el seu aspecte (animal, insígnia i estil) |
+| **Tauler** (`admin/`) | Activitat (incloent-hi Jocs), domini per tema, gestió dels nens/PINs, Bústia i còpies de seguretat |
+| **Supabase** (`supabase/`) | SQL de les funcions i taules, i les Edge Functions `bn-corregeix` i `avisa-suggeriment` |
+| **Perfil** (`perfil/`) | Pàgina on el nen tria el seu aspecte (animal, marc, títol, insígnia, estil i complement) |
+| **Mini-jocs** (`jocs/`) | Mini-joc ocult **Arkanoid Bona Nota** (`/jocs/arkanoid/`), amb rànquing independent i accés per invitació |
+| **Bústia** (`suggeriments/`) | Contacte privat, suggeriments i flux guiat de recuperació de PIN perdut |
 | **PDFs** (`skills/bona-nota/`) | Skill que genera paquets d'estudi en PDF, separada de la web |
 
 **La idea central:** un món no té codi propi. És la **plantilla** (el motor, igual per a tots) més un **fitxer de dades** (el contingut del tema).
@@ -134,6 +136,7 @@ Per provar una pantalla sense passar pel PIN, afegeix-ho a l'adreça d'un món. 
 | `?tema=<número>` | Un tema, comptant des de 0 |
 | `?vista=<vista>` | Una vista del món (per exemple, `jocs`) |
 | `?demoBoss=1` | Vista prèvia d'1 clic de la celebració del Boss del món (sprite, motion i música, sense jugar ni desar res) |
+| `?demoAnunciArk=1` | Vista prèvia del popup inicial d'anunci del joc amagat Arkanoid (a la portada o dins d'un món) |
 | `?joc=<fitxa>&llibreta=1` | Una fitxa del Taller, directament a l'exemple resolt |
 
 ### Afegir o actualitzar un món
@@ -253,6 +256,10 @@ index.html                     Portada: targetes dels mons + rànquing
 sprites.js                     Pixel art (avatars, icones del rànquing, insígnies) dibuixat com a SVG
 perfil/index.html              Pàgina de perfil del nen: animal, perfil arcade i estil (PLAYER SELECT)
 pares/index.html               Guia oberta i sense tecnicismes per a les famílies (bonanota.net/pares)
+suggeriments/index.html        Bústia privada de contacte, suggeriments i recuperació de PIN (?tipus=pin)
+jocs/arkanoid/                 Mini-joc Arkanoid Bona Nota (index.html + preview.webp; accés per invitació o contrasenya d'admin)
+assets/bonanota-visuals.js     Motor compartit dels laboratoris visuals interactius
+visuals/*.html                 Laboratoris visuals autònoms (clima, enters, geosfera, prehistoria)
 <assignatura>/<tema>/index.html  Pàgina de cada món (GENERADA: no s'edita a mà)
 motor/
   plantilla-estudi-interactiu.html   El motor (tot el que fa un món)
@@ -286,8 +293,9 @@ motor/
   prova-pin-intents-sql.js, prova-fotos-sql.js   Proves del bloqueig de PIN i del permís de fotos (PGlite)
   local.py                           Servidor local que es posa al dia sol amb GitHub
 admin/                         Tauler d'administració
-supabase/*.sql                 Base de dades: registre, rànquing, perfils amb PIN, progrés al núvol, aspecte del nen, xat de la colla
-supabase/functions/bn-corregeix/   Correcció de la foto del quadern
+supabase/*.sql                 Base de dades: registre, rànquing, perfils amb PIN, progrés al núvol, aspecte del nen, xat, bústia, laboratoris visuals i mini-jocs
+supabase/functions/bn-corregeix/        Correcció de la foto del quadern (arxivat)
+supabase/functions/avisa-suggeriment/   Notificació per correu de la Bústia (Resend, mode fail-closed)
 skills/bona-nota/              Skill que genera els PDFs d'estudi (skills/bona-nota.zip és el paquet)
 sw.js, manifest.webmanifest, icones/   App instal·lable (sw.js el genera tot.py)
 versio.json                    Empremta de l'última publicació (la genera tot.py)
@@ -628,14 +636,14 @@ Permet que pares, mestres o un company tafaner vegin com és Bona Nota per dins 
 
 Els nens es parlen **amb peces**, sense escriure: una frase amb un forat (`___`) i el que l'omple (una paraula d'estudi, una cosa de classe, una cosa seva o el nom d'un company del rànquing). Regles i motius: `docs/DECISIONS.md` (ADR-0006) i l'encàrrec `docs/superpowers/specs/2026-11-10-xat-colla.md`.
 
-- **Catàleg:** el bloc `XAT-CATALEG` d'`index.html` és el mateix que carrega `supabase/bn_xat.sql`. Té `XAT_FR`, amb 26 frases, i `XAT_PC`, amb 69 peces avui. `XAT_PC` ajunta dues llistes:
-  - `XAT_PC_BASE`: les 45 peces generals, escrites a mà. Si en canvies una, canvia-la també a l'SQL.
-  - `XAT_PC_MONS`: 3 peces per món, que `tot.py` genera del camp `xat` de `motor/mons.json` (bloc `XAT-MONS`, a tots dos fitxers).
+- **Catàleg (Xat 3.0):** el bloc `XAT-CATALEG` d'`index.html` és el mateix que carrega `supabase/bn_xat.sql`. Té `XAT_FR`, amb 46 frases (incloent-hi `🙋 Jo +1000`, `💭 Opino`, `🤝 Colla` amb multi-menció d'1 a 3 companys i 12 respostes ràpides en fil `↩️`), 16 rematades opcionals, 4 reaccions ràpides (`🔥 😂 💪 👑`) sense gastar crèdit i `XAT_PC`, amb 96 peces avui. `XAT_PC` ajunta dues llistes:
+  - `XAT_PC_BASE`: les 66 peces generals, escrites a mà. Si en canvies una, canvia-la també a l'SQL.
+  - `XAT_PC_MONS`: 3 peces per món (30 en total), que `tot.py` genera del camp `xat` de `motor/mons.json` (bloc `XAT-MONS`, a tots dos fitxers).
 
   `motor/prova-xat-sql.js` comprova que els dos catàlegs coincideixen. Les peces noves que afegeix l'admin (id ≥ 1001) arriben del servidor amb el seu text.
 - **Regla d'or:** el nom d'un company només va en frases de forat `C` (felicitar, donar aura o reptar); per riure, coses de classe (`E`) o un mateix (`J`).
 - **Text:** `xatCompon()` el compon al navegador amb el catàleg: contraccions (a/de/per + el/els → al, als, del, dels, pel, pels) i majúscula si la frase comença pel forat. Del servidor només arriben números. L'admin fa servir les mateixes regles.
-- **Crèdits:** els calcula el servidor (`bn_xat_estat`): cada `est_credit` (10) ⭐ guanyades avui = 1 crèdit, fins a `max_dia` (5) al dia; tornen a zero a mitjanit (Europe/Madrid). Votar «Ben dit» demana el primer crèdit d'avui. Entre missatges, `espera_s` (10 s). Els valors es canvien des de l'admin.
+- **Crèdits:** els calcula el servidor (`bn_xat_estat`): cada `est_credit` (5) ⭐ guanyades avui = 1 crèdit, fins a `max_dia` (10) al dia (+1 extra pel missatge d'ahir); tornen a zero a mitjanit (Europe/Madrid). Votar «Ben dit» demana el primer crèdit d'avui. Entre missatges, `espera_s` (10 s). Els valors es canvien des de l'admin.
 - **Lectures:** `bn_xat_llegeix` (sense PIN) en obrir el rànquing i cada 10 s només mentre la pestanya Xat és oberta; `bn_xat_estat` (amb PIN) en obrir-lo i després d'enviar o votar. No es fa servir Realtime.
 - **A l'aparell:** `bn_xat_vist` (l'últim missatge vist, per al comptador vermell de la pestanya) i `bn_xat_cred` (per al rètol «CRÈDIT +1» quan en tornar hi ha crèdits nous).
 - **Sense el SQL aplicat** (o sense connexió), el rànquing es veu igual que abans i la pestanya Xat diu «El xat arriba aviat».
@@ -649,7 +657,7 @@ També és una pàgina a mà (blocs `SO-MOBIL`, `ACTUALITZA`, `sprites.js?v=` i 
 
 - **Desbloqueig progressiu sense atzar (v2.65.0):** d'inici tothom té **7 animals**, **10 perfils arcade** (el #1 de cada categoria) i l'estil **Clàssic**; a mesura que suma estrelles entre tots els mons va obrint la resta (animals fins a `140 ⭐` · Drac, perfils en 5 esglaons `0 / 15 / 40 / 75 / 120 ⭐`, estils a `25 ⭐` i `70 ⭐`). És **100 % retrocompatible**: ningú no perd mai una peça que ja tenia triada. Els **5 complements èpics** es desbloquegen per fites qualitatives reals (25 ⭐, vèncer 1 Boss, completar 1 Lab visual, aprendre 5 errors o dominar un món).
 - **On es guarda:** a l'aparell, al mapa `localStorage.bn_aspectes` (`{nom en minúscules: {av, sk, v, comp, mod, pendent}}`), i al núvol, a la columna `aspecte` del perfil del nen (`supabase/bn_aspecte.sql`: `bn_aspecte_desa(nom, pin, aspecte)` amb PIN i `bn_aspectes()`, pública, que és el que llegeix el rànquing). Si la pujada falla (sense connexió o SQL no aplicat), queda `pendent` i la portada o la mateixa pàgina la reintenten en obrir-se.
-- **On es veu:** a `/perfil/`, a `avatar(nom)` de la portada/podi/rànquing (`index.html`), a la salutació dels 9 mons (`heroAv()` a la plantilla) i al tauler d'administració.
+- **On es veu:** a `/perfil/`, a `avatar(nom)` de la portada/podi/rànquing (`index.html`), a la salutació dels 10 mons (`heroAv()` a la plantilla), al mini-joc `/jocs/arkanoid/` i al tauler d'administració.
 - **`?demo=1`** mostra la pàgina sense núvol amb tots els complements actius i un **simulador d'estrelles** (`0 / 30 / 80 / 150 / 218 ⭐`) per provar cada rang en 1 clic. `../#ranquing` obre la portada amb el rànquing desplegat.
 - Prova: `node motor/prova-perfil.js` (Playwright, amb Supabase simulat, incloent bloqueig a `0 ⭐` i Efectes suaus).
 
@@ -662,6 +670,18 @@ Totes les mecàniques de diversió passen el filtre de 10 punts de `docs/BON-US.
 - **Mode «❄️ Rescat d'errors en gel» (`?demoRescat=1`), Duel contra el rècord (`👻 Rècord` + `📈 NOU RÈCORD PERSONAL!`) i Avatar reactiu (`#avReac`)** als tests i repàs.
 - **Boss Cooperatiu de la Classe (`/?demo`):** evolució de la *Meta de la colla* a la portada amb 4 Bosses setmanals rotatius, barra de vida cooperativa (`VIDA X / Y`) i botó `🎉 Festa de la colla!`.
 - **Inici compacte i blocs intel·ligents a `1160px` (v2.66.0–v2.67.0):** capçalera Hero + nivell + PIN fusionats, graella 2×2 `.inici-hub` (Repàs / Lab visual / Boss), Missions plegables, amplada fluida de `1160px`, emparellament automàtic de blocs curts (`n ≤ 2`), graella equilibrada `.grid[data-n]` sense targetes òrfenes i `Preguntes obertes` en franja horitzontal al 100 %.
+
+### 🕹️ Mini-joc Arkanoid Bona Nota (`/jocs/arkanoid/`, v2.85.0–v2.88.0)
+
+Mini-joc arcade oficial amagat dins de Bona Nota que premia l'estudi sense barrejar mai els punts del joc amb les estrelles d'estudi (100 % compatible amb `docs/BON-US.md`):
+
+- **El joc (`jocs/arkanoid/index.html`):** integrat amb l'estètica de Bona Nota (`sprites.js`, `actualitza.js`, `sw.js`), carrega el perfil real de l'alumne (`bn_jugador`, `bn_aspectes`, poders passius segons `BN_SKILLS`) i mostra una marca d'aigua personalitzada al tauler. Inclou **5 mons de 1r d'ESO** amb 1 logo rival de la colla per món (escut d'energia, contraatacs esquivables i bafarades esportives), **🔫 Canó Làser** doble, 6 power-ups, barra **⚡ SÚPER**, **🎓 Bonus d'Estudiant**, mode suau i control tàctil inferior al mòbil.
+- **Accés protegit per invitació o contrasenya d'admin (v2.87.0):** els alumnes hi entren únicament clicant el popup d'invitació dins d'un món (`sessionStorage.bn_arkanoid_pass`, vàlid 45 min, amb botó de retorn directe **`← Torna al món`** via `?retorn=<carpeta>`). L'accés directe per URL (`/jocs/arkanoid/`) mostra la pantalla **«🔐 ACCÉS NOMÉS PER INVITACIÓ»** (`#ovClauAdmin`) protegida per contrasenya d'administrador (hash SHA-256).
+- **Popup inicial d'anunci (`#modalAnunciArk`, v2.88.0):** surt **1 sol cop per alumne** a la portada (i com a fallback a l'inici dels 10 mons) explicant que el joc apareix sol en estudiar `min_min` minuts i sumar `+min_pts ⭐` avui (llegits de `bn_estat_web().arkanoid_inv`), amb `?demoAnunciArk=1` i línia discreta a `? Com funciona`.
+- **Popup d'invitació (`#modalInvArkanoid`, v2.86.0):** salta dins dels 10 mons amb captura del joc (`jocs/arkanoid/preview.webp`) en moments segurs (màx. 1 cop/dia, mai de nit, mai a mitja pregunta/test i llindar ampliat en vigília).
+- **Control complet des de `/admin/`:** a `Control ràpid → 🎮 Arkanoid Bona Nota` l'admin pot paralitzar el joc (`Joc obert` / `🔒 Paralitzat`, pantalla «🔒 PARALITZAT PER L'ADMIN»), activar/desactivar la invitació (`Invitació ON/OFF`) i l'anunci inicial (`Anunci ON/OFF`), i ajustar `Minuts` (`1–60`) i `Estrelles ⭐` (`1–500`) amb el formulari `#ctrlArkForm`.
+- **Rànquing independent i activitat:** rànquing arcade propi a Supabase (`supabase/bn_jocs_ranking.sql`: `bn_priv.jocs_scores`, `bn_joc_desa`, `bn_joc_ranking`) i telemetria completa de partides (`supabase/bn_jocs_activitat.sql`: `bn_priv.jocs_partides`, `bn_joc_registra`, `bn_admin_jocs`) consultable a `/admin/` → **`Activitat → 🎮 Jocs`**.
+- **Especificacions SDD:** `docs/superpowers/specs/2026-12-01-arkanoid-bonanota-pla-mestre.md`, `2026-12-01-invitacio-arkanoid-pla-mestre.md` i `2026-12-01-anunci-joc-amagat-arkanoid-pla-mestre.md`.
 
 ---
 
@@ -700,7 +720,9 @@ Què es guarda, on i qui ho pot llegir. Del nen només es guarda **el nom que el
 - **Rànquing:** `bn_ranking_mons` (total i estrelles per món). Els noms amagats o no permesos no hi surten.
 - **Reinicis** (`bn_priv.reinicis`): quan l'admin esborra el progrés d'un nen, es desa la data per món (o «tots»). L'app la rep amb `bn_progres_llegeix`, buida el progrés vell del dispositiu i el servidor no accepta progrés ni estrelles d'abans d'aquella data (`supabase/bn_admin_reinicia.sql`).
 - **Xat de la colla** (`supabase/bn_xat.sql`): taules privades `bn_priv.xat_*` (catàleg, missatges, vots i silencis) i la clau `xat` de `bn_priv.config` (més l'horari automàtic a `xat_horari`, `supabase/bn_control.sql`). De cada missatge només es guarden números: qui, quina frase i quina peça o quin company del rànquing; mai text. Cap taula del xat es pot llegir des del navegador: tot passa per funcions (`bn_xat_estat`, `bn_xat_envia` i `bn_xat_vota` demanen el PIN; `bn_xat_llegeix` és pública com el rànquing i no diu qui ha votat). Els missatges dels noms amagats o no permesos no surten. Les taules del xat també entren a les còpies de seguretat i a la restauració de l'admin (`supabase/bn_copies.sql`).
-- **PIN:** xifrat (bcrypt), mai es guarda tal qual. 5 errors en 15 minuts bloquegen el nom 15 minuts: totes les funcions amb PIN tornen un codi (`'pin'`, `{"ok":false,"codi":"pin"}` o `-3`) sense llançar excepció SQL perquè la transacció no desfaci el comptador de `bn_priv.intents`. Format i canvi: `supabase/bn_pin_nou.sql`.
+- **PIN:** xifrat (bcrypt), mai es guarda tal qual. 5 errors en 15 minuts bloquegen el nom 15 minuts: totes les funcions amb PIN tornen un codi (`'pin'`, `{"ok":false,"codi":"pin"}` o `-3`) sense llançar excepció SQL perquè la transacció no desfaci el comptador de `bn_priv.intents`. Format, canvi i recuperació amb PIN temporal: `supabase/bn_pin_nou.sql` i `supabase/bn_pin_reset.sql`.
+- **Mini-jocs (`supabase/bn_jocs_ranking.sql`, `supabase/bn_jocs_activitat.sql`):** `bn_priv.jocs_scores` guarda el rànquing arcade independent (separat de les estrelles d'estudi) i `bn_priv.jocs_partides` registra l'historial de partides (durada, món màxim, origen i motiu) per a `Activitat → 🎮 Jocs`.
+- **Laboratoris visuals i Bústia (`supabase/bn_visual_premi.sql`, `supabase/bn_suggeriments.sql`):** `bn_priv.premis_visuals` garanteix la idempotència del premi únic `+10 ⭐` per alumne i món; la Bústia privada desa consultes/suggeriments i notifica per correu amb `supabase/functions/avisa-suggeriment/` (mode *fail-closed*).
 - Els canvis a la base de dades es fan a Supabase i el seu SQL es desa a `supabase/`.
 
 ### 📷 Correcció de la foto del quadern
@@ -761,11 +783,12 @@ Pla: [`docs/superpowers/specs/2026-11-18-admin-ordre-paginacio-pla-mestre.md`](d
 - **Baixada incremental:** `bn_admin_logs(…, p_des_id)` (`supabase/bn_log.sql`) torna només les files amb un id més gran que l'última que ja té el tauler. Si el SQL fos vell (sense `p_des_id`), el tauler ho detecta i baixa sencer.
 - **Paginació:** totes les taules (`taula()`) van de 25 en 25 (selector 25/50/100, desat al navegador), amb la cerca, l'ordenació i el CSV sobre totes les files. El log per dia va de 7 dies en 7 dies, amb 50 accions per dia i «Mostra'n 50 més». Les alertes d'Inici van de 10 en 10.
 
-### 🎛️ Control ràpid: xat, horari i mons
+### 🎛️ Control ràpid: xat, Arkanoid, horari i mons
 
-A la secció dedicada **Control ràpid** del menú lateral (`?v=control`, amb franja superior compacta per al xat i graella al 100 % d'amplada de 3–4 columnes per als mons) i a **⚙ Configuració → Horaris i crèdits**:
+A la secció dedicada **Control ràpid** del menú lateral (`?v=control`, amb franja superior compacta per al xat, targeta de control d'Arkanoid i graella al 100 % d'amplada de 3–4 columnes per als mons) i a **⚙ Configuració → Horaris i crèdits**:
 
 - **Obrir o tancar el xat** amb un clic (també des de la secció `Xat` del menú).
+- **Controlar 🎮 Arkanoid Bona Nota** (`arkanoid_inv` a `bn_control.sql`): paralitzar o obrir el joc (`Joc obert` / `🔒 Paralitzat`), activar/desactivar la invitació dins els mons (`Invitació ON/OFF`) i el popup inicial d'anunci (`Anunci ON/OFF`), editar els llindars `Minuts` (`1–60`) i `Estrelles ⭐` (`1–500`) amb el formulari `#ctrlArkForm` (desat amb **Enter** o botó «Desa canvis»), i saltar directament a **`Activitat →`**.
 - **Programar l'horari automàtic** (`Configuració → Horaris i crèdits`): una hora de tancament i una d'obertura, en hora de Catalunya/Madrid (per exemple `21:30` → `07:00`), que tanca el xat de nit i mostra l'avís amable d'anar a descansar als mons i a la portada.
 - **Activar o desactivar cada món** (des de `Control ràpid` o des de `Mons → Llista`). Un món desactivat surt en gris a la portada amb «🔒 TANCAT» i no deixa entrar-hi, tampoc per enllaç directe. Les estrelles es conserven al rànquing.
 
@@ -776,9 +799,10 @@ El SQL és a `supabase/bn_control.sql`. Els mons es validen pel format de l'id (
 Les vistes s'alimenten amb les funcions agregades de `supabase/bn_admin_tauler.sql` (`bn_admin_resum`, `_activitat`, `_calor`, `_domini`, `_fallades`, `_evolucio`, `_alertes`) carregades sota demanda:
 - **Inici (`?v=inici`):** 6 xifres clau amb comparació amb el període anterior, targeta **Qui necessita ajuda avui** (Top 5 amb botó directe `Full A4` i `Copia resum`), **alertes plegables** (`bn_admin_alertes`, amb resum de pastilles, filtres per gravetat/tipus/món, enunciat real de les preguntes, drecera `⚙ Ajusta` i 10 alertes per pàgina), nens nous (`bn_admin_altes`) i resum d'estrelles per origen (`bn_admin_fonts_dia`).
 - **Mons (`?v=mons`) i Fitxa del món (`?v=mons&id=<mon>`):** llista dels 10 mons amb interruptor directe, matriu de domini nen × tema (`bn_admin_domini`) i **Matriu de preparació de classe (`bn_admin_matriu_mon`)**, preguntes més fallades amb el parany més triat (`bn_admin_fallades`), errors pendents (`bn_admin_rep_pendents`), dificultat real (`bn_admin_dificultat`), preguntes obertes al panell lateral i, a matemàtiques, **✏️ Taller de mates: on s'equivoquen** (`bn_admin_errors_taller`, a `supabase/bn_admin_errors_taller.sql`).
-- **Activitat (`?v=sessions`):** `Sessions` (cronologia, amb el detall al panell lateral), **`Log per dia`** filtrable per món, nen i data (o en `Taula`, amb exportació CSV) i `Gràfics` (mapa de calor hora × dia, evolució diària i estrelles per origen).
+- **Activitat (`?v=sessions`):** `Sessions` (cronologia, amb el detall al panell lateral), **`Log per dia`** filtrable per món, nen i data (o en `Taula`, amb exportació CSV), **`Gràfics 2.0`** (filtres globals de trimestre/món/1–5 alumnes, banda estadística `P25–P75`, mapa de calor, constància i orígens) i la nova pestanya **`🎮 Jocs`** (`?v=sessions&tab=jocs`, `bn_admin_jocs` a `supabase/bn_jocs_activitat.sql`: KPIs, evolució diària, comparativa Estudi vs. Joc creuant `bn_log`, últimes 200 partides i alertes suaus de `docs/BON-US.md`).
 - **Rànquing (`?v=ranquing`):** `Classificació` pública (`Total`, `Per món`, `Setmana` via `bn_ranking_mons`) amb interruptor `Visible` i bloc inferior d'amagats, i `Reptes` (`Combos i repàs` i `Repàs, boss i missions` de `tMotivacio()`).
-- **Xat (`?v=xat`):** resum del dia, interruptor del xat, moderació dels missatges en 5 columnes i silenciats, amb dreceres al catàleg i als horaris de `Configuració`.
+- **Xat (`?v=xat`):** resum del dia, interruptor del xat, moderació dels missatges en 5 columnes (amb rematades, respostes en fil, reaccions i multi-mencions del Xat 3.0) i silenciats, amb dreceres al catàleg i als horaris de `Configuració`.
+- **Bústia (`?v=bustia`):** gestió privada dels missatges de `/suggeriments/` (KPIs, filtres, panell lateral amb nota interna, canvi d'estat, `mailto:` i drecera de **Resolució ràpida de PIN**).
 
 ### 💚 Benestar
 
@@ -804,7 +828,7 @@ A **Mons → Dificultat real** (`?v=mons&tab=dificultat`, i per món a `?v=mons&
 
 **Nivells al tauler** (des de la 2.16.0): el tauler llegeix `admin/regles.json` (generat per `tot.py` des de la plantilla) i mostra el nivell de cada nen i de cada món —amb les estrelles que falten per al següent— a la taula de Nens, a `Rànquing → Classificació`, a la capçalera i els KPIs de la fitxa, a cada assignatura i a la pestanya «Núvol i gestió».
 
-**Fitxa de cada nen** (`?v=nens&id=<nen>`, amb selector ràpid `#selFitxaNen` i descàrrega d'**Informe HTML / PDF** o **Informe .md**): agrupa 4 pestanyes (`Resum i estrelles`, `Aprenentatge`, `Sessions i benestar` i `Núvol i gestió`). A **Núvol i gestió** es mostra l'estat que el nen ha desat al núvol a cada món (`bn_priv.progres`, amb `bn_admin_fitxa`), l'accés directe a còpies i les accions del compte: canviar el nom (conserva el registre, el perfil, el progrés i també els missatges, vots i silencis del xat; `supabase/bn_pin_nou.sql`), amagar-lo del rànquing, treure el PIN i:
+**Fitxa de cada nen** (`?v=nens&id=<nen>`, amb selector ràpid `#selFitxaNen` i descàrrega d'**Informe HTML / PDF**, **Informe .md** o **Full d'examen 1 pàg.**): agrupa 4 pestanyes (`Resum i estrelles`, `Aprenentatge`, `Sessions i benestar` i `Núvol i gestió`). A **Nens → PINs** (`?v=nens&tab=pins`) i a **Núvol i gestió** es pot gestionar el compte: canviar el nom (conserva el registre, el perfil, el progrés i també els missatges, vots i silencis del xat; `supabase/bn_pin_nou.sql`), amagar-lo del rànquing, **generar un PIN temporal nou** (amb esborrany de correu arcade `.eml` / còpia HTML / `mailto:` i conservant `id`, `creat` i avatar; `supabase/bn_pin_reset.sql`), **desbloquejar intents** i:
 - **♻️ Esborrar el progrés:** tries «Tots els mons» o un món concret i confirmes (surten el nom del nen i el món, i «No es pot desfer»).
   S'esborren les estrelles, els tests, els jocs i el temps d'aquell món (o de tots), també del rànquing. **El nen es queda amb el nom i el PIN.**
   Als seus dispositius, el progrés d'abans s'esborra sol la propera vegada que hi entra (un dispositiu vell no el pot fer tornar).
@@ -825,15 +849,15 @@ Dins dels mons ja no hi ha cap botó per esborrar el progrés: només es pot fer
 
 ## 10. Proves i revisió automàtica
 
-A cada PR i a cada pujada a `main`, GitHub Actions executa «Revisa Bona Nota» (`.github/workflows/revisa.yml`). Hi ha quatre jobs en paral·lel, i un cinquè que en recull el resultat:
+A cada PR i a cada pujada a `main`, GitHub Actions executa «Revisa Bona Nota» (`.github/workflows/revisa.yml`) en mode **selectiu per fitxers canviats** (v2.87.1). Hi ha quatre jobs en paral·lel, i un cinquè que en recull el resultat:
 
 | Job | Què hi ha |
 |---|---|
-| `base` | Comprova que `tot.py` no canvia res i passa les proves sense navegador: el Taller, les regles, `mons.json`, el revisor de contingut i les eines |
-| `sql` | El SQL de `supabase/` dins de PGlite |
-| `interficie` | La portada, el perfil, la guia per a les famílies, el mode tast i el tauler, amb Playwright |
-| `mons` | Un job per a cada món de `motor/mons.json`, amb la prova estricta i la visual. Les captures es poden baixar com a artefacte (`captures-…`) |
-| `tot` | El check «Revisa Bona Nota · tot», que només surt en verd si els altres quatre ho estan |
+| `base` | Comprova que `tot.py` no canvia res, passa les proves sense navegador (el Taller, les regles, `mons.json`, el revisor de contingut, les eines i la documentació) i calcula per `git diff` quins blocs (`mons`, `sql`, `interficie`) cal executar |
+| `sql` | El SQL de `supabase/` dins de PGlite (només si es toca `supabase/**` o proves SQL) |
+| `interficie` | La portada, el perfil, la guia per a les famílies, el mode tast, la bústia, els mini-jocs i el tauler, amb Playwright (només si es toquen aquestes pàgines o proves d'interfície) |
+| `mons` | Només aixeca Playwright (prova estricta i visual, captures `captures-…`) per als mons concrets tocats (`motor/dades/<mon>.js`, il·lustració, visual o recursos propis); només passa tots els 10 mons si es toca la plantilla/eines compartides o en `workflow_dispatch` |
+| `tot` | El check «Revisa Bona Nota · tot», que surt en verd si `base` és `success` i els altres tres són `success` o `skipped` |
 
 Els tres jobs amb navegador tenen Chromium en memòria cau. El ruleset «main protegida» exigeix el check «Revisa Bona Nota · tot» abans de fusionar, i la fusió automàtica l'espera: si un sol pas falla, el PR no es fusiona. El resultat surt a la pestanya **Actions** del repo.
 
@@ -851,7 +875,6 @@ Els tres jobs amb navegador tenen Chromium en memòria cau. El ruleset «main pr
 | 5 | `motor/prova-perfil.js` | La pàgina de perfil: tries amb clic i teclat, desat al núvol, sense connexió i amb PIN incorrecte, Sorpresa i «Efectes suaus» |
 | 6 | `motor/prova-admin-fonts.js` | Els orígens d'estrelles del tauler (funcions pures) |
 | 7 | `motor/prova-xat-sql.js`, `prova-xat.js`, `prova-admin-xat.js` | El xat de la colla: el SQL, la portada i la pestanya de l'admin (detall a sota) |
-| 8 | `motor/prova-suggeriments-sql.js`, `prova-suggeriments.js` | Bústia de contacte i suggeriments (`supabase/bn_suggeriments.sql`, guia i recuperació de PIN `?tipus=pin`, camps guiats, enllaços «Has oblidat el PIN?» a portada/mons i mòbil) |
 | 8 | `motor/prova-admin-fitxa-sql.js`, `prova-admin-fitxa.js` | La fitxa «Al núvol» i les altes: el SQL i el tauler |
 | 9 | `motor/prova-admin-benestar-sql.js`, `prova-bon-us-sql.js`, `prova-admin-benestar.js` | El benestar, les fases del món (`bn_vigilia`) i l'apartat del tauler |
 | 10 | `motor/prova-admin-fonts-rep-sql.js`, `prova-admin-fonts-rep.js` | «Combos i repàs» i «Errors pendents de la colla»: el SQL i el tauler |
