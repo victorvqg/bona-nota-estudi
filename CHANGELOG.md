@@ -5,6 +5,11 @@ Com es numeren i com es puja una versió: apartat «Versions» del [README](READ
 
 Les versions fins a la 2.3.0 es van numerar després de publicar-les, a partir de l'historial de commits.
 
+## 2.91.1 · 2026-12-02
+
+### Corregit
+- **Alçada igualada de «Repassa» i «Laboratori Visual» als mons (`motor/plantilla-estudi-interactiu.html` · `g53`):** corregit el selector CSS de `.inici-hub` (`.bn-vis-card` en lloc de `.bn-visual-card`, eliminant el `margin-top: 14px` que desquadrava el Laboratori Visual) i aplicat `height: 100%` amb `box-sizing: border-box` perquè Repassa, Laboratori Visual i Boss tinguin sempre exactament la mateixa alçada i alineació a la graella d'inici.
+
 ## 2.91.0 · 2026-12-02
 
 ### Afegit
