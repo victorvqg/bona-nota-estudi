@@ -1,6 +1,6 @@
 # ⭐ Bona Nota · Estudia jugant (1r ESO)
 
-**Web:** https://bonanota.net · **Versió:** 2.90.1 ([historial de canvis](CHANGELOG.md))
+**Web:** https://bonanota.net · **Versió:** 2.91.0 ([historial de canvis](CHANGELOG.md))
 
 Bona Nota és una web per **repassar els temes de 1r d'ESO jugant**. Cada tema és un «món» amb fitxes, targetes, tests, jocs i preguntes d'examen.
 Els nens hi guanyen estrelles, pugen de nivell i competeixen en un rànquing.
@@ -828,7 +828,7 @@ A **Mons → Dificultat real** (`?v=mons&tab=dificultat`, i per món a `?v=mons&
 
 **Nivells al tauler** (des de la 2.16.0): el tauler llegeix `admin/regles.json` (generat per `tot.py` des de la plantilla) i mostra el nivell de cada nen i de cada món —amb les estrelles que falten per al següent— a la taula de Nens, a `Rànquing → Classificació`, a la capçalera i els KPIs de la fitxa, a cada assignatura i a la pestanya «Núvol i gestió».
 
-**Fitxa de cada nen** (`?v=nens&id=<nen>`, amb selector ràpid `#selFitxaNen` i descàrrega d'**Informe HTML / PDF**, **Informe .md** o **Full d'examen 1 pàg.**): agrupa 4 pestanyes (`Resum i estrelles`, `Aprenentatge`, `Sessions i benestar` i `Núvol i gestió`). A **Nens → PINs** (`?v=nens&tab=pins`) i a **Núvol i gestió** es pot gestionar el compte: canviar el nom (conserva el registre, el perfil, el progrés i també els missatges, vots i silencis del xat; `supabase/bn_pin_nou.sql`), amagar-lo del rànquing, **generar un PIN temporal nou** (amb esborrany de correu arcade `.eml` / còpia HTML / `mailto:` i conservant `id`, `creat` i avatar; `supabase/bn_pin_reset.sql`), **desbloquejar intents** i:
+**Fitxa de cada nen** (`?v=nens&id=<nen>`, amb selector ràpid `#selFitxaNen` i descàrrega d'**Informe HTML / PDF**, **Informe .md** o **Full d'examen 1 pàg.**): agrupa 5 pestanyes (`Resum i estrelles`, **`Gràfics`** individuals amb activitat, evolució de notes, mapa de calor i estrelles per origen, `Aprenentatge`, `Sessions i benestar` i `Núvol i gestió`). A **Nens → PINs** (`?v=nens&tab=pins`) i a **Núvol i gestió** es pot gestionar el compte: canviar el nom (conserva el registre, el perfil, el progrés i també els missatges, vots i silencis del xat; `supabase/bn_pin_nou.sql`), amagar-lo del rànquing, **generar un PIN temporal nou** (amb esborrany de correu arcade `.eml` / còpia HTML / `mailto:` i conservant `id`, `creat` i avatar; `supabase/bn_pin_reset.sql`), **desbloquejar intents** i:
 - **♻️ Esborrar el progrés:** tries «Tots els mons» o un món concret i confirmes (surten el nom del nen i el món, i «No es pot desfer»).
   S'esborren les estrelles, els tests, els jocs i el temps d'aquell món (o de tots), també del rànquing. **El nen es queda amb el nom i el PIN.**
   Als seus dispositius, el progrés d'abans s'esborra sol la propera vegada que hi entra (un dispositiu vell no el pot fer tornar).

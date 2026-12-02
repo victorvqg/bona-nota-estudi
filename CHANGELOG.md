@@ -5,6 +5,17 @@ Com es numeren i com es puja una versió: apartat «Versions» del [README](READ
 
 Les versions fins a la 2.3.0 es van numerar després de publicar-les, a partir de l'historial de commits.
 
+## 2.91.0 · 2026-12-02
+
+### Afegit
+- **Pestanya «Gràfics» dins la Fitxa del nen a `/admin/` (SDD · `g52`):**
+  - Nova pestanya **`Gràfics`** (`#tb-graf`, `?v=nens&id=<nen>&tab=grafics`) ubicada just al costat de **`Resum i estrelles`** a [admin/index.html](admin/index.html), amb filtres locals de Trimestre, Món i granularitat (`Per dia` / `Per setmana`), 4 KPIs del nen i 4 gràfics individuals (Activitat d'estudi, Evolució de les notes amb ampliació modal, Mapa de calor horari amb `🔥 Pic` i Estrelles per origen), reutilitzant les RPCs existents (0 canvis d'SQL) i amb suport complet en `?demo=1`.
+  - Botó directe **`📈`** a cada alumne de `Activitat → Gràfics → Constància` per obrir directament la seva pestanya de gràfics.
+  - Especificació SDD arxivada a `docs/superpowers/specs/2026-12-02-admin-fitxa-grafics-hores-pla-mestre.md`.
+
+### Canviat
+- **Format de temps unificat (`≥ 60 min` → hores) a tot `/admin/` (`g52`):** unificats `fmtM()` i `fmtT()` perquè a partir de `60 min` mostrin sempre `1 h` / `1 h 15 min` (sense `0 min` ni `0 h 60 min`) i aplicat a tots els KPIs, tooltips i eixos de `Gràfics`, `Constància`, `Mapa de calor` i informes del nen.
+
 ## 2.90.1 · 2026-12-02
 
 ### Corregit

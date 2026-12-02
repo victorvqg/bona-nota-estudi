@@ -123,9 +123,9 @@ function respon(st, f, cos) {
   await menu("inici"); await p.waitForSelector('#altesCos [data-obre-nen="laia"]');
   await p.click('#altesCos [data-obre-nen="laia"]'); await p.waitForSelector("#tb-nuv");
   ok((await txt("#titol")) === "Fitxa del nen" && (await txt(".perfil h2")) === "Laia" && (await p.$("#selFitxaNen")) !== null, "el nom d'una alta obre la seva fitxa amb el selector ràpid de nen (#selFitxaNen)");
-  // 4 pestanyes amb el teclat: Resum i estrelles · Aprenentatge · Sessions i benestar · Núvol i gestió
+  // 5 pestanyes amb el teclat: Resum i estrelles · Gràfics · Aprenentatge · Sessions i benestar · Núvol i gestió
   const nomsTabs = await p.$$eval(".pestanyes [role=tab]", bs => bs.map(b => b.textContent.trim()));
-  ok(nomsTabs.join(" | ") === "Resum i estrelles | Aprenentatge | Sessions i benestar | Núvol i gestió", "les 4 pestanyes de la Fitxa tenen l'estructura nova");
+  ok(nomsTabs.join(" | ") === "Resum i estrelles | Gràfics | Aprenentatge | Sessions i benestar | Núvol i gestió", "les 5 pestanyes de la Fitxa tenen l'estructura nova");
   await p.click("#tb-ses"); await p.keyboard.press("ArrowRight"); await p.waitForSelector('#nuv[data-estat="fet"]');
   ok((await p.getAttribute("#tb-nuv", "aria-selected")) === "true" && (await p.evaluate(() => document.activeElement.id)) === "tb-nuv" && !(await p.isHidden("#tp-nuv")) && (await p.isHidden("#tp-ses")), "fletxa dreta des de Sessions i benestar obre «Núvol i gestió» (amb el focus)");
   await p.keyboard.press("Home");
