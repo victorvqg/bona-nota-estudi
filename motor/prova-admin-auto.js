@@ -60,6 +60,11 @@ function respon(st, f, cos) {
  if (f === "bn_admin_fonts_dia") return { periode: "7d", dies: [], total: {} };
  if (f === "bn_admin_control") return { xat_actiu: true, xat_obert_ara: true, xat_en_horari_tancat: false, horari: { actiu: false, tanca_min: 1290, obre_min: 420 }, mons_tancats: [] };
  if (f === "bn_admin_xat_resum") return { frases: 3 };
+ if (f === "bn_admin_suggeriments") {
+  const items = st.sugs || [];
+  const filt = cos.p_estat ? items.filter(x => x.estat === cos.p_estat) : items;
+  return { items: filt, compt: { tot: items.length, nou: items.filter(x => x.estat === "nou").length, en_curs: 0, fet: 0, arxivat: 0 } };
+ }
  return undefined;
 }
 
@@ -132,13 +137,16 @@ function respon(st, f, cos) {
    ok(r2 === true && !(await p.isHidden("#novetats")) && /1 novetat · Mostra-les/.test(await p.textContent("#novetats")), "amb 1 acció nova surt «1 novetat · Mostra-les»");
    ok(await teMarca(p) && !(await p.textContent("#tSes")).includes("Biel"), "la vista no canvia fins que es clica (en Biel encara no hi és)");
 
-   // «Mostra-les»: repinta suau
+   // «Mostra-les»: obre el popup de novetats amb en Biel i des d'allà «Actualitza la vista» repinta suau
    await p.evaluate(() => { window.__vigila = true; window.__esqVisibles = 0 });
    // clic directe (p.click fa scroll per arribar al botó de la capçalera enganxada i falsejaria la prova de l'scroll)
    await p.evaluate(() => document.querySelector("#novetats").click());
+   await p.waitForSelector("#novetatsDlg[open]");
+   ok((await p.textContent("#novetatsDlg")).includes("Biel"), "clicar «Mostra-les» obre el popup #novetatsDlg amb el detall d'en Biel");
+   await p.evaluate(() => document.querySelector("#btNovActualitza").click());
    await p.waitForFunction(() => (document.querySelector("#tSes")?.textContent || "").includes("Biel") && !document.querySelector(".suau-nou,#contingutVell"));
    const esq = await p.evaluate(() => { window.__vigila = false; return window.__esqVisibles });
-   ok(esq === 0, `en clicar «Mostra-les» no es veu cap esquelet (${esq})`);
+   ok(esq === 0, `en clicar «Actualitza la vista» no es veu cap esquelet (${esq})`);
    ok(await p.isHidden("#novetats") && (await p.$$("#contingut")).length === 1, "l'avís desapareix i només queda un #contingut");
    { const sy1 = await p.evaluate(() => scrollY); ok(Math.abs(sy1 - sy0) <= 2, `l'scroll es manté després del repintat (${sy0} → ${sy1} px)`) }
    ok(errors.length === 0, "cap error de JS" + (errors.length ? ": " + errors.join(" | ") : ""));
@@ -204,6 +212,8 @@ function respon(st, f, cos) {
    await p.evaluate(() => window.bnAdminComprovaNovetats());
    const nCrides = crides.length;
    await p.evaluate(() => document.querySelector("#novetats").click());
+   await p.waitForSelector("#novetatsDlg[open]");
+   await p.evaluate(() => document.querySelector("#btNovActualitza").click());
    await p.waitForFunction(() => (document.querySelector("#tSes")?.textContent || "").includes("Biel") && !document.querySelector(".suau-nou,#contingutVell"));
    const logsC = crides.slice(nCrides).filter(c => c.f === "bn_admin_logs");
    const files = await p.$$eval("#tSes tbody tr", t => t.length);
@@ -216,6 +226,23 @@ function respon(st, f, cos) {
     ok(await p.evaluate(() => window.bnAdminLogsIncr()) === false, "i recorda que no hi és, per no tornar-ho a provar");
    }
    ok(/61 files/.test(total) && files === 25, `la taula té les 61 sessions, sense repetides ni perdudes (${total})`);
+   ok(errors.length === 0, "cap error de JS" + (errors.length ? ": " + errors.join(" | ") : ""));
+   await ctx.close();
+  }
+  console.log("8) Popup de Novetats amb nous SUG de la Bústia i navegació directa");
+  {
+   const { ctx, p, st, errors } = await obre("/admin/");
+   await p.waitForFunction(() => document.querySelectorAll("#iniciKpis .kpi").length === 6);
+   st.sugs = [{ id: 9, ref: "SUG-009", ts: new Date().toISOString(), categoria: "familia", mon: "enters", rol: "familia", missatge: "Hem oblidat el PIN d'en Marc", email: "mare@exemple.cat", estat: "nou", nota_admin: null }];
+   const rSug = await p.evaluate(() => window.bnAdminComprovaNovetats());
+   ok(rSug === true && !(await p.isHidden("#novetats")) && /1 nou SUG/.test(await p.textContent("#novetats")), "detecta un SUG nou i mostra «📬 1 nou SUG» a la pastilla");
+   ok((await p.textContent('#nav [data-v="bustia"] .nav-badge') || "").trim() === "1", "mostra el badge «1» a Bústia del menú lateral");
+   await p.click("#novetats");
+   await p.waitForSelector("#novetatsDlg[open]");
+   ok((await p.textContent("#novetatsDlg")).includes("SUG-009"), "el popup mostra SUG-009 amb el seu resum");
+   await p.click('#novetatsDlg [data-nov-sug="9"]');
+   await p.waitForSelector("#panell:not([hidden])");
+   ok(p.url().includes("v=bustia") && (await p.textContent("#panell")).includes("SUG-009"), "clicar el SUG porta a Bústia i obre el panell de SUG-009");
    ok(errors.length === 0, "cap error de JS" + (errors.length ? ": " + errors.join(" | ") : ""));
    await ctx.close();
   }
