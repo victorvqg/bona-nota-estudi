@@ -1,6 +1,6 @@
 # ⭐ Bona Nota · Estudia jugant (1r ESO)
 
-**Web:** https://bonanota.net · **Versió:** 2.88.0 ([historial de canvis](CHANGELOG.md))
+**Web:** https://bonanota.net · **Versió:** 2.89.0 ([historial de canvis](CHANGELOG.md))
 
 Bona Nota és una web per **repassar els temes de 1r d'ESO jugant**. Cada tema és un «món» amb fitxes, targetes, tests, jocs i preguntes d'examen.
 Els nens hi guanyen estrelles, pugen de nivell i competeixen en un rànquing.
@@ -842,7 +842,8 @@ Dins dels mons ja no hi ha cap botó per esborrar el progrés: només es pot fer
 `admin/` → **⚙ Configuració → Còpies** (`?v=config&tab=copies`, `supabase/bn_copies.sql`, ja executat al projecte «bonanota»):
 - Cada còpia guarda el registre, els perfils (PIN xifrat), el progrés al núvol, els noms amagats, la configuració, els reinicis i les taules del xat (`xat_frases`, `xat_peces`, `xat_msg`, `xat_vots` i `xat_silenci`). **No** guarda els administradors.
 - Es fan soles **cada nit a les 3:00** (pg_cron `bn-copia-diaria`) i **just abans d'esborrar o canviar** dades des de l'admin (triggers `bn_copia_abans`); també amb el botó «Fes una còpia ara».
-- Les automàtiques es guarden 30 dies; la resta, 90. Des de l'admin es poden **descarregar** (JSON), **restaurar** (dues confirmacions; abans es fa una còpia de l'estat d'ara) i **esborrar**.
+- Les còpies es guarden a la taula privada `bn_priv.copies` de Supabase (comprimides amb TOAST). La pestanya mostra **4 KPIs d'espai real** (`MB` a disc, `MB` JSON, total de còpies i ús de la BD respecte als `500 MB` amb barra semàfor).
+- **Retenció intel·ligent GFS + topall d'espai (v2.89.0, editable a `/admin/`):** per defecte conserva `7` dies diàries + `1` setmanal fins a `30` dies, `14` dies puntuals (màx. `10`), `30` dies manuals i topall dur de `50 MB` en disc, garantint sempre un mínim de `3` còpies recents i respectant les marcades com a protegides (`📌`, màx. `3`). Inclou botó **«🧹 Neteja antigues»** amb simulació prèvia (*dry-run*), **descàrrega** (JSON), **restauració** (doble confirmació + còpia prèvia) i **esborrat**.
 - A part, Supabase guarda cada dia una còpia de tota la base de dades (7 dies), que es restaura des del seu panell.
 
 ---
@@ -886,7 +887,7 @@ Els tres jobs amb navegador tenen Chromium en memòria cau. El ruleset «main pr
 | 12e | `motor/prova-admin-ordre.js` | L'ordre del tauler: menú amb Activitat i Xat, alertes a dalt d'Inici, Rànquing sense Xat, adreça vella del xat i barra del mòbil amb 6 botons |
 | 12f | `motor/prova-admin-logs-sql.js` | La baixada incremental del registre: `bn_admin_logs(…, p_des_id)` torna només les files noves i substitueix la versió vella de 3 paràmetres |
 | 12g | `motor/prova-pin-reset-sql.js`, `prova-admin-pin.js`, `prova-pin-reset.js` | Gestió i recuperació de PIN perdut (`supabase/bn_pin_reset.sql`, pestanya Nens → PINs, modal de PIN temporal, desbloqueig d'intents, drecera des de Bústia, canvi obligatori a portada/mons i avís de sessió caducada) |
-| 12h | `motor/prova-suggeriments-sql.js`, `prova-suggeriments.js`, `prova-visual-premi-sql.js`, `prova-jocs-sql.js`, `prova-jocs-activitat-sql.js`, `prova-anunci-arkanoid.js` | Bústia privada de contacte i recuperació de PIN (`supabase/bn_suggeriments.sql` i `/suggeriments/`), premis únics `+10 ⭐` dels laboratoris visuals (`supabase/bn_visual_premi.sql`), rànquing independent de mini-jocs (`supabase/bn_jocs_ranking.sql`), activitat de jocs a `/admin/` (`supabase/bn_jocs_activitat.sql`) i popup inicial d'anunci del joc amagat Arkanoid (`#modalAnunciArk`) |
+| 12h | `motor/prova-suggeriments-sql.js`, `prova-suggeriments.js`, `prova-visual-premi-sql.js`, `prova-jocs-sql.js`, `prova-jocs-activitat-sql.js`, `prova-anunci-arkanoid.js`, `prova-copies-retencio-sql.js` | Bústia privada de contacte i recuperació de PIN (`supabase/bn_suggeriments.sql` i `/suggeriments/`), premis únics `+10 ⭐` dels laboratoris visuals (`supabase/bn_visual_premi.sql`), rànquing independent de mini-jocs (`supabase/bn_jocs_ranking.sql`), activitat de jocs a `/admin/` (`supabase/bn_jocs_activitat.sql`), popup inicial d'anunci del joc amagat Arkanoid (`#modalAnunciArk`) i retenció GFS/espai de còpies (`supabase/bn_copies.sql`) |
 | 13 | `motor/prova.js` (un cop per món, amb `ESTRICTE=1`) | Cada món sencer: tests, jocs, exàmens, repàs, obertes, estrelles, superestrelles i capçalera |
 | 14 | `motor/prova-visual.js` (un cop per món) | A 360, 390 i 430 px no hi ha scroll horitzontal i cap text d'un SVG surt del dibuix ni del seu requadre |
 

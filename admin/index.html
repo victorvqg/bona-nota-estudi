@@ -832,7 +832,7 @@ tr.ll-off td:first-child,tr.ll-off .ll-nums{opacity:.55}
 <script>
 // ====================== CONFIGURACIÓ ======================
 const DEMO=/[?&]demo\b/.test(location.search);
-const VERSIO_ADMIN="2.88.0";
+const VERSIO_ADMIN="2.89.0";
 window.addEventListener("error",e=>{const b=document.getElementById("errG");if(b){b.style.display="flex";b.textContent="⚠ Error del tauler (envia-ho a Claude): "+(e.message||e)+(e.lineno?" · línia "+e.lineno:"")}});
 window.addEventListener("unhandledrejection",e=>{const b=document.getElementById("errG");if(b){b.style.display="flex";b.textContent="⚠ Error del tauler (envia-ho a Claude): "+((e.reason&&e.reason.message)||e.reason)}});
 // a localhost, fora el service worker d'abans (si n'hi havia un de vell, podia deixar /admin en blanc)
@@ -5352,10 +5352,10 @@ async function vistaConfig(c){
   pintaLlindars(cos,ctrl);
  }else{
   const nd=DEMO?` disabled aria-disabled="true" title="No disponible en demo"`:"";
-  cos.innerHTML=card("cfgCopies","c-12","copies","Còpies de seguretat","Cada còpia desa el registre d'activitat, els perfils amb PIN xifrat, el progrés al núvol, els noms amagats i els reinicis (mai els administradors). Es fan soles cada nit a les 3:00 (guardades 30 dies) i abans d'esborrar o canviar res des de l'admin (guardades 90 dies). Supabase fa a part una còpia diària completa de 7 dies.",
-   `${DEMO?`<p class="muted" style="margin:0 0 10px;font-size:12px">En demo les accions d'escriptura i descàrrega estan desactivades.</p>`:""}<div id="cpLlista">${Array(4).fill('<div class="esq esq-f"></div>').join("")}</div>`,
-   `<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><span class="muted" id="cpN" style="font-size:12px"></span><a class="btn sec petit" href="https://supabase.com/dashboard/project/agippwtqvhpxdockuigl/database/backups/scheduled" target="_blank" rel="noopener">${ic("extern")}<span>Còpies de Supabase</span></a><button class="btn petit" type="button" id="cpFes"${nd}>${ic("copies")}<span>Fes una còpia ara</span></button></div>`);
-  $("#cpFes").onclick=fesCopia;carregaCopies();
+  cos.innerHTML=card("cfgCopies","c-12","copies","Còpies de seguretat","Cada còpia es desa a Supabase (taula privada bn_priv.copies, comprimida amb TOAST) i inclou registre d'activitat, perfils amb PIN xifrat, progrés al núvol, noms amagats, xat i reinicis (mai els administradors). Es fan soles cada nit a les 3:00 i abans d'esborrar o canviar res des de l'admin, amb retenció automàtica configurable. Supabase fa a part una còpia diària completa de 7 dies.",
+   `${DEMO?`<p class="muted" style="margin:0 0 10px;font-size:12px">En demo les accions d'escriptura i descàrrega estan desactivades.</p>`:""}<div id="cpEstat" style="margin-bottom:14px"></div><div id="cpRetBox" style="margin-bottom:14px"></div><div id="cpLlista">${Array(4).fill('<div class="esq esq-f"></div>').join("")}</div>`,
+   `<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><span class="muted" id="cpN" style="font-size:12px"></span><a class="btn sec petit" href="https://supabase.com/dashboard/project/agippwtqvhpxdockuigl/database/backups/scheduled" target="_blank" rel="noopener">${ic("extern")}<span>Còpies de Supabase</span></a><button class="btn sec petit" type="button" id="cpPurga"${nd}><span>🧹 Neteja antigues</span></button><button class="btn petit" type="button" id="cpFes"${nd}>${ic("copies")}<span>Fes una còpia ara</span></button></div>`);
+  $("#cpFes").onclick=fesCopia;$("#cpPurga").onclick=purgaCopies;carregaCopies();
  }
 }
 function pintaRanquingCfg(cos,ctrl){
@@ -5598,28 +5598,117 @@ async function restauraLlindars(cos){
 function obrePanellCopia(r){if(!r)return;const f=r.files||{},nd=DEMO?` disabled aria-disabled="true" title="No disponible en demo"`:"";
  const files=[["Registre d'activitat (bn_log)",f.bn_log],["Perfils amb PIN",f.perfils],["Progrés al núvol",f.progres],["Noms amagats",f.amagats],["Configuració",f.config],["Reinicis",f.reinicis]].filter(x=>x[1]!=null);
  obrePanell({titol:`Còpia #${r.id} · ${dataC(r.ts)}`,cos:`<div class="pila" style="gap:12px">
-  <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">${pillMotiu(r.motiu)}<span class="pill neutre">${kb(r.mida)}</span></div>
+  <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">${pillMotiu(r.motiu)}<span class="pill neutre">${kb(r.mida)}</span>${r.protegida?`<span class="pill ok">📌 Protegida</span>`:""}</div>
   <dl class="cp-det">${files.map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(fmtM(v))}</dd>`).join("")}</dl>
-  <p class="muted" style="margin:0;font-size:12px">El fitxer JSON inclou els PIN xifrats dels perfils; desa'l només en un lloc privat. Restaurar demana doble confirmació i fa abans una còpia automàtica de l'estat actual.</p>
+  <p class="muted" style="margin:0;font-size:12px">El fitxer JSON inclou els PIN xifrats dels perfils; desa'l només en un lloc privat. Restaurar demana doble confirmació i fa abans una còpia automàtica de l'estat actual. Les còpies protegides (📌, màx. 3) no s'esborren mai en les purgues automàtiques.</p>
   <div style="display:flex;flex-wrap:wrap;gap:8px;padding-top:4px">
    <button class="btn sec" type="button" data-cb="${r.id}"${nd}>${ic("baixar")}Descarrega JSON</button>
+   <button class="btn sec" type="button" data-cp-prot="${r.id}"${nd}>${r.protegida?"Treu protecció 📌":"📌 Protegeix"}</button>
    <button class="btn perill-sec" type="button" data-cr="${r.id}"${nd}>${ic("reinicia")}Restaura</button>
    <button class="btn perill" type="button" data-ce="${r.id}"${nd}>${ic("paperera")}Esborra</button>
   </div></div>`});
- $("#panellCos").onclick=e=>{const b=e.target.closest("button[data-cb],button[data-cr],button[data-ce]");if(!b||b.disabled)return;
-  if(b.dataset.cb)baixaCopia(r);else if(b.dataset.cr)restauraCopia(r);else esborraCopia(r)};
+ $("#panellCos").onclick=e=>{const b=e.target.closest("button[data-cb],button[data-cp-prot],button[data-cr],button[data-ce]");if(!b||b.disabled)return;
+  if(b.dataset.cb)baixaCopia(r);else if(b.dataset.cpProt)protegeixCopia(r);else if(b.dataset.cr)restauraCopia(r);else esborraCopia(r)};
 }
-async function carregaCopies(){const tok=++CPTOK;if(!$("#cpLlista"))return;let L;
- try{L=await rpcC("bn_admin_copies")}catch(e){if(tok!==CPTOK||!$("#cpLlista"))return;
+const mbFmt=b=>{const m=(+b||0)/1048576;return m>=10?m.toFixed(1).replace(".",",")+" MB":m.toFixed(2).replace(".",",")+" MB"};
+function pintaCopiesEstat(est){
+ const eBox=$("#cpEstat"),rBox=$("#cpRetBox");if(!eBox||!rBox)return;
+ if(!est){eBox.innerHTML="";rBox.innerHTML="";return}
+ const discB=+est.disc_copies_bytes||0,jsonB=+est.mida_json_bytes||0,bdB=+est.disc_bd_bytes||0,quotaMb=+est.quota_mb||500;
+ const bdMb=bdB/1048576,pcQuota=Math.min(100,Math.round(bdMb/quotaMb*1000)/10),pcCop=bdB>0?Math.round(discB/bdB*100):0;
+ const colBar=pcQuota>=80?"var(--err)":pcQuota>=50?"var(--warn)":"var(--ok)";
+ const nTot=+est.total_copies||0,nProt=+est.protegides||0;
+ eBox.innerHTML=filaKpis([
+  {t:"Espai real a disc",v:mbFmt(discB),s:`${pcCop} % de la BD (TOAST comprimit)`},
+  {t:"Mida JSON total",v:mbFmt(jsonB),s:"Sense comprimir (en baixar)"},
+  {t:"Total còpies",v:String(nTot),s:nProt?`${nProt} protegides 📌 · mín. 3`:"Cap protegida · mín. 3"},
+  {t:"Ús total de la BD",v:`${mbFmt(bdB)}`,s:`${pcQuota.toString().replace(".",",")} % de ${quotaMb} MB`}
+ ])+`<div style="margin-top:10px;background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:10px 12px">
+  <div style="display:flex;justify-content:space-between;gap:8px;font-size:12px;margin-bottom:6px;flex-wrap:wrap">
+   <span><b>Quota Supabase (bn_priv.copies vs. BD total):</b> ${mbFmt(discB)} còpies · ${mbFmt(bdB)} / ${quotaMb} MB</span>
+   <span class="muted">${(est.per_motiu||[]).map(m=>`${esc(m.motiu)}: ${m.n}`).join(" · ")}</span>
+  </div>
+  <div style="height:8px;border-radius:99px;background:var(--border);overflow:hidden"><div style="height:100%;width:${Math.max(2,pcQuota)}%;background:${colBar};border-radius:99px;transition:width .25s"></div></div>
+ </div>`;
+ const R=Object.assign({dies_diaries:7,dies_setmanals:30,dies_puntuals:14,max_puntuals:10,dies_manuals:30,max_disc_mb:50,min_copies:3},est.retencio||{});
+ const nd=DEMO?` disabled aria-disabled="true" title="No disponible en demo"`:"";
+ const inp=(id,lbl,val,min,max,sub)=>`<label style="display:flex;flex-direction:column;gap:4px;font-size:12px"><span><b>${lbl}</b></span><input id="${id}" type="number" min="${min}" max="${max}" step="1" value="${val}"${nd} style="padding:7px 9px;border:1px solid var(--border2);border-radius:8px;background:var(--card);color:var(--ink);font-size:13px;width:100%"><span class="muted" style="font-size:11px">${sub}</span></label>`;
+ rBox.innerHTML=`<details id="cpRetDet" style="border:1px solid var(--border);border-radius:12px;padding:10px 14px;background:var(--bg2)">
+  <summary style="cursor:pointer;font-weight:700;font-size:13px;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
+   <span>⚙️ Política de retenció automàtica (GFS + topall espai)</span>
+   <span class="muted" style="font-weight:400;font-size:12px">Diàries ${R.dies_diaries}d · Setmanals ${R.dies_setmanals}d · Puntuals ${R.dies_puntuals}d (màx. ${R.max_puntuals}) · Manuals ${R.dies_manuals}d · Topall ${R.max_disc_mb} MB</span>
+  </summary>
+  <form id="cpRetForm" style="margin-top:12px">
+   <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px">
+    ${inp("cpRetDia","Diàries (dies)",R.dies_diaries,3,30,"Automàtiques recents (3–30 d)")}
+    ${inp("cpRetSet","Setmanals (dies)",R.dies_setmanals,14,90,"1/setmana passada la finestra diària (14–90 d)")}
+    ${inp("cpRetPun","Puntuals (dies)",R.dies_puntuals,7,90,"Abans d'esborrar/canviar (7–90 d)")}
+    ${inp("cpRetMaxP","Màx. puntuals",R.max_puntuals,3,50,"Topall de còpies puntuals (3–50)")}
+    ${inp("cpRetMan","Manuals (dies)",R.dies_manuals,7,180,"Fetes a mà (7–180 d)")}
+    ${inp("cpRetMb","Topall espai (MB)",R.max_disc_mb,15,200,"Límit real a disc (15–200 MB)")}
+   </div>
+   <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;flex-wrap:wrap">
+    <span class="muted" style="font-size:11px">Sempre es conserven com a mínim <b>3 còpies recents</b> i les marcades com a protegides (📌).</span>
+    <button class="btn petit" type="submit" id="cpRetDesa"${nd}>Desa política</button>
+   </div>
+  </form>
+ </details>`;
+ const f=$("#cpRetForm");if(f)f.onsubmit=desaRetencioCopies;
+}
+async function desaRetencioCopies(ev){
+ ev.preventDefault();if(DEMO){toast("No disponible en demo","avis");return}
+ const b=$("#cpRetDesa");if(b){b.disabled=true;b.textContent="Desant…"}
+ try{
+  const cfg={
+   dies_diaries:+$("#cpRetDia").value,dies_setmanals:+$("#cpRetSet").value,
+   dies_puntuals:+$("#cpRetPun").value,max_puntuals:+$("#cpRetMaxP").value,
+   dies_manuals:+$("#cpRetMan").value,max_disc_mb:+$("#cpRetMb").value
+  };
+  await rpcC("bn_admin_copies_config_desa",{p_cfg:cfg});
+  toast("Política de retenció desada");
+  await carregaCopies();
+ }catch(e){toast(`No s'ha pogut desar la política (${e})`,"err")}
+ finally{const x=$("#cpRetDesa");if(x){x.disabled=false;x.textContent="Desa política"}}
+}
+async function purgaCopies(){
+ if(DEMO){toast("No disponible en demo","avis");return}
+ const b=$("#cpPurga");if(b)b.disabled=true;
+ try{
+  const sim=await rpcC("bn_admin_copies_purga",{p_simulacio:true});
+  const n=+sim.esborrades||0;
+  if(!n){toast("Cap còpia antiga per esborrar segons la política vigent");return}
+  const ok=await dialeg({
+   titol:`Netejar ${pl(n,"còpia antiga","còpies antigues")}?`,ok:"Sí, neteja ara",icona:"paperera",irreversible:true,
+   cos:`<p>Segons la política de retenció vigent, s'esborraran <b>${pl(n,"còpia","còpies")}</b> (<b>${mbFmt(sim.bytes_json)}</b> JSON) i se'n conservaran <b>${sim.conservades}</b>.</p><p>Les còpies protegides (📌) i les 3 més recents no es toquen mai. Les dades actuals de Bona Nota no es modifiquen.</p>`
+  });
+  if(!ok)return;
+  const res=await rpcC("bn_admin_copies_purga",{p_simulacio:false});
+  toast(`Netejades ${pl(+res.esborrades||0,"còpia","còpies")} (${mbFmt(res.bytes_json)} JSON alliberats)`);
+  await carregaCopies();
+ }catch(e){toast(e==="falta"?"Cal aplicar l'actualització de supabase/bn_copies.sql":`No s'ha pogut netejar (${e})`,"err")}
+ finally{const x=$("#cpPurga");if(x)x.disabled=false}
+}
+async function protegeixCopia(r){
+ if(DEMO){toast("No disponible en demo","avis");return}
+ try{
+  const res=await rpcC("bn_admin_copia_protegeix",{p_id:+r.id,p_protegida:!r.protegida});
+  r.protegida=!!res.protegida;
+  toast(r.protegida?`Còpia #${r.id} protegida 📌`:`Protecció retirada de la còpia #${r.id}`);
+  obrePanellCopia(r);await carregaCopies();
+ }catch(e){toast(`No s'ha pogut canviar la protecció (${e})`,"err")}
+}
+async function carregaCopies(){const tok=++CPTOK;if(!$("#cpLlista"))return;let L,est=null;
+ try{[L,est]=await Promise.all([rpcC("bn_admin_copies"),rpcC("bn_admin_copies_estat").catch(()=>null)])}catch(e){if(tok!==CPTOK||!$("#cpLlista"))return;
   $("#cpLlista").innerHTML=e==="falta"?avisSQL("supabase/bn_copies.sql","Les còpies de seguretat encara no estan activades a la base de dades."):avisErr(`No s'han pogut carregar les còpies (${e}).`);return}
  if(tok!==CPTOK||!$("#cpLlista"))return;COPIES=Array.isArray(L)?L:[];
+ pintaCopiesEstat(est);
  const cpN=$("#cpN");if(cpN)cpN.textContent=pl(COPIES.length,"còpia","còpies")+(COPIES.length?` · última: ${dataC(COPIES[0].ts)}`:"");
  if(!COPIES.length){$("#cpLlista").innerHTML=buit("copies","Encara no hi ha cap còpia.","La primera automàtica es farà aquesta nit a les 3:00.");return}
  const nd=DEMO?` disabled aria-disabled="true" title="No disponible en demo"`:"";
  // 4 columnes (§4.6): Data, Abast, Mida o detall i Acció; detall i restauració al panell lateral
  const cols=[
   {k:"ts",t:"Data",cls:"nw",h:r=>dataC(r.ts)},
-  {k:"motiu",t:"Abast",cls:"nw",h:r=>pillMotiu(r.motiu)},
+  {k:"motiu",t:"Abast",cls:"nw",h:r=>pillMotiu(r.motiu)+(r.protegida?` <span class="pill ok" title="Protegida contra purga automàtica">📌</span>`:"")},
   {k:"mida",t:"Mida o detall",v:r=>+r.mida||0,h:r=>`<b>${kb(r.mida)}</b> <span class="muted">· ${esc(contingut(r.files||{}))}</span>`},
   {k:"acc",t:"Acció",ord:false,cls:"nw",h:r=>`<button class="btn sec petit" type="button" data-cp-prev="${r.id}">${ic("ull")}Detall i accions</button> <button class="btn sec petit" type="button" data-cb="${r.id}"${nd} title="Descarrega JSON">${ic("baixar")}JSON</button>`}
  ];
@@ -5647,10 +5736,21 @@ async function esborraCopia(r){if(DEMO)return;
  if(!await dialeg({titol:`Esborrar la còpia #${r.id}?`,ok:"Sí, esborra-la",icona:"paperera",irreversible:true,cos:`<p>S'esborrarà la còpia del <b>${esc(dataC(r.ts))}</b> (${esc(contingut(r.files||{}))}).</p><p>Les dades actuals de Bona Nota no es toquen.</p>`}))return;
  try{await rpcC("bn_admin_copia_esborra",{p_id:+r.id});tancaPanell();toast(`Còpia #${r.id} esborrada`);await carregaCopies()}catch(e){toast(`No s'ha pogut esborrar (${e})`,"err")}}
 // demo: una llista inventada (cap crida)
-function demoCopiesRpc(f){if(f!=="bn_admin_copies")throw "demo";const n=DEMO_L.length,files=k=>({bn_log:k,perfils:6,progres:17,amagats:1,config:0,reinicis:1}),L=[],d0=new Date();
- const a=(dies,h,m,motiu,k)=>{const d=new Date(d0);d.setDate(d.getDate()-dies);d.setHours(h,m,0,0);L.push({id:0,ts:d.toISOString(),motiu,files:files(k),mida:Math.round(k*330+14000)})};
- a(0,10,15,"manual",n);for(let i=0;i<8;i++)a(i,3,0,"automàtica",Math.max(40,n-i*38));a(2,18,42,"abans d'esborrar",n-70);a(5,17,5,"abans de canviar",n-190);
- L.sort((x,y)=>y.ts.localeCompare(x.ts)).forEach((x,i)=>x.id=L.length-i);return L.filter(x=>Date.parse(x.ts)<=Date.now())}
+function demoCopiesRpc(f){
+ const n=DEMO_L.length,files=k=>({bn_log:k,perfils:6,progres:17,amagats:1,config:0,reinicis:1}),L=[],d0=new Date();
+ const a=(dies,h,m,motiu,k,prot)=>{const d=new Date(d0);d.setDate(d.getDate()-dies);d.setHours(h,m,0,0);L.push({id:0,ts:d.toISOString(),motiu,files:files(k),mida:Math.round(k*330+14000),protegida:!!prot})};
+ a(1,10,15,"manual",n,true);for(let i=0;i<8;i++)a(i,3,0,"automàtica",Math.max(40,n-i*38));a(2,18,42,"abans d'esborrar",n-70);a(5,17,5,"abans de canviar",n-190);
+ L.sort((x,y)=>y.ts.localeCompare(x.ts)).forEach((x,i)=>x.id=L.length-i);
+ const vis=L.filter(x=>Date.parse(x.ts)<=Date.now());
+ if(f==="bn_admin_copies")return vis;
+ if(f==="bn_admin_copies_estat"){
+  const totJson=vis.reduce((s,x)=>s+x.mida,0),disc=Math.round(totJson*0.32);
+  return {total_copies:vis.length,protegides:vis.filter(x=>x.protegida).length,mida_json_bytes:totJson,disc_copies_bytes:disc,disc_bd_bytes:disc+18*1048576,quota_mb:500,
+   per_motiu:[{motiu:"automàtica",n:vis.filter(x=>x.motiu==="automàtica").length},{motiu:"manual",n:1},{motiu:"abans d'esborrar",n:1},{motiu:"abans de canviar",n:1}],
+   retencio:{dies_diaries:7,dies_setmanals:30,dies_puntuals:14,max_puntuals:10,dies_manuals:30,max_disc_mb:50,min_copies:3}};
+ }
+ throw "demo";
+}
 
 // ====================== XAT DE LA COLLA (supabase/bn_xat.sql) ======================
 // Moderació del xat a Rànquing → Xat; configuració d'horaris/crèdits i catàleg a Configuració.
