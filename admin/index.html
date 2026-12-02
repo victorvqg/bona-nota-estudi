@@ -217,9 +217,38 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:
 .tb-pag-m{display:inline-flex;align-items:center;gap:6px;margin-left:auto}.tb-pag-m select{padding:3px 6px;border-radius:8px;border:1px solid var(--border2);background:var(--card);color:var(--text);font:inherit}
 @media (max-width:767px){.tb-pag-b .btn span{display:none}.tb-pag-m{margin-left:0}}
 .log-mes{display:block;margin:6px auto 2px}
-.novetats{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--info);background:var(--info-bg);color:var(--info);border-radius:999px;padding:4px 11px;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer;white-space:nowrap}
+.novetats{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--info);background:var(--info-bg);color:var(--info);border-radius:999px;padding:4px 11px;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer;white-space:nowrap;max-width:100%;min-width:0}
+.novetats span{overflow:hidden;text-overflow:ellipsis}
+@media (max-width:767px){.cap .act{flex-wrap:wrap;min-width:0;max-width:100%}.novetats{font-size:11.5px;padding:4px 8px;max-width:calc(100vw - 24px)}}
 .novetats i{width:8px;height:8px;border-radius:50%;background:var(--info);flex:none}
+.novetats.te-sug{border-color:var(--warn);background:var(--warn-bg);color:var(--warn)}
+.novetats.te-sug i{background:var(--warn)}
 .novetats:hover{filter:brightness(.97)}
+.nav-b,.nav-inf button{position:relative}
+.nav-badge{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:var(--warn);color:#fff;font-size:11px;font-weight:700;line-height:1;margin-left:auto}
+.nav-inf .nav-badge{position:absolute;top:2px;right:4px;min-width:15px;height:15px;font-size:9.5px;padding:0 4px;margin-left:0}
+.nov-dlg{padding:0;border:1px solid var(--border2);border-radius:var(--r2);background:var(--card);color:var(--text);box-shadow:var(--sh2);width:min(680px,calc(100vw - 20px));max-height:min(86vh,720px);overflow:hidden}
+.nov-dlg::backdrop{background:rgba(15,23,42,.52);backdrop-filter:blur(2px)}
+.nov-dlg[open]{display:flex;flex-direction:column}
+.nov-cap{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 18px;border-bottom:1px solid var(--border);background:var(--card2);flex:none}
+.nov-cap h2{margin:0;font-size:16px;font-weight:700;display:flex;align-items:center;gap:8px}
+.nov-cos{padding:14px 18px;overflow-y:auto;flex:1;min-height:0;display:flex;flex-direction:column;gap:16px}
+.nov-peu{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:12px 18px;border-top:1px solid var(--border);background:var(--card2);flex:none}
+.nov-sec-t{margin:0 0 8px;font-size:12.5px;font-weight:700;text-transform:uppercase;letter-spacing:.03em;color:var(--muted);display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.nov-sug-ll{display:flex;flex-direction:column;gap:8px}
+.nov-sug-c{display:flex;flex-direction:column;gap:6px;padding:10px 12px;border:1px solid var(--warn);border-left:4px solid var(--warn);border-radius:var(--r1);background:var(--warn-bg);cursor:pointer;text-align:left;width:100%;font:inherit;color:var(--text)}
+.nov-sug-c:hover{filter:brightness(.98)}
+.nov-sug-top{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:12px}
+.nov-sug-msg{font-size:13px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.nov-ll{display:flex;flex-direction:column;gap:6px}
+.nov-fila{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid var(--border);border-radius:var(--r1);background:var(--card2);font-size:13px}
+.nov-fila-txt{min-width:0;flex:1;display:flex;flex-direction:column;gap:2px}
+.nov-fila-top{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.nov-nen{all:unset;cursor:pointer;font-weight:700;color:var(--primary)}
+.nov-nen:hover{text-decoration:underline}
+.nov-fil{display:flex;gap:6px;flex-wrap:wrap}
+.nov-fil button{border:1px solid var(--border2);background:var(--card);color:var(--muted);border-radius:999px;padding:3px 10px;font:inherit;font-size:12px;font-weight:600;cursor:pointer}
+.nov-fil button[aria-pressed="true"]{border-color:var(--primary);background:var(--primary-soft);color:var(--primary)}
 #carregant{color:var(--muted);font-size:12px}
 .versio-bar{position:fixed;left:16px;bottom:16px;z-index:290;display:flex;align-items:center;gap:10px;max-width:calc(100vw - 32px);background:var(--card);color:var(--text);border:1px solid var(--border2);border-left:4px solid var(--info);border-radius:var(--r1);padding:10px 12px;box-shadow:0 6px 20px rgba(15,23,42,.14);font-size:13.5px}
 .versio-bar[hidden]{display:none}
@@ -827,12 +856,13 @@ tr.ll-off td:first-child,tr.ll-off .ll-nums{opacity:.55}
 <div class="toasts" id="toasts" role="status" aria-live="polite"></div>
 <dialog id="dlg" aria-labelledby="dlgT"></dialog>
 <dialog id="evoDlg" class="evo-dlg" aria-labelledby="evoDlgT"></dialog>
+<dialog id="novetatsDlg" class="nov-dlg" aria-labelledby="novDlgT"></dialog>
 <div id="errG" class="avis err" role="alert"></div>
 
 <script>
 // ====================== CONFIGURACIÓ ======================
 const DEMO=/[?&]demo\b/.test(location.search);
-const VERSIO_ADMIN="2.89.1";
+const VERSIO_ADMIN="2.90.0";
 window.addEventListener("error",e=>{const b=document.getElementById("errG");if(b){b.style.display="flex";b.textContent="⚠ Error del tauler (envia-ho a Claude): "+(e.message||e)+(e.lineno?" · línia "+e.lineno:"")}});
 window.addEventListener("unhandledrejection",e=>{const b=document.getElementById("errG");if(b){b.style.display="flex";b.textContent="⚠ Error del tauler (envia-ho a Claude): "+((e.reason&&e.reason.message)||e.reason)}});
 // a localhost, fora el service worker d'abans (si n'hi havia un de vell, podia deixar /admin en blanc)
@@ -1122,7 +1152,7 @@ async function refrescaAuto(forcat=false){
   if(!CRED||$("#shell").hidden)return false;
   if(calLogs&&Array.isArray(L)&&DIES===d){LOGS=L;LOGS_DIES=d;LOGS_PROM=null;invalidarDades({logs:false});if(L.length){NOV_BASE=L[0].ts;NOV_BASE_ID=maxIdLogs(L)}}
   else invalidarDades({logs:true});
-  ACT=new Date();amagaNovetats();
+  ACT=new Date();NOV_ITEMS=[];actualitzaPastillaNovetats();
   await repintaSuau();
   scrollTo(0,sy);
   if(fTq){const inp=document.querySelector(`input.tb-q[data-tq="${CSS&&CSS.escape?CSS.escape(fTq.id):fTq.id}"]`);
@@ -1159,31 +1189,140 @@ async function repintaSuau_(vell){
  scrollTo(0,sy);if(fv)nou.focus({preventScroll:true});
  GRAF.forEach(g=>{try{g.resize()}catch(e){}});
 }
-// Comprovació silenciosa de novetats (cada minut i en tornar a la pestanya): demana les últimes accions del registre i NO toca la pantalla.
-// Si n'hi ha de noves, només surt l'avís «N novetats · Mostra-les» i, a Inici, les 6 xifres de dalt canvien al seu lloc.
+// Comprovació silenciosa de novetats (cada minut i en tornar a la pestanya): demana les últimes accions del registre i nous SUG de la Bústia, sense tocar la pantalla.
+// Si n'hi ha de noves, surt la pastilla «N novetats · Mostra-les» (i «📬 M SUG» si hi ha suggeriments nous) que obre el popup #novetatsDlg.
 const NOV_MAX=50;
-function amagaNovetats(){const b=document.getElementById("novetats");if(b){b.hidden=true;b.innerHTML=""}}
-function mostraAvisNovetats(n){const b=$("#novetats");if(!b)return;const t=n>=NOV_MAX?`${NOV_MAX}+ novetats`:n===1?"1 novetat":`${n} novetats`;
- b.innerHTML=`<i aria-hidden="true"></i><span>${t} · Mostra-les</span>`;b.title="Hi ha activitat nova des de l'última vegada. Clica per veure-la (la pantalla no es mou sola).";b.hidden=false}
+let NOV_ITEMS=[],NOV_SUG=[],NOV_FIL="tots",BUS_OBRE_ID=null;
+function amagaNovetats(){NOV_ITEMS=[];actualitzaPastillaNovetats()}
+function actualitzaBadgeBustia(n){
+ const cnt=Math.max(0,+n||0);
+ $$('#nav [data-v="bustia"], #navInf [data-v="bustia"]').forEach(bt=>{
+  let bg=bt.querySelector(".nav-badge");
+  if(!cnt){if(bg)bg.remove();return}
+  if(!bg){bg=document.createElement("span");bg.className="nav-badge";bt.appendChild(bg)}
+  bg.textContent=cnt>99?"99+":String(cnt);
+  bg.setAttribute("aria-label",`${cnt} suggeriments nous`);
+ });
+}
+function actualitzaPastillaNovetats(){
+ const b=$("#novetats");if(!b)return;
+ const nAct=NOV_ITEMS.length,nSug=NOV_SUG.length;
+ if(!nAct&&!nSug){b.hidden=true;b.innerHTML="";b.classList.remove("te-sug");return}
+ const parts=[];
+ if(nAct)parts.push(nAct>=NOV_MAX?`${NOV_MAX}+ novetats`:nAct===1?"1 novetat":`${nAct} novetats`);
+ if(nSug)parts.push(`📬 ${nSug===1?"1 nou SUG":`${nSug} nous SUG`}`);
+ b.classList.toggle("te-sug",nSug>0);
+ b.innerHTML=`<i aria-hidden="true"></i><span>${parts.join(" · ")} · Mostra-les</span>`;
+ b.title="Clica per veure el detall de les novetats i dels nous suggeriments de la Bústia.";
+ b.hidden=false;
+}
+function mostraAvisNovetats(n){actualitzaPastillaNovetats()}
+async function carregaSugNous(){
+ if(!CRED&&!DEMO)return [];
+ try{
+  const d=await rpcBustia("bn_admin_suggeriments",{p_estat:"nou"});
+  NOV_SUG=Array.isArray(d&&d.items)?d.items.filter(x=>x.estat==="nou"):[];
+  actualitzaBadgeBustia(NOV_SUG.length);
+  actualitzaPastillaNovetats();
+  return NOV_SUG;
+ }catch(e){return NOV_SUG}
+}
+function pintaCosPopupNovetats(){
+ const dlg=$("#novetatsDlg");if(!dlg)return;
+ const nAct=NOV_ITEMS.length,nSug=NOV_SUG.length;
+ const filAct=NOV_ITEMS.filter(l=>{
+  if(NOV_FIL==="tests")return l.event==="test"||l.event==="examen"||l.event==="oberta";
+  if(NOV_FIL==="jocs")return l.event==="joc"||l.event==="fitxa"||l.event==="targetes"||l.event==="entra"||l.event==="dubte"||l.event==="valora";
+  return true;
+ });
+ const sugHtml=nSug?`<div>
+  <h3 class="nov-sec-t"><span>📬 Bústia · ${pl(nSug,"suggeriment nou","suggeriments nous")}</span></h3>
+  <div class="nov-sug-ll">${NOV_SUG.map(s=>{
+   const cat=BUS_CAT[s.categoria]||[s.categoria||"Bústia","neutre"];
+   return `<button type="button" class="nov-sug-c" data-nov-sug="${s.id}">
+    <div class="nov-sug-top"><b>${esc(s.ref||("SUG-"+s.id))}</b><span class="pill ${cat[1]}">${esc(cat[0])}</span>${s.mon?pillMon(s.mon):""}<span class="muted" style="margin-left:auto">${esc(dataC(s.ts))}</span></div>
+    <div class="nov-sug-msg">${esc(s.missatge||"")}</div>
+    <div style="font-size:12px;font-weight:700;color:var(--primary)">Obre a la Bústia →</div>
+   </button>`}).join("")}</div>
+ </div>`:"";
+ const filHtml=nAct>5?`<div class="nov-fil" role="group" aria-label="Filtra activitat">
+  <button type="button" data-nov-f="tots" aria-pressed="${NOV_FIL==="tots"}">Totes (${nAct})</button>
+  <button type="button" data-nov-f="tests" aria-pressed="${NOV_FIL==="tests"}">📝 Tests i exàmens</button>
+  <button type="button" data-nov-f="jocs" aria-pressed="${NOV_FIL==="jocs"}">🎮 Jocs i altres</button>
+ </div>`:"";
+ const actHtml=nAct?`<div>
+  <h3 class="nov-sec-t"><span>⚡ Activitat recent (${nAct>=NOV_MAX?NOV_MAX+"+":nAct})</span>${filHtml}</h3>
+  <div class="nov-ll">${filAct.length?filAct.map(l=>`<div class="nov-fila">
+   ${avatar(l.nom)}
+   <div class="nov-fila-txt">
+    <div class="nov-fila-top">
+     <button type="button" class="nov-nen" data-nov-nen="${esc(l.nom||"")}">${esc(l.nom||"Alumne")}</button>
+     ${l.assig?pillMon(l.assig):""}
+     <span class="muted" style="font-size:12px;margin-left:auto">${esc(hora(l.ts))}</span>
+    </div>
+    <div style="font-size:12.5px;color:var(--muted)">${descriu(l)}</div>
+   </div>
+  </div>`).join(""):`<p class="muted" style="margin:4px 0;font-size:13px">Cap acció en aquest filtre.</p>`}</div>
+ </div>`:"";
+ const buitHtml=(!nAct&&!nSug)?`<p class="muted" style="margin:6px 0">No hi ha cap novetat pendent ara mateix.</p>`:"";
+ dlg.innerHTML=`<div class="nov-cap"><h2 id="novDlgT">🔔 Novetats${nAct+nSug?` (${nAct+nSug})`:""}</h2><button class="btn-ic" id="btNovX" type="button" aria-label="Tanca">${ic("x")}</button></div>
+  <div class="nov-cos">${sugHtml}${actHtml}${buitHtml}</div>
+  <div class="nov-peu">
+   <div style="display:flex;gap:8px;flex-wrap:wrap">
+    ${nAct?`<button class="btn petit" type="button" id="btNovActualitza">🔄 Actualitza la vista</button>`:""}
+    <button class="btn sec petit" type="button" id="btNovLog">Log per dia</button>
+   </div>
+   <button class="btn sec petit" type="button" id="btNovTanca">Tanca</button>
+  </div>`;
+ $("#btNovX").onclick=()=>dlg.close();
+ $("#btNovTanca").onclick=()=>dlg.close();
+ $("#btNovLog").onclick=()=>{dlg.close();navega("sessions",{tab:"log"})};
+ const btAct=$("#btNovActualitza");
+ if(btAct)btAct.onclick=async()=>{
+  dlg.close();
+  if(DEMO){NOV_ITEMS=[];actualitzaPastillaNovetats();toast("Vista actualitzada (demo)");return}
+  await refrescaAuto(true);
+ };
+ dlg.querySelectorAll("[data-nov-f]").forEach(b=>b.onclick=()=>{NOV_FIL=b.dataset.novF;pintaCosPopupNovetats()});
+ dlg.querySelectorAll("[data-nov-sug]").forEach(b=>b.onclick=()=>{
+  const id=+b.dataset.novSug;dlg.close();BUS_OBRE_ID=id;navega("bustia");
+ });
+ dlg.querySelectorAll("[data-nov-nen]").forEach(b=>b.onclick=()=>{
+  const nom=b.dataset.novNen;dlg.close();obreFitxaNen(nom);
+ });
+}
+function obrePopupNovetats(){
+ const dlg=$("#novetatsDlg");if(!dlg)return;
+ NOV_FIL="tots";
+ pintaCosPopupNovetats();
+ if(!dlg.open)dlg.showModal();
+ dlg.onclick=e=>{if(e.target===dlg)dlg.close()};
+}
 async function comprovaNovetats(){
  if(!CRED||DEMO||$("#shell").hidden||NOV_CURS||document.visibilityState==="hidden")return false;
  NOV_CURS=true;NOV_ULT=Date.now();
  try{
-  const {r}=await postLogs(Math.max(1,DIES),NOV_BASE_ID,`?limit=${NOV_MAX}`);
-  if(!r.ok)return false;
-  const L=(await r.json()||[]).slice(0,NOV_MAX),dt=x=>Date.parse(x)||0;
+  const sugIdsAbans=NOV_SUG.map(x=>x.id).join(",");
+  const [resLogs]=await Promise.all([postLogs(Math.max(1,DIES),NOV_BASE_ID,`?limit=${NOV_MAX}`),carregaSugNous()]);
+  const sugCanvi=NOV_SUG.length>0&&NOV_SUG.map(x=>x.id).join(",")!==sugIdsAbans;
+  if(!resLogs||!resLogs.r||!resLogs.r.ok)return sugCanvi;
+  const L=(await resLogs.r.json()||[]).slice(0,NOV_MAX),dt=x=>Date.parse(x)||0;
   ACT=new Date();marcaHora();
-  if(!L.length)return false;
+  if(!L.length)return sugCanvi;
   if(NOV_BASE==null){const B=LOGS_DIES!=null&&LOGS.length?LOGS:L;NOV_BASE=B[0].ts;NOV_BASE_ID=maxIdLogs(B)}
-  const n=L.filter(l=>dt(l.ts)>dt(NOV_BASE)).length;
-  if(!n)return false;
-  mostraAvisNovetats(n);
+  const novs=L.filter(l=>dt(l.ts)>dt(NOV_BASE));
+  if(!novs.length)return sugCanvi;
+  const mapa=new Map();
+  [...novs,...NOV_ITEMS].forEach(l=>{const k=l.id!=null?`id:${l.id}`:`ts:${l.ts}|${l.nom}|${l.event}`;if(!mapa.has(k))mapa.set(k,l)});
+  NOV_ITEMS=[...mapa.values()].sort((a,b)=>dt(b.ts)-dt(a.ts)).slice(0,NOV_MAX);
+  actualitzaPastillaNovetats();
   if(VISTA==="inici"&&$("#iniciKpis")&&!$("#iniciKpis .esq"))kpisInici(TOK,true);
   return true;
  }catch(e){return false}
  finally{NOV_CURS=false}
 }
 window.bnAdminComprovaNovetats=comprovaNovetats;
+window.bnAdminObreNovetats=obrePopupNovetats;
 function comprovaVersioAdmin(){
  if(location.protocol!=="https:"||!window.fetch)return;
  fetch("./index.html?_t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(t=>{
@@ -1268,7 +1407,7 @@ function muntaShell(){
   $$("#periode button").forEach(x=>x.setAttribute("aria-pressed",+x.dataset.d===DIES));
   ALTES=null;BEN=null;FDIA=null;FAPR=null;LOGS_DIES=null;LOGS_PROM=null;pagIni();ACT=new Date();escriuUrl(true);repintaSuau()};
  $("#refresca").onclick=async()=>{if(!(await refrescaAuto(true)))carrega()};
- $("#novetats").onclick=()=>refrescaAuto(true);
+ $("#novetats").onclick=()=>obrePopupNovetats();
  $("#tema").onclick=()=>{TEMA=TEMA==="fosc"?"clar":"fosc";try{localStorage.setItem("bn_admin_tema",TEMA)}catch(e){}aplicaTema();pinta()};
  const surt=()=>{if(DEMO){location.href="./";return}CRED=null;LOGS=[];LOGS_DIES=null;sessionStorage.removeItem("bn_admin");login()};
  $("#surt").onclick=surt;$("#surtMobil").onclick=surt;
@@ -1278,6 +1417,11 @@ function muntaShell(){
  const miraAuto=()=>{if(CRED&&!DEMO&&Date.now()-NOV_ULT>=(window.__BN_AUTO_MIN_MS||10000))comprovaNovetats()};
  document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"){comprovaVersioAdmin();miraAuto()}});
  window.addEventListener("online",miraAuto);
+ if(DEMO){
+  NOV_ITEMS=(typeof DEMO_L!=="undefined"&&Array.isArray(DEMO_L)?DEMO_L.slice(0,3):[]);
+  NOV_SUG=(typeof DEMO_SUG!=="undefined"&&Array.isArray(DEMO_SUG)?DEMO_SUG.filter(x=>x.estat==="nou"):[]);
+  actualitzaBadgeBustia(NOV_SUG.length);actualitzaPastillaNovetats();
+ }else{carregaSugNous()}
  if(!AUTO_TIMER)AUTO_TIMER=setInterval(()=>{if(CRED&&!DEMO&&Date.now()-NOV_ULT>=(window.__BN_AUTO_MS||AUTO_MS)-1000)comprovaNovetats()},5000);
 }
 function marcaMenu(){
@@ -6273,6 +6417,7 @@ async function vistaBustia(c){
   c.innerHTML=e==="falta"?avisSQL("supabase/bn_suggeriments.sql","La bústia de contacte i suggeriments encara no està activada a la base de dades."):avisErr(`No s'ha pogut carregar la bústia (${e}).`);return}
  if(tk!==TOK||VISTA!=="bustia")return;
  const items=Array.isArray(d&&d.items)?d.items:[],compt=d&&d.compt||{tot:items.length,nou:0,en_curs:0,fet:0,arxivat:0};
+ NOV_SUG=items.filter(x=>x.estat==="nou");actualitzaBadgeBustia(NOV_SUG.length);actualitzaPastillaNovetats();
  const pintaLlista=()=>{
   const q=BUS_F.q.trim().toLowerCase();
   const filt=items.filter(x=>(!BUS_F.estat||x.estat===BUS_F.estat)&&(!BUS_F.cat||x.categoria===BUS_F.cat)&&(!q||`${x.ref} ${x.missatge} ${x.email||""} ${x.mon||""} ${x.nota_admin||""}`.toLowerCase().includes(q)));
@@ -6373,6 +6518,7 @@ async function vistaBustia(c){
   };
   c.onclick=e=>{const tr=e.target.closest("tr[data-sug-id]");if(tr&&!e.target.closest("button,a,input,select"))obreDetall(tr.dataset.sugId)};
   c.onkeydown=e=>{if(e.key==="Enter"){const tr=e.target.closest&&e.target.closest("tr[data-sug-id]");if(tr&&e.target===tr)obreDetall(tr.dataset.sugId)}};
+  if(BUS_OBRE_ID!=null){const obId=BUS_OBRE_ID;BUS_OBRE_ID=null;if(items.some(x=>+x.id===+obId))obreDetall(obId)}
  };
  pintaLlista();
 }

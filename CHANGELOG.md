@@ -5,6 +5,14 @@ Com es numeren i com es puja una versió: apartat «Versions» del [README](READ
 
 Les versions fins a la 2.3.0 es van numerar després de publicar-les, a partir de l'historial de commits.
 
+## 2.90.0 · 2026-12-02
+
+### Afegit
+- **Popup de Novetats i avisos de nous `SUG` de la Bústia a `/admin/` (SDD · `g50`):**
+  - En clicar la pastilla `#novetats` (`● N novetats · Mostra-les`) s'obre ara el popup `#novetatsDlg` amb el detall real de les novetats acumulades (avatar, nom clicable cap a la Fitxa del nen, hora, món, descripció clara de l'acció i filtres ràpids) i el botó **«🔄 Actualitza la vista»** (que manté el repintat suau sense esquelets ni moviment d'scroll).
+  - `comprovaNovetats()` detecta també els suggeriments nous (`estat = 'nou'` de `bn_admin_suggeriments`), afegeix l'avís destacat **`📬 M nous SUG`** a la pastilla, mostra un comptador al botó **Bústia** del menú lateral i mòbil, i llista cada `SUG` al capdamunt del popup amb accés directe en 1 clic al seu panell de detall a `?v=bustia`.
+  - Suport complet en mode `?demo=1` (3 accions + 2 `SUG` nous), proves ampliades a [motor/prova-admin-auto.js](motor/prova-admin-auto.js) i especificació SDD a `docs/superpowers/specs/2026-12-02-admin-popup-novetats-bustia-pla-mestre.md`.
+
 ## 2.89.1 · 2026-12-02
 
 ### Canviat

@@ -1,6 +1,6 @@
 # ⭐ Bona Nota · Estudia jugant (1r ESO)
 
-**Web:** https://bonanota.net · **Versió:** 2.89.1 ([historial de canvis](CHANGELOG.md))
+**Web:** https://bonanota.net · **Versió:** 2.90.0 ([historial de canvis](CHANGELOG.md))
 
 Bona Nota és una web per **repassar els temes de 1r d'ESO jugant**. Cada tema és un «món» amb fitxes, targetes, tests, jocs i preguntes d'examen.
 Els nens hi guanyen estrelles, pugen de nivell i competeixen en un rànquing.
@@ -777,7 +777,7 @@ A la barra superior hi ha només el selector global de període (`Avui`, `7 dies
 ### 🔄 Actualització sense pantallasso i paginació
 
 Pla: [`docs/superpowers/specs/2026-11-18-admin-ordre-paginacio-pla-mestre.md`](docs/superpowers/specs/2026-11-18-admin-ordre-paginacio-pla-mestre.md) (versions 2.55.0-2.58.0).
-- **La pantalla no es repinta mai sola.** Cada minut, i en tornar a la pestanya, `comprovaNovetats()` mira en silenci les últimes accions del registre. Si n'hi ha de noves, surt l'avís «N novetats · Mostra-les» a la capçalera, i a Inici les 6 xifres canvien al seu lloc.
+- **La pantalla no es repinta mai sola.** Cada minut, i en tornar a la pestanya, `comprovaNovetats()` mira en silenci les últimes accions del registre i els suggeriments nous (`estat = 'nou'`) de la Bústia. Si n'hi ha, surt la pastilla «N novetats · 📬 M SUG · Mostra-les» a la capçalera (més un badge numèric a `Bústia`), i a Inici les 6 xifres canvien al seu lloc. En clicar la pastilla s'obre el **Popup de Novetats** (`#novetatsDlg`) amb el detall de cada `SUG` nou (accés directe al seu panell a `?v=bustia`) i de cada acció dels alumnes, amb el botó **«🔄 Actualitza la vista»**.
 - **Repintat sense esquelets** (`repintaSuau()`): amb «Mostra-les», «Actualitza» o un canvi de període, la vista nova es prepara amagada i substitueix la vella d'una vegada, amb l'scroll al mateix lloc.
 - **Versió nova del web:** no recarrega el tauler; surt la banda «Hi ha una versió nova del tauler · Recarrega / Més tard».
 - **Baixada incremental:** `bn_admin_logs(…, p_des_id)` (`supabase/bn_log.sql`) torna només les files amb un id més gran que l'última que ja té el tauler. Si el SQL fos vell (sense `p_des_id`), el tauler ho detecta i baixa sencer.
