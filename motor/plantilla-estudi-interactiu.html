@@ -1925,16 +1925,34 @@ function descans(durada){aturaSeg();calla();const d=document.createElement("div"
  document.getElementById("dTorna").onclick=fi;const ds=document.getElementById("dSalta");if(ds)ds.onclick=()=>{const e=diaEst();e.ds_salts=(e.ds_salts||0)+1;const ns=saltsDescans();desa();registra("descans",{accio:"salta",salts:ns,fase:faseActual()});fi();SEST=DESCANS_S-600}}
 
 // ====================== INVITACIÓ A ARKANOID (PAUSA MERESCUDA · CONTROLABLE A /ADMIN/) ======================
-let ARK_CFG=(()=>{try{const c=JSON.parse(localStorage.getItem("bn_arkanoid_inv")||"null");if(c&&typeof c==="object")return {obert:c.obert!==false,actiu:c.actiu!==false,anunci:c.anunci!==false,min_min:Math.max(1,Math.min(60,+c.min_min||10)),min_pts:Math.max(1,Math.min(500,+c.min_pts||25))}}catch(e){}return {obert:true,actiu:true,anunci:true,min_min:10,min_pts:25}})();
+function normArkCfg(c){
+ const vig=c&&typeof c.vigilia_mode==="string"?c.vigilia_mode.trim().toLowerCase():"meitat";
+ return {
+  obert:!c||c.obert!==false,actiu:!c||c.actiu!==false,anunci:!c||c.anunci!==false,
+  min_min:Math.max(1,Math.min(60,+(c&&c.min_min)||10)),
+  min_pts:Math.max(1,Math.min(500,+(c&&c.min_pts)||25)),
+  ratio_estudi_joc:Math.max(1,Math.min(4,+(c&&c.ratio_estudi_joc)||2)),
+  max_joc_min:Math.max(5,Math.min(30,+(c&&c.max_joc_min)||15)),
+  vigilia_mode:(vig==="tancat"||vig==="igual")?vig:"meitat"
+ };
+}
+let ARK_CFG=(()=>{try{const c=JSON.parse(localStorage.getItem("bn_arkanoid_inv")||"null");if(c&&typeof c==="object")return normArkCfg(c)}catch(e){}return normArkCfg(null)})();
 let ARK_PENDENT=false,ARK_ESTAT_REBUT=false;
 function estudiAvui(){const d=avui(),nom=(S.nom||"").trim().toLowerCase();try{const m=JSON.parse(localStorage.getItem("bn_estudi_avui")||"{}")||{};if(m.d===d&&m.n===nom)return m}catch(e){}return {d,n:nom,s:0,pts:0}}
 function anotaEstudiAvui(ds,dp){if(MODE_TAST||!S.nom)return;const e=estudiAvui();e.s=(+e.s||0)+(+ds||0);e.pts=(+e.pts||0)+(+dp||0);try{localStorage.setItem("bn_estudi_avui",JSON.stringify(e))}catch(x){}}
 function arkInvJaAvui(){const d=avui(),nom=(S.nom||"").trim().toLowerCase();try{return localStorage.getItem("bn_ark_inv_"+nom)===d}catch(e){return false}}
 function marcaArkInvAvui(){const nom=(S.nom||"").trim().toLowerCase();try{localStorage.setItem("bn_ark_inv_"+nom,avui())}catch(e){}}
 function carpetaMonActual(){const m=location.pathname.match(/\/([a-z0-9-]+\/[a-z0-9-]+)\/(?:index\.html)?$/i);return m?m[1]:""}
+function minutsPausaArk(estMin,vig){
+ const maxM=vig?(ARK_CFG.vigilia_mode==="tancat"?0:ARK_CFG.vigilia_mode==="meitat"?Math.max(1,Math.floor(ARK_CFG.max_joc_min/2)):ARK_CFG.max_joc_min):ARK_CFG.max_joc_min;
+ if(maxM<=0)return {guanyats:0,maxM:0};
+ const guanyats=Math.max(1,Math.min(maxM,Math.floor(estMin/ARK_CFG.ratio_estudi_joc)));
+ return {guanyats,maxM};
+}
 function comprovaInvitacioArkanoid(enSegur){
  if(MODE_TAST||!S.nom||!ARK_CFG.obert||!ARK_CFG.actiu||MON_TANCAT||esHoraNit()||arkInvJaAvui()||document.querySelector(".descans"))return false;
  const e=estudiAvui(),vig=esVigilia();
+ if(vig&&ARK_CFG.vigilia_mode==="tancat")return false;
  const minM=vig?Math.max(ARK_CFG.min_min,15):ARK_CFG.min_min,minP=vig?Math.max(ARK_CFG.min_pts,40):ARK_CFG.min_pts;
  if(e.s<minM*60||e.pts<minP)return false;
  if(!enSegur){ARK_PENDENT=true;return false}
@@ -1944,14 +1962,16 @@ function mostraInvitacioArkanoid(forca,mins,pts){
  if(document.getElementById("modalInvArkanoid"))return;
  if(!forca)marcaArkInvAvui();
  aturaSeg();calla();
- const mTxt=mins||ARK_CFG.min_min,pTxt=pts||ARK_CFG.min_pts,ret=carpetaMonActual();
+ const vig=esVigilia(),mTxt=mins||ARK_CFG.min_min,pTxt=pts||ARK_CFG.min_pts,ret=carpetaMonActual();
+ const {guanyats,maxM}=minutsPausaArk(mTxt,vig);
+ const mJoc=guanyats||Math.max(1,Math.floor(ARK_CFG.min_min/ARK_CFG.ratio_estudi_joc));
  const url=`../../jocs/arkanoid/${ret?`?retorn=${encodeURIComponent(ret)}`:""}`;
  const d=document.createElement("div");d.className="descans";d.id="modalInvArkanoid";d.setAttribute("role","dialog");d.setAttribute("aria-modal","true");d.setAttribute("aria-labelledby","arkInvTit");
- d.innerHTML=`<div style="position:relative;max-width:340px;width:92%;margin:0 auto 12px;border-radius:16px;overflow:hidden;border:2px solid #facc15;box-shadow:0 12px 32px rgba(0,0,0,.45),0 0 24px rgba(250,204,21,.28)"><img src="../../jocs/arkanoid/preview.webp" alt="Previsualització d'Arkanoid Bona Nota" style="display:block;width:100%;height:auto"><span style="position:absolute;top:8px;right:8px;padding:3px 9px;border-radius:999px;background:#0b1033dd;border:1px solid #facc15;color:#fef08a;font-size:11px;font-weight:900">🔫 Canó Làser +6s</span></div><h2 id="arkInvTit">Pausa arcade merescuda, ${S.nom||"Campió"}!</h2><p>Portes <b>${mTxt} minuts</b> estudiant i has sumat <b>+${pTxt} ⭐</b> avui! T'has guanyat una partida ràpida a <b>Arkanoid Bona Nota</b> amb el <b>🎓 Bonus d'Estudiant</b> activat.</p><p style="font-size:13.5px;opacity:.85">El teu progrés d'estudi queda guardat al núvol i podràs tornar a aquest món en un clic.</p><div class="fila" style="justify-content:center"><a class="btn verd" id="btArkInvJuga" href="${url}" style="text-decoration:none">🎮 Juga a Arkanoid ▶</a><button class="btn sec" type="button" id="btArkInvNo">📚 Continuo estudiant</button></div>`;
+ d.innerHTML=`<div style="position:relative;max-width:340px;width:92%;margin:0 auto 12px;border-radius:16px;overflow:hidden;border:2px solid #facc15;box-shadow:0 12px 32px rgba(0,0,0,.45),0 0 24px rgba(250,204,21,.28)"><img src="../../jocs/arkanoid/preview.webp" alt="Previsualització d'Arkanoid Bona Nota" style="display:block;width:100%;height:auto"><span style="position:absolute;top:8px;right:8px;padding:3px 9px;border-radius:999px;background:#0b1033dd;border:1px solid #facc15;color:#fef08a;font-size:11px;font-weight:900">⏱ ${mJoc} min · 🔫 Làser +6s</span></div><h2 id="arkInvTit">Pausa arcade merescuda, ${S.nom||"Campió"}!</h2><p>Portes <b>${mTxt} minuts</b> estudiant i has sumat <b>+${pTxt} ⭐</b> avui! T'has guanyat <b>${mJoc} minuts</b> a <b>Arkanoid Bona Nota</b> (màx. ${maxM||ARK_CFG.max_joc_min} min/dia) amb el <b>🎓 Bonus d'Estudiant</b> activat.</p><p style="font-size:13.5px;opacity:.85">El teu progrés d'estudi queda guardat al núvol i podràs tornar a aquest món en un clic.</p><div class="fila" style="justify-content:center"><a class="btn verd" id="btArkInvJuga" href="${url}" style="text-decoration:none">🎮 Juga ${mJoc} min a Arkanoid ▶</a><button class="btn sec" type="button" id="btArkInvNo">📚 Continuo estudiant</button></div>`;
  document.body.appendChild(d);so("coin");
- if(!forca)registra("joc_inv",{joc:"arkanoid",accio:"mostra",m:mTxt,pts:pTxt});
+ if(!forca)registra("joc_inv",{joc:"arkanoid",accio:"mostra",m:mTxt,pts:pTxt,pausa_min:mJoc});
  const tanca=()=>{d.remove()};
- document.getElementById("btArkInvJuga").onclick=()=>{try{sessionStorage.setItem("bn_arkanoid_pass",JSON.stringify({ts:Date.now(),mon:ret||""}))}catch(e){}desa();if(typeof nuvolPuja==="function")nuvolPuja();if(!forca)registra("joc_inv",{joc:"arkanoid",accio:"accepta"})};
+ document.getElementById("btArkInvJuga").onclick=()=>{try{sessionStorage.setItem("bn_arkanoid_pass",JSON.stringify({ts:Date.now(),mon:ret||"",vigilia:vig,estudi_s:Math.max(estudiAvui().s,mTxt*60)}))}catch(e){}desa();if(typeof nuvolPuja==="function")nuvolPuja();if(!forca)registra("joc_inv",{joc:"arkanoid",accio:"accepta"})};
  document.getElementById("btArkInvNo").onclick=()=>{if(!forca)registra("joc_inv",{joc:"arkanoid",accio:"refusa"});tanca()};
  const onEsc=ev=>{if(ev.key==="Escape"){document.removeEventListener("keydown",onEsc);tanca()}};
  document.addEventListener("keydown",onEsc);
@@ -3682,7 +3702,7 @@ function demoRescatVista(){
     if(r.horari&&typeof r.horari==="object"){HOR_SRV=r.horari;if(!MODE_TAST&&!tastP)try{localStorage.setItem("bn_horari_web",JSON.stringify(r.horari))}catch(e){}}
     if(r.arkanoid_inv&&typeof r.arkanoid_inv==="object"){
      ARK_ESTAT_REBUT=true;
-     ARK_CFG={obert:r.arkanoid_inv.obert!==false,actiu:r.arkanoid_inv.actiu!==false,anunci:r.arkanoid_inv.anunci!==false,min_min:Math.max(1,Math.min(60,+r.arkanoid_inv.min_min||10)),min_pts:Math.max(1,Math.min(500,+r.arkanoid_inv.min_pts||25))};
+     ARK_CFG=normArkCfg(r.arkanoid_inv);
      if(!MODE_TAST&&!tastP)try{localStorage.setItem("bn_arkanoid_inv",JSON.stringify(ARK_CFG))}catch(e){}
     }
     if(Array.isArray(r.mons_tancats)){

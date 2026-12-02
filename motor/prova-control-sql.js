@@ -251,24 +251,30 @@ const ADM = ["admin@prova.cat", "contrasenya-de-prova"], DOLENTA = [ADM[0], "dol
     await db.exec("delete from bn_priv.examens");
   }
 
-  console.log("10) arkanoid_inv (obert, actiu, anunci, min_min, min_pts)");
+  console.log("10) arkanoid_inv (obert, actiu, anunci, min_min, min_pts, ratio_estudi_joc, max_joc_min, vigilia_mode)");
   {
     const w0 = await val("select public.bn_estat_web()");
-    ok(w0.arkanoid_inv && w0.arkanoid_inv.obert === true && w0.arkanoid_inv.actiu === true && w0.arkanoid_inv.anunci === true && w0.arkanoid_inv.min_min === 10 && w0.arkanoid_inv.min_pts === 25,
-      "arkanoid_inv retorna valors inicials complets incloent anunci=true");
+    ok(w0.arkanoid_inv && w0.arkanoid_inv.obert === true && w0.arkanoid_inv.actiu === true && w0.arkanoid_inv.anunci === true &&
+       w0.arkanoid_inv.min_min === 10 && w0.arkanoid_inv.min_pts === 25 &&
+       w0.arkanoid_inv.ratio_estudi_joc === 2 && w0.arkanoid_inv.max_joc_min === 15 && w0.arkanoid_inv.vigilia_mode === "meitat",
+      "arkanoid_inv retorna valors inicials complets incloent ràtio 2:1, max 15 min i vigilia_mode='meitat'");
 
-    const d1 = await ctrl({ arkanoid_inv: { obert: true, actiu: true, anunci: false, min_min: 12, min_pts: 30 } });
-    ok(d1.arkanoid_inv.anunci === false && d1.arkanoid_inv.min_min === 12 && d1.arkanoid_inv.min_pts === 30,
-      "bn_admin_control permet desactivar anunci i ajustar min_min/min_pts");
+    const d1 = await ctrl({ arkanoid_inv: { obert: true, actiu: true, anunci: false, min_min: 12, min_pts: 30, ratio_estudi_joc: 3, max_joc_min: 10, vigilia_mode: "tancat" } });
+    ok(d1.arkanoid_inv.anunci === false && d1.arkanoid_inv.min_min === 12 && d1.arkanoid_inv.min_pts === 30 &&
+       d1.arkanoid_inv.ratio_estudi_joc === 3 && d1.arkanoid_inv.max_joc_min === 10 && d1.arkanoid_inv.vigilia_mode === "tancat",
+      "bn_admin_control permet ajustar anunci, llindars, ràtio, topall diari i mode de vigília");
 
     const w1 = await val("select public.bn_estat_web()");
-    ok(w1.arkanoid_inv.anunci === false && w1.arkanoid_inv.min_min === 12 && w1.arkanoid_inv.min_pts === 30,
-      "bn_estat_web reflecteix anunci=false i els nous llindars");
+    ok(w1.arkanoid_inv.anunci === false && w1.arkanoid_inv.min_min === 12 && w1.arkanoid_inv.min_pts === 30 &&
+       w1.arkanoid_inv.ratio_estudi_joc === 3 && w1.arkanoid_inv.max_joc_min === 10 && w1.arkanoid_inv.vigilia_mode === "tancat",
+      "bn_estat_web reflecteix tots els nous camps d'equilibri de temps");
 
     ok(await falla("select public.bn_admin_control('prova1234', 'set', '{\"arkanoid_inv\":{\"anunci\":\"no\"}}'::jsonb)") !== null,
       "arkanoid_inv.anunci rebutja valors no booleans");
+    ok(await falla("select public.bn_admin_control('prova1234', 'set', '{\"arkanoid_inv\":{\"vigilia_mode\":\"lliure\"}}'::jsonb)") !== null,
+      "arkanoid_inv.vigilia_mode rebutja valors invàlids");
 
-    await ctrl({ arkanoid_inv: { obert: true, actiu: true, anunci: true, min_min: 10, min_pts: 25 } });
+    await ctrl({ arkanoid_inv: { obert: true, actiu: true, anunci: true, min_min: 10, min_pts: 25, ratio_estudi_joc: 2, max_joc_min: 15, vigilia_mode: "meitat" } });
   }
 
   if (fallades) {

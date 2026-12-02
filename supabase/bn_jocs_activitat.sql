@@ -20,8 +20,12 @@ create table if not exists bn_priv.jocs_partides (
   origen          text not null default 'directe'
                   check (origen in ('invitacio', 'directe')),
   motiu_fi        text not null default 'vides'
-                  check (motiu_fi in ('victoria', 'vides', 'sortida', 'paralitzat'))
+                  check (motiu_fi in ('victoria', 'vides', 'sortida', 'paralitzat', 'temps'))
 );
+
+alter table bn_priv.jocs_partides drop constraint if exists jocs_partides_motiu_fi_check;
+alter table bn_priv.jocs_partides add constraint jocs_partides_motiu_fi_check
+  check (motiu_fi in ('victoria', 'vides', 'sortida', 'paralitzat', 'temps'));
 
 create index if not exists jocs_partides_ts_idx     on bn_priv.jocs_partides (ts desc);
 create index if not exists jocs_partides_joc_ts_idx on bn_priv.jocs_partides (joc, ts desc);
@@ -60,7 +64,7 @@ declare
   v_bon    boolean := coalesce(p_bonus_estudiant, false);
   v_orig   text := case when lower(trim(coalesce(p_origen, ''))) = 'invitacio' then 'invitacio' else 'directe' end;
   v_motiu  text := case
-    when lower(trim(coalesce(p_motiu_fi, ''))) in ('victoria', 'vides', 'sortida', 'paralitzat')
+    when lower(trim(coalesce(p_motiu_fi, ''))) in ('victoria', 'vides', 'sortida', 'paralitzat', 'temps')
     then lower(trim(p_motiu_fi))
     else 'vides'
   end;
@@ -416,3 +420,141 @@ end $$;
 
 revoke all on function public.bn_admin_jocs(text, text, text, text, text) from public;
 grant execute on function public.bn_admin_jocs(text, text, text, text, text) to anon, authenticated;
+
+-- 4. RPC de saldo diari de joc (equilibri Estudi vs. Joc, docs/BON-US.md §6)
+-- Creua el temps real d'estudi avui (public.bn_log) amb el temps jugat avui (bn_priv.jocs_partides)
+-- i aplica la configuració de bn_priv.config ('arkanoid_inv'): ràtio, topall diari, vigília i horari nocturn.
+create or replace function public.bn_joc_saldo(
+  p_nom     text,
+  p_pin     text,
+  p_joc     text default 'arkanoid',
+  p_vigilia boolean default false
+)
+returns jsonb
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_k          text := lower(trim(coalesce(p_nom, '')));
+  v_joc        text := lower(trim(coalesce(p_joc, 'arkanoid')));
+  v_inici_dia  timestamptz := date_trunc('day', now() at time zone 'Europe/Madrid') at time zone 'Europe/Madrid';
+  v_cfg        jsonb := '{"obert":true,"min_min":10,"min_pts":25,"ratio_estudi_joc":2,"max_joc_min":15,"vigilia_mode":"meitat"}'::jsonb;
+  v_obert      boolean := true;
+  v_min_min    int := 10;
+  v_ratio      int := 2;
+  v_max_min    int := 15;
+  v_vig_mode   text := 'meitat';
+  v_nit        boolean := false;
+  v_hor        jsonb;
+  v_estudi_s   int := 0;
+  v_jugat_s    int := 0;
+  v_topall_s   int := 900;
+  v_guanyat_s  int := 0;
+  v_disp_s     int := 0;
+  v_motiu      text := 'ok';
+begin
+  if not bn_priv.pin_ok(p_nom, p_pin) then
+    return jsonb_build_object('ok', false, 'codi', 'pin');
+  end if;
+
+  if v_joc !~ '^[a-z0-9_-]{1,32}$' then
+    return jsonb_build_object('ok', false, 'codi', 'joc');
+  end if;
+
+  -- Configuració des de bn_control.sql si hi és desplegat
+  if to_regprocedure('bn_priv.arkanoid_inv_cfg()') is not null then
+    execute 'select bn_priv.arkanoid_inv_cfg()' into v_cfg;
+  end if;
+  v_obert    := coalesce((v_cfg->>'obert')::boolean, true);
+  v_min_min  := greatest(1, least(coalesce((v_cfg->>'min_min')::int, 10), 60));
+  v_ratio    := greatest(1, least(coalesce((v_cfg->>'ratio_estudi_joc')::int, 2), 4));
+  v_max_min  := greatest(5, least(coalesce((v_cfg->>'max_joc_min')::int, 15), 30));
+  v_vig_mode := lower(trim(coalesce(v_cfg->>'vigilia_mode', 'meitat')));
+  if v_vig_mode not in ('meitat', 'tancat', 'igual') then v_vig_mode := 'meitat'; end if;
+
+  -- Horari nocturn dels mons si bn_control.sql hi és desplegat
+  if to_regprocedure('bn_priv.xat_horari_cfg()') is not null
+     and to_regprocedure('bn_priv.mons_en_horari_tancat(jsonb,timestamp with time zone)') is not null then
+    execute 'select bn_priv.xat_horari_cfg()' into v_hor;
+    execute 'select bn_priv.mons_en_horari_tancat($1, now())' into v_nit using v_hor;
+  end if;
+
+  -- Temps jugat avui al mini-joc
+  select coalesce(sum(jp.durada_s), 0)::int
+  into v_jugat_s
+  from bn_priv.jocs_partides jp
+  where jp.k = v_k
+    and jp.joc = v_joc
+    and jp.ts >= v_inici_dia;
+
+  -- Temps real d'estudi avui a public.bn_log (només lectura)
+  if to_regclass('public.bn_log') is not null then
+    execute $q$
+      select coalesce(sum(greatest(0, least(coalesce((l.detall->>'s')::int, 0), 7200))), 0)::int
+      from public.bn_log l
+      where lower(trim(l.nom)) = $1
+        and l.event = 'temps'
+        and l.ts >= $2
+    $q$ into v_estudi_s using v_k, v_inici_dia;
+  end if;
+
+  -- Topall efectiu del dia (amb ajust de vigília d'examen)
+  v_topall_s := v_max_min * 60;
+  if coalesce(p_vigilia, false) then
+    if v_vig_mode = 'tancat' then
+      v_topall_s := 0;
+    elsif v_vig_mode = 'meitat' then
+      v_topall_s := greatest(60, (v_max_min * 60) / 2);
+    end if;
+  end if;
+
+  -- Temps guanyat proporcionalment a l'estudi (només si s'ha arribat al mínim d'estudi)
+  if v_estudi_s >= v_min_min * 60 and v_topall_s > 0 then
+    v_guanyat_s := least(v_topall_s, floor(v_estudi_s::numeric / v_ratio)::int);
+  else
+    v_guanyat_s := 0;
+  end if;
+
+  v_disp_s := greatest(0, v_guanyat_s - v_jugat_s);
+
+  if not v_obert then
+    v_motiu := 'paralitzat';
+    v_disp_s := 0;
+  elsif coalesce(v_nit, false) then
+    v_motiu := 'tancat_nit';
+    v_disp_s := 0;
+  elsif coalesce(p_vigilia, false) and v_vig_mode = 'tancat' then
+    v_motiu := 'vigilia_tancat';
+    v_disp_s := 0;
+  elsif v_jugat_s >= v_topall_s then
+    v_motiu := 'topall_dia';
+    v_disp_s := 0;
+  elsif v_estudi_s < v_min_min * 60 then
+    v_motiu := 'falta_estudi';
+    v_disp_s := 0;
+  elsif v_disp_s <= 0 then
+    v_motiu := 'saldo_esgotat';
+    v_disp_s := 0;
+  else
+    v_motiu := 'ok';
+  end if;
+
+  return jsonb_build_object(
+    'ok',           true,
+    'permes',       (v_disp_s > 0),
+    'motiu',        v_motiu,
+    'estudi_s',     v_estudi_s,
+    'jugat_s',      v_jugat_s,
+    'guanyat_s',    v_guanyat_s,
+    'topall_s',     v_topall_s,
+    'disponible_s', v_disp_s,
+    'ratio',        v_ratio,
+    'min_min',      v_min_min,
+    'max_joc_min',  v_max_min,
+    'vigilia_mode', v_vig_mode
+  );
+end $$;
+
+revoke all on function public.bn_joc_saldo(text, text, text, boolean) from public;
+grant execute on function public.bn_joc_saldo(text, text, text, boolean) to anon, authenticated;
