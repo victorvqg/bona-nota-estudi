@@ -5,6 +5,15 @@ Com es numeren i com es puja una versió: apartat «Versions» del [README](READ
 
 Les versions fins a la 2.3.0 es van numerar després de publicar-les, a partir de l'historial de commits.
 
+## 2.89.0 · 2026-12-02
+
+### Afegit
+- **Visibilitat d'espai i retenció intel·ligent de còpies de seguretat (SDD · `g48`):**
+  - Nou motor de retenció **GFS + topall d'espai** a [supabase/bn_copies.sql](supabase/bn_copies.sql) (aplicat a Supabase `bonanota`): conserva automàticament les còpies diàries dels últims `7` dies, `1` còpia setmanal fins a `30` dies, còpies puntuals (`abans d'esborrar/canviar/restaurar`) fins a `14` dies (màx. `10`), manuals fins a `30` dies, topall dur de `50 MB` reals en disc i xarxa de seguretat inviolable de mínim `3` còpies recents + còpies marcades com a protegides (`📌`, màx. `3`).
+  - Noves RPCs idempotents `bn_admin_copies_estat` (espai real a disc TOAST, JSON total i % de quota BD), `bn_admin_copies_config_desa`, `bn_admin_copia_protegeix` i `bn_admin_copies_purga` (amb simulació *dry-run*).
+  - Actualitzada la pestanya **⚙ Configuració → Còpies** d'[admin/index.html](admin/index.html) amb 4 KPIs d'espai real (`MB` a disc, `MB` JSON, total de còpies i ús de la BD / `500 MB` amb barra semàfor), targeta plegable de política de retenció editable, botó **«🧹 Neteja antigues»** amb vista prèvia prèvia a confirmar, botó **«📌 Protegeix»** al panell lateral i suport complet en `?demo=1`.
+  - Nova prova PGlite [motor/prova-copies-retencio-sql.js](motor/prova-copies-retencio-sql.js) connectada a `prova-tot.js` i a la CI; especificació SDD a `docs/superpowers/specs/2026-12-02-copies-retencio-espai-pla-mestre.md`.
+
 ## 2.88.0 · 2026-12-01
 
 ### Afegit

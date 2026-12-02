@@ -14,7 +14,7 @@ const GRUPS = {
     ["python3", "motor/prova_nou_mon.py"], ["python3", "motor/prova_publica.py"], ["python3", "motor/prova_registres.py"]],
   sql: ["prova-xat-sql", "prova-admin-fitxa-sql", "prova-admin-benestar-sql", "prova-bon-us-sql", "prova-admin-fonts-rep-sql",
     "prova-control-sql", "prova-pin-intents-sql", "prova-pin-reset-sql", "prova-fotos-sql", "prova-dificultat-sql", "prova-admin-logs-sql",
-    "prova-suggeriments-sql", "prova-visual-premi-sql", "prova-jocs-sql", "prova-jocs-activitat-sql"].map(p => ["node", `motor/${p}.js`]),
+    "prova-suggeriments-sql", "prova-visual-premi-sql", "prova-jocs-sql", "prova-jocs-activitat-sql", "prova-copies-retencio-sql"].map(p => ["node", `motor/${p}.js`]),
   interficie: ["prova-nuvol", "prova-perfil", "prova-pares", "prova-tast", "prova-404", "prova-xat", "prova-admin-xat", "prova-admin-fitxa",
     "prova-admin-benestar", "prova-admin-fonts-rep", "prova-admin-alta", "prova-admin-dificultat", "prova-admin-evolucio", "prova-admin-auto", "prova-admin-pagines", "prova-admin-ordre", "prova-admin-pin", "prova-pin-reset", "prova-suggeriments", "prova-anunci-arkanoid"].map(p => ["node", `motor/${p}.js`])
 };
