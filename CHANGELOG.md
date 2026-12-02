@@ -5,6 +5,11 @@ Com es numeren i com es puja una versió: apartat «Versions» del [README](READ
 
 Les versions fins a la 2.3.0 es van numerar després de publicar-les, a partir de l'historial de commits.
 
+## 2.90.1 · 2026-12-02
+
+### Corregit
+- **Pastilla de novetats a `/admin/` (`admin/index.html`, `motor/prova-admin-auto.js` · `g51`):** en obrir el popup `#novetatsDlg`, les novetats d'activitat i els `SUG` mostrats queden marcats automàticament com a vistos (`bn_admin_sug_vists` a `localStorage` i avenç de `NOV_BASE`/`NOV_BASE_ID`) i la pastilla `#novetats` desapareix a l'instant fins que arribi una acció o un `SUG` realment nou (mantenint el badge del menú lateral `Bústia` pels pendents).
+
 ## 2.90.0 · 2026-12-02
 
 ### Afegit

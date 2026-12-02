@@ -862,7 +862,7 @@ tr.ll-off td:first-child,tr.ll-off .ll-nums{opacity:.55}
 <script>
 // ====================== CONFIGURACIÓ ======================
 const DEMO=/[?&]demo\b/.test(location.search);
-const VERSIO_ADMIN="2.90.0";
+const VERSIO_ADMIN="2.90.1";
 window.addEventListener("error",e=>{const b=document.getElementById("errG");if(b){b.style.display="flex";b.textContent="⚠ Error del tauler (envia-ho a Claude): "+(e.message||e)+(e.lineno?" · línia "+e.lineno:"")}});
 window.addEventListener("unhandledrejection",e=>{const b=document.getElementById("errG");if(b){b.style.display="flex";b.textContent="⚠ Error del tauler (envia-ho a Claude): "+((e.reason&&e.reason.message)||e.reason)}});
 // a localhost, fora el service worker d'abans (si n'hi havia un de vell, podia deixar /admin en blanc)
@@ -1192,7 +1192,11 @@ async function repintaSuau_(vell){
 // Comprovació silenciosa de novetats (cada minut i en tornar a la pestanya): demana les últimes accions del registre i nous SUG de la Bústia, sense tocar la pantalla.
 // Si n'hi ha de noves, surt la pastilla «N novetats · Mostra-les» (i «📬 M SUG» si hi ha suggeriments nous) que obre el popup #novetatsDlg.
 const NOV_MAX=50;
-let NOV_ITEMS=[],NOV_SUG=[],NOV_FIL="tots",BUS_OBRE_ID=null;
+let NOV_ITEMS=[],NOV_SUG=[],NOV_VIEW_ITEMS=[],NOV_VIEW_SUG=[],NOV_FIL="tots",BUS_OBRE_ID=null;
+const sugVistsLlegeix=()=>{if(DEMO)return new Set();try{const a=JSON.parse(localStorage.getItem("bn_admin_sug_vists")||"[]");return new Set(Array.isArray(a)?a.map(Number):[])}catch(e){return new Set()}};
+const sugVistsDesa=s=>{if(DEMO)return;try{localStorage.setItem("bn_admin_sug_vists",JSON.stringify([...s].slice(-200)))}catch(e){}};
+let NOV_SUG_VISTS=sugVistsLlegeix();
+const sugPendentsAvis=()=>NOV_SUG.filter(x=>!NOV_SUG_VISTS.has(+x.id));
 function amagaNovetats(){NOV_ITEMS=[];actualitzaPastillaNovetats()}
 function actualitzaBadgeBustia(n){
  const cnt=Math.max(0,+n||0);
@@ -1206,7 +1210,7 @@ function actualitzaBadgeBustia(n){
 }
 function actualitzaPastillaNovetats(){
  const b=$("#novetats");if(!b)return;
- const nAct=NOV_ITEMS.length,nSug=NOV_SUG.length;
+ const nAct=NOV_ITEMS.length,nSug=sugPendentsAvis().length;
  if(!nAct&&!nSug){b.hidden=true;b.innerHTML="";b.classList.remove("te-sug");return}
  const parts=[];
  if(nAct)parts.push(nAct>=NOV_MAX?`${NOV_MAX}+ novetats`:nAct===1?"1 novetat":`${nAct} novetats`);
@@ -1229,15 +1233,15 @@ async function carregaSugNous(){
 }
 function pintaCosPopupNovetats(){
  const dlg=$("#novetatsDlg");if(!dlg)return;
- const nAct=NOV_ITEMS.length,nSug=NOV_SUG.length;
- const filAct=NOV_ITEMS.filter(l=>{
+ const nAct=NOV_VIEW_ITEMS.length,nSug=NOV_VIEW_SUG.length;
+ const filAct=NOV_VIEW_ITEMS.filter(l=>{
   if(NOV_FIL==="tests")return l.event==="test"||l.event==="examen"||l.event==="oberta";
   if(NOV_FIL==="jocs")return l.event==="joc"||l.event==="fitxa"||l.event==="targetes"||l.event==="entra"||l.event==="dubte"||l.event==="valora";
   return true;
  });
  const sugHtml=nSug?`<div>
   <h3 class="nov-sec-t"><span>📬 Bústia · ${pl(nSug,"suggeriment nou","suggeriments nous")}</span></h3>
-  <div class="nov-sug-ll">${NOV_SUG.map(s=>{
+  <div class="nov-sug-ll">${NOV_VIEW_SUG.map(s=>{
    const cat=BUS_CAT[s.categoria]||[s.categoria||"Bústia","neutre"];
    return `<button type="button" class="nov-sug-c" data-nov-sug="${s.id}">
     <div class="nov-sug-top"><b>${esc(s.ref||("SUG-"+s.id))}</b><span class="pill ${cat[1]}">${esc(cat[0])}</span>${s.mon?pillMon(s.mon):""}<span class="muted" style="margin-left:auto">${esc(dataC(s.ts))}</span></div>
@@ -1280,7 +1284,7 @@ function pintaCosPopupNovetats(){
  const btAct=$("#btNovActualitza");
  if(btAct)btAct.onclick=async()=>{
   dlg.close();
-  if(DEMO){NOV_ITEMS=[];actualitzaPastillaNovetats();toast("Vista actualitzada (demo)");return}
+  if(DEMO){toast("Vista actualitzada (demo)");return}
   await refrescaAuto(true);
  };
  dlg.querySelectorAll("[data-nov-f]").forEach(b=>b.onclick=()=>{NOV_FIL=b.dataset.novF;pintaCosPopupNovetats()});
@@ -1293,6 +1297,22 @@ function pintaCosPopupNovetats(){
 }
 function obrePopupNovetats(){
  const dlg=$("#novetatsDlg");if(!dlg)return;
+ NOV_VIEW_ITEMS=NOV_ITEMS.slice();
+ const pendSug=sugPendentsAvis();
+ NOV_VIEW_SUG=pendSug.length?pendSug.slice():NOV_SUG.slice();
+ // Un cop obert el popup, les novetats mostrades queden marcades com a vistes i la pastilla desapareix
+ if(NOV_ITEMS.length){
+  const dt=x=>Date.parse(x)||0;
+  if(NOV_BASE==null||dt(NOV_ITEMS[0].ts)>dt(NOV_BASE))NOV_BASE=NOV_ITEMS[0].ts;
+  const maxN=maxIdLogs(NOV_ITEMS);
+  if(maxN!=null&&(NOV_BASE_ID==null||maxN>NOV_BASE_ID))NOV_BASE_ID=maxN;
+  NOV_ITEMS=[];
+ }
+ if(NOV_SUG.length){
+  NOV_SUG.forEach(s=>NOV_SUG_VISTS.add(+s.id));
+  sugVistsDesa(NOV_SUG_VISTS);
+ }
+ actualitzaPastillaNovetats();
  NOV_FIL="tots";
  pintaCosPopupNovetats();
  if(!dlg.open)dlg.showModal();
@@ -1302,9 +1322,10 @@ async function comprovaNovetats(){
  if(!CRED||DEMO||$("#shell").hidden||NOV_CURS||document.visibilityState==="hidden")return false;
  NOV_CURS=true;NOV_ULT=Date.now();
  try{
-  const sugIdsAbans=NOV_SUG.map(x=>x.id).join(",");
+  const sugPendAbans=sugPendentsAvis().map(x=>x.id).join(",");
   const [resLogs]=await Promise.all([postLogs(Math.max(1,DIES),NOV_BASE_ID,`?limit=${NOV_MAX}`),carregaSugNous()]);
-  const sugCanvi=NOV_SUG.length>0&&NOV_SUG.map(x=>x.id).join(",")!==sugIdsAbans;
+  const sugPendAra=sugPendentsAvis();
+  const sugCanvi=sugPendAra.length>0&&sugPendAra.map(x=>x.id).join(",")!==sugPendAbans;
   if(!resLogs||!resLogs.r||!resLogs.r.ok)return sugCanvi;
   const L=(await resLogs.r.json()||[]).slice(0,NOV_MAX),dt=x=>Date.parse(x)||0;
   ACT=new Date();marcaHora();
