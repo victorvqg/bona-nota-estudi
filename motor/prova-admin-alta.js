@@ -198,6 +198,11 @@ function dadesAdmin() {
   const detTxt = await txt("#contingut");
   ok(detTxt.includes("Estrelles") && (await p.$$(".perfil .niv-p")).length === 1 && p.url().includes("v=nens") && p.url().includes("id="),
    "fitxa del nen mostra el nivell a la capçalera i reflecteix ?v=nens&id=… a l'URL");
+  await p.click("#tb-graf");
+  await p.waitForSelector("#fgKpis .kpi");
+  const fgTabs = await p.$$eval("#contingut .pestanyes [role=tab]", bs => bs.map(b => b.textContent.trim()).join(" · "));
+  ok(fgTabs.startsWith("Resum i estrelles · Gràfics") && p.url().includes("tab=grafics") && (await p.$$("#fgKpis .kpi")).length === 4,
+   `Fitxa del nen mostra la pestanya Gràfics al costat de Resum i estrelles amb 4 KPIs (${fgTabs})`);
   await p.click("#tb-nuv");
   await p.waitForSelector('#nuv[data-estat="fet"]');
   ok((await p.$$("#nuv .niv-p")).length >= 1, "pestanya «Núvol i gestió» mostra el nivell del nen");
@@ -304,6 +309,11 @@ function dadesAdmin() {
    "a la taula de Nens en Pau (màx 120 ⭐ a un món, 160 ⭐ totals) té el nivell 6 · Mestre segons admin/regles.json");
   await p.click('#tNens [data-obre-nen="pau"]');
   await p.waitForSelector("#tb-nuv");
+  await p.click("#tb-graf");
+  await p.waitForSelector("#fgKpis .kpi");
+  const fgTabs = await p.$$eval("#contingut .pestanyes [role=tab]", bs => bs.map(b => b.textContent.trim()).join(" · "));
+  ok(fgTabs.startsWith("Resum i estrelles · Gràfics") && p.url().includes("tab=grafics") && (await p.$$("#fgKpis .kpi")).length === 4,
+   `Fitxa del nen mostra la pestanya Gràfics al costat de Resum i estrelles amb 4 KPIs (${fgTabs})`);
   await p.click("#tb-nuv");
   await p.waitForSelector('#nuv[data-estat="fet"]');
   const nuvTxt = await txt("#nuv");

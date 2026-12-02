@@ -862,7 +862,7 @@ tr.ll-off td:first-child,tr.ll-off .ll-nums{opacity:.55}
 <script>
 // ====================== CONFIGURACIÓ ======================
 const DEMO=/[?&]demo\b/.test(location.search);
-const VERSIO_ADMIN="2.90.1";
+const VERSIO_ADMIN="2.91.0";
 window.addEventListener("error",e=>{const b=document.getElementById("errG");if(b){b.style.display="flex";b.textContent="⚠ Error del tauler (envia-ho a Claude): "+(e.message||e)+(e.lineno?" · línia "+e.lineno:"")}});
 window.addEventListener("unhandledrejection",e=>{const b=document.getElementById("errG");if(b){b.style.display="flex";b.textContent="⚠ Error del tauler (envia-ho a Claude): "+((e.reason&&e.reason.message)||e.reason)}});
 // a localhost, fora el service worker d'abans (si n'hi havia un de vell, podia deixar /admin en blanc)
@@ -965,8 +965,8 @@ function aplicaTema(){document.documentElement.dataset.tema=TEMA==="fosc"?"fosc"
 aplicaTema();
 
 // ====================== FORMATS, PÍNDOLES I UTILITATS COMPARTIDES ======================
-const fmtT=s=>{s=Math.round(s||0);const h=Math.floor(s/3600),m=Math.round((s%3600)/60);return h?`${h} h ${m} min`:`${m} min`};
-const fmtM=m=>m==null?"—":m>=60?`${Math.floor(m/60)} h ${Math.round(m%60)} min`:`${Math.round(m)} min`;
+const fmtM=m=>{if(m==null)return"—";m=Math.max(0,Math.round(+m||0));const h=Math.floor(m/60),r=m%60;return h?(r?`${h} h ${r} min`:`${h} h`):`${r} min`};
+const fmtT=s=>fmtM(Math.round((+s||0)/60));
 const pcVal=v=>v==null?"—":v+"%";
 const DS=["dg","dl","dt","dc","dj","dv","ds"],MS=["gen","febr","març","abr","maig","juny","jul","ag","set","oct","nov","des"];
 const dataC=ts=>{const d=new Date(ts);return `${DS[d.getDay()]} ${d.getDate()} ${MS[d.getMonth()]} · ${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`};
@@ -1367,8 +1367,8 @@ const PERIODES=[[1,"Avui","avui"],[7,"7 dies","7d"],[30,"30 dies","30d"],[365,"C
 const DIES_DE_P={avui:1,"7d":7,"30d":30,curs:365};
 const P_DE_DIES={1:"avui",7:"7d",30:"30d",365:"curs"};
 const TABS_DEF={nens:"llista",mons:"llista",sessions:"sessions",ranquing:"classificacio",config:"horaris"};
-const FITXA_TABS={resum:"tb-resum","tb-resum":"tb-resum",apr:"tb-apr","tb-apr":"tb-apr",aprenentatge:"tb-apr",ses:"tb-ses","tb-ses":"tb-ses",sessions:"tb-ses",nuv:"tb-nuv","tb-nuv":"tb-nuv",nuvol:"tb-nuv"};
-const FITXA_SLUG={"tb-resum":"resum","tb-apr":"apr","tb-ses":"ses","tb-nuv":"nuv"};
+const FITXA_TABS={resum:"tb-resum","tb-resum":"tb-resum",grafics:"tb-graf",graf:"tb-graf","tb-graf":"tb-graf",apr:"tb-apr","tb-apr":"tb-apr",aprenentatge:"tb-apr",ses:"tb-ses","tb-ses":"tb-ses",sessions:"tb-ses",nuv:"tb-nuv","tb-nuv":"tb-nuv",nuvol:"tb-nuv"};
+const FITXA_SLUG={"tb-resum":"resum","tb-graf":"grafics","tb-apr":"apr","tb-ses":"ses","tb-nuv":"nuv"};
 const MON_TABS={resum:"mtb-resum","mtb-resum":"mtb-resum",domini:"mtb-domini","mtb-domini":"mtb-domini",errors:"mtb-domini",obertes:"mtb-obertes","mtb-obertes":"mtb-obertes",taller:"mtb-taller","mtb-taller":"mtb-taller",lab:"mtb-lab","mtb-lab":"mtb-lab"};
 const MON_SLUG={"mtb-resum":"resum","mtb-domini":"domini","mtb-obertes":"obertes","mtb-taller":"taller","mtb-lab":"lab"};
 const normMonId=id=>{const k=String(id||"").trim().toLowerCase();return k==="matematiques"||k==="matemàtiques"?"divisibilitat":k};
@@ -1409,7 +1409,7 @@ function navega(v,o={}){
  escriuUrl(o.push!==false);
  return pinta().then(()=>{if(o.scroll!==false)scrollTo(0,0)});
 }
-function obreFitxaNen(k){if(!k)return;return navega("nens",{id:String(k).trim().toLowerCase()})}
+function obreFitxaNen(k,tab){if(!k)return;return navega("nens",{id:String(k).trim().toLowerCase(),tab})}
 function obreFitxaMon(id,tab){if(!id)return;return navega("mons",{id:normMonId(id),tab})}
 function muntaShell(){
  llegeixUrl();
@@ -1790,6 +1790,7 @@ function detall(k,manté){k=String(k||"").trim().toLowerCase();
   <div class="perfil-acc" role="group" aria-label="Descarrega informes i full d'examen"><button class="btn sec petit" type="button" id="btFullExamen" title="Descarrega un full de repàs d'1 pàgina A4 per a l'alumne abans de l'examen">${ic("diana")}<span>Full d'examen (1 pàg.)</span></button><button class="btn petit" type="button" id="btInfHtml" title="Descarrega un informe complet visual llest per llegir o imprimir com a PDF">${ic("baixar")}<span>Informe HTML / PDF</span></button><button class="btn sec petit" type="button" id="btInfMd" title="Descarrega l'informe complet en format Markdown (.md)">${ic("baixar")}<span>Informe .md</span></button></div></section>
  <div class="pestanyes" role="tablist" aria-label="Seccions de la fitxa">
   <button role="tab" type="button" id="tb-resum" aria-controls="tp-resum" aria-selected="true">Resum i estrelles</button>
+  <button role="tab" type="button" id="tb-graf" aria-controls="tp-graf" aria-selected="false" tabindex="-1">Gràfics</button>
   <button role="tab" type="button" id="tb-apr" aria-controls="tp-apr" aria-selected="false" tabindex="-1">Aprenentatge</button>
   <button role="tab" type="button" id="tb-ses" aria-controls="tp-ses" aria-selected="false" tabindex="-1">Sessions i benestar</button>
   <button role="tab" type="button" id="tb-nuv" aria-controls="tp-nuv" aria-selected="false" tabindex="-1">Núvol i gestió</button></div>
@@ -1799,6 +1800,7 @@ function detall(k,manté){k=String(k||"").trim().toLowerCase();
    ${card("fitxaEst","c-6","estrella","D'on surten les estrelles","Desglossament per món segons les activitats registrades en aquest període.",blocEstrelles(n))}
    ${tempsH?card("fitxaTemps","c-12","rellotge","Temps per tipus d'activitat","Temps dedicat a fitxes, targetes, tests, jocs, exàmens i preguntes obertes en el període.",tempsH):""}
   </div></div></section>
+ <section role="tabpanel" id="tp-graf" aria-labelledby="tb-graf" hidden></section>
  <section role="tabpanel" id="tp-apr" aria-labelledby="tb-apr" hidden></section>
  <section role="tabpanel" id="tp-ses" aria-labelledby="tb-ses" hidden></section>
  <section role="tabpanel" id="tp-nuv" aria-labelledby="tb-nuv" hidden><div class="pila">
@@ -1820,7 +1822,7 @@ function detall(k,manté){k=String(k||"").trim().toLowerCase();
  const fcf=$("#fCopFes");if(fcf)fcf.onclick=fesCopia;
  const tabs=$$("#contingut .pestanyes [role=tab]"),obre=(t,focus)=>{tabs.forEach(x=>{const s=x===t;x.setAttribute("aria-selected",s);x.tabIndex=s?0:-1;$("#"+x.getAttribute("aria-controls")).hidden=!s});
   PEST={k,id:t.id};TAB=t.id;escriuUrl(false);if(focus!==false)t.focus();
-  if(t.id==="tb-apr")pintaFitxaApr(n,ls);else if(t.id==="tb-ses")pintaFitxaSes(n,ls);else if(t.id==="tb-nuv")pintaNuvol(n)};
+  if(t.id==="tb-graf")pintaFitxaGraf(n,ls);else if(t.id==="tb-apr")pintaFitxaApr(n,ls);else if(t.id==="tb-ses")pintaFitxaSes(n,ls);else if(t.id==="tb-nuv")pintaNuvol(n)};
  tabs.forEach((t,i)=>{t.onclick=()=>obre(t);t.onkeydown=e=>{const m={ArrowRight:1,ArrowLeft:-1}[e.key];if(m){e.preventDefault();obre(tabs[(i+m+tabs.length)%tabs.length])}else if(e.key==="Home"){e.preventDefault();obre(tabs[0])}else if(e.key==="End"){e.preventDefault();obre(tabs[tabs.length-1])}}});
  const tabIni=FITXA_TABS[TAB]||(manté&&PEST?PEST.id:"tb-resum");
  if(tabIni!=="tb-resum"){const t=$("#"+tabIni);if(t)obre(t,false)}else{PEST={k,id:"tb-resum"};TAB="tb-resum"}
@@ -1864,6 +1866,106 @@ function faprDe(n){
  }
  return FAPR.p;
 }
+const FG={trim:0,assig:"",gran:"dia"};
+async function pintaFitxaGraf(n,ls,forca){
+ const tp=$("#tp-graf");if(!tp)return;
+ if(!forca&&tp.dataset.estat==="fet"&&tp.dataset.k===n.k)return;
+ tp.dataset.estat="carrega";tp.dataset.k=n.k;
+ const tk=TOK,kNen=n.k,nomNen=n.nom;
+ const monsAll=Object.keys(ASSIGS);
+ const monsT=FG.trim?monsAll.filter(id=>(+TRIM_MON[id]||1)===FG.trim):monsAll;
+ if(FG.assig&&!monsT.includes(FG.assig))FG.assig="";
+ const bar=`<div class="ag-bar" role="region" aria-label="Filtres de gràfics del nen">
+  <div class="ag-grp"><span class="ag-lbl">Trimestre</span><div class="ag-seg" role="group" aria-label="Trimestre">
+   ${[[0,"Tots"],[1,"1r T"],[2,"2n T"],[3,"3r T"]].map(([v,t])=>`<button type="button" data-fg-trim="${v}" aria-pressed="${FG.trim===v}">${t}</button>`).join("")}
+  </div></div>
+  <div class="ag-grp"><label class="ag-lbl" for="fgMon">Món</label><select id="fgMon"><option value="">Tots els mons</option>${monsT.map(id=>`<option value="${esc(id)}"${FG.assig===id?" selected":""}>${esc(nomAssig(id))}</option>`).join("")}</select></div>
+  <div class="ag-grp"><span class="ag-lbl">Vista</span><div class="ag-seg" role="group" aria-label="Granularitat">
+   <button type="button" data-fg-gran="dia" aria-pressed="${FG.gran==="dia"}">Per dia</button>
+   <button type="button" data-fg-gran="setmana" aria-pressed="${FG.gran==="setmana"}">Per setmana</button>
+  </div></div>
+ </div>`;
+ tp.innerHTML=`<div class="pila">${bar}<div id="fgKpis">${esqKpis(4)}</div>
+  <div class="graella" id="fgGrafs">
+   ${card("fgActCard","c-12","activitat",`Activitat d'estudi · ${nomNen}`,"Temps d'estudi registrat d'aquest alumne per dia o per setmana en el període seleccionat.",`<div class="cv" id="fgActWrap"><canvas id="fgAct" aria-label="Gràfic d'activitat de l'alumne" role="img"></canvas></div>`)}
+   ${card("fgEvoCard","c-12","puja",`Evolució de les notes · ${nomNen}`,"Resultats de tests i exàmens d'aquest alumne al llarg del temps.",`<div id="fgEvoBox"><div class="esq esq-g"></div></div>`,`<button class="btn sec petit" type="button" data-evo-amp="fgEvo" hidden>${ic("amplia")}<span>Amplia</span></button>`)}
+   ${card("fgCalCard","c-6","rellotge","Quan estudia","Franges horàries i dies de la setmana amb més activitat d'aquest alumne.",`<div id="fgCal" aria-busy="true"><div class="esq esq-g"></div></div>`,`<span class="ag-pic" id="fgCalPic" hidden></span>`)}
+   ${card("fgFntCard","c-6","estrella","Estrelles per origen","D'on surten les estrelles d'aquest alumne al llarg del període.",`<div id="fgFnt" aria-busy="true"><div class="esq esq-g"></div></div>`)}
+  </div></div>`;
+ tp.querySelectorAll("[data-fg-trim]").forEach(b=>b.onclick=()=>{FG.trim=+b.dataset.fgTrim;FG.assig="";pintaFitxaGraf(n,ls,true)});
+ const selM=$("#fgMon");if(selM)selM.onchange=e=>{FG.assig=e.target.value;pintaFitxaGraf(n,ls,true)};
+ tp.querySelectorAll("[data-fg-gran]").forEach(b=>b.onclick=()=>{FG.gran=b.dataset.fgGran;pintaFitxaGraf(n,ls,true)});
+ const assigRpc=FG.assig||(FG.trim&&monsT.length===1?monsT[0]:null);
+ const p=PERIODE[DIES]||"7d";
+ try{
+  const [actRaw,calorRaw,evoRaw,fonts]=await Promise.all([
+   rpcT("bn_admin_activitat",{p_assig:assigRpc,p_nom:nomNen}),
+   rpcT("bn_admin_calor",{p_assig:assigRpc,p_nom:nomNen}),
+   rpcT("bn_admin_evolucio",{p_assig:assigRpc,p_nom:nomNen}),
+   rpcR("bn_admin_fonts_dia",{p_periode:p,p_assig:assigRpc,p_nom:nomNen}).catch(err=>({__err:err}))
+  ]);
+  if(tk!==TOK||FITXA!==kNen||!$("#fgKpis"))return;
+  const act=(Array.isArray(actRaw)?actRaw:[]).filter(a=>String(a&&a.nom||"").trim().toLowerCase()===kNen);
+  const evo=(Array.isArray(evoRaw)?evoRaw:[]).filter(e=>String(e&&e.nom||"").trim().toLowerCase()===kNen);
+  const calor=Array.isArray(calorRaw)?calorRaw:[];
+  const totMin=act.reduce((s,a)=>s+(+a.minuts||0),0);
+  const dies=new Set(act.map(a=>agClauDia(a.dia))).size;
+  const notes=evo.filter(e=>e&&e.pc!=null&&Number.isFinite(+e.pc)).map(e=>+e.pc);
+  const mitjNota=notes.length?Math.round(notes.reduce((s,v)=>s+v,0)/notes.length):null;
+  const pcAprov=notes.length?Math.round(notes.filter(v=>v>=70).length*100/notes.length):null;
+  let estTot=0,topF="";
+  if(fonts&&!fonts.__err){const D=dadesCombos(fonts);estTot=D.totAll||0;const ks=Object.keys(D.tot).sort((a,b)=>D.tot[b]-D.tot[a]);if(ks.length&&estTot)topF=`Top: ${nomF(ks[0])} (${Math.round(D.tot[ks[0]]*100/estTot)}%)`}
+  $("#fgKpis").innerHTML=filaKpis([
+   {t:"Temps d'estudi",v:fmtM(totMin),sub:dies?`${fmtM(totMin/dies)}/dia actiu`:"Sense dies actius"},
+   {t:"Dies actius",v:fmtD(dies),sub:pl(n.ses.size,"sessió","sessions")},
+   {t:"Nota mitjana",v:mitjNota!=null?`${mitjNota}%`:"—",sub:pcAprov!=null?`${pcAprov}% aprovats · ${pl(notes.length,"prova","proves")}`:"Sense tests al període"},
+   {t:"Estrelles guanyades",v:estTot?`${fmtD(estTot)} ⭐`:"—",sub:topF||"Sense estrelles registrades"}
+  ],4);
+  // 1) Activitat individual
+  const perB={};act.forEach(a=>{const b=FG.gran==="setmana"?agSetmanaDe(agClauDia(a.dia)):agClauDia(a.dia);perB[b]=(perB[b]||0)+(+a.minuts||0)});
+  const claus=Object.keys(perB).sort();
+  if(!claus.length){destrueixG("fgAct");$("#fgActWrap").innerHTML=buit("calendari","Sense activitat d'aquest alumne amb els filtres actuals.")}
+  else{
+   const o=GOPC();o.scales.x.grid={display:false};o.scales.y.ticks=Object.assign(o.scales.y.ticks||{},{callback:v=>fmtM(v)});o.scales.y.title={display:true,text:"temps",color:cssV("--muted")};
+   o.plugins={legend:{display:false},tooltip:{callbacks:{label:it=>`Temps d'estudi: ${fmtM(it.raw)}`}}};
+   nouG("fgAct",{type:"bar",data:{labels:claus.map(b=>agEtiq(b,FG.gran)),datasets:[{label:nomNen,backgroundColor:"rgba(37,99,235,.82)",hoverBackgroundColor:"#2563eb",borderRadius:5,maxBarThickness:36,data:claus.map(b=>Math.round(perB[b]))}]},options:o});
+  }
+  // 2) Evolució de notes individual
+  gEvolucio(evo,"fgEvo",{gran:FG.gran,sel:[kNen],titol:`Evolució de les notes · ${nomNen}${FG.assig?` (${nomAssig(FG.assig)})`:""}`});
+  // 3) Mapa de calor individual
+  const calEl=$("#fgCal");if(calEl){
+   calEl.removeAttribute("aria-busy");
+   const D=["dl","dt","dc","dj","dv","ds","dg"],totC=calor.reduce((s,c)=>s+(+c.minuts||0)+(+c.accions||0),0),mxC=Math.max(1,...calor.map(c=>(+c.minuts||0)+(+c.accions||0)));
+   let pic=null;calor.forEach(c=>{const v=(+c.minuts||0)+(+c.accions||0);if(!pic||v>pic.v)pic={dw:c.dw,h:c.h,v}});
+   const pEl=$("#fgCalPic");if(pEl){if(pic&&pic.v>0){pEl.hidden=false;pEl.textContent=`🔥 Pic: ${D[pic.dw-1]} ${pic.h}h`}else pEl.hidden=true}
+   if(!totC){calEl.innerHTML=buit("rellotge","Sense activitat horària en aquest període.")}
+   else{
+    let h=`<div class="calor-w"><div class="calor" role="img" aria-label="Mapa de calor horari de l'alumne"><span></span>${[...Array(24)].map((_,i)=>`<span class="${i%6?"h3":""}">${i%3?"":i}</span>`).join("")}`;
+    [1,2,3,4,5,6,7].forEach(dw=>{h+=`<span class="dw">${D[dw-1]}</span>`;for(let hh=0;hh<24;hh++){const c=calor.find(x=>x.dw===dw&&x.h===hh),v=c?(+c.minuts||0)+(+c.accions||0):0;
+     h+=`<i title="${D[dw-1]} ${hh}:00–${hh+1}:00 · ${c?`${fmtM(c.minuts)} · ${c.accions} accions`:"sense activitat"}" style="${v?`background:rgba(var(--heat),${(.16+.84*v/mxC).toFixed(2)})`:""}"></i>`}});
+    calEl.innerHTML=h+`</div></div>`;
+   }
+  }
+  // 4) Estrelles per origen
+  const fEl=$("#fgFnt");if(fEl){
+   fEl.removeAttribute("aria-busy");
+   if(!fonts||fonts.__err){fEl.innerHTML=buit("estrella","Sense dades d'orígens d'estrelles en aquest període.")}
+   else{
+    const D0=dadesCombos(fonts);
+    if(!D0.totAll){fEl.innerHTML=buit("estrella","Cap estrella nova amb origen registrat en aquest període.")}
+    else{
+     const ks=Object.keys(D0.tot).sort((a,b)=>D0.tot[b]-D0.tot[a]),mxF=Math.max(1,...ks.map(k=>D0.tot[k]));
+     fEl.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;margin:0 0 8px;font-size:12.5px"><span class="muted">${pl(D0.dies.length,"dia","dies")} amb estrelles</span><b>${fmtD(D0.totAll)} ⭐</b></div>`+
+      ks.map(k=>`<div class="fest"><span>${ic(icF(k))}${esc(nomF(k))} <span class="muted">${Math.round(D0.tot[k]*100/D0.totAll)}%</span></span><div class="bfe"><i style="width:${Math.round(D0.tot[k]*100/mxF)}%;background:${colF(k)}"></i></div><b>${D0.tot[k]}</b></div>`).join("");
+    }
+   }
+  }
+  tp.dataset.estat="fet";
+ }catch(e){
+  if(tk!==TOK||!$("#fgGrafs"))return;
+  $("#fgGrafs").innerHTML=`<div class="c-12">${avisErr(`No s'han pogut carregar els gràfics (${e}).`)}</div>`;
+ }
+}
 async function pintaFitxaApr(n,ls){
  const tp=$("#tp-apr");if(!tp||tp.dataset.estat)return;
  tp.dataset.estat="carrega";
@@ -1898,7 +2000,7 @@ function pintaDominiNen(el,dom){
   {k:"estOrd",t:"Estat",cls:"nw",v:r=>r.estOrd,h:r=>r.est==="aprovat"?pillEstat("be","Aprovat"):r.est==="suspes"?pillEstat("malament","Per millorar"):r.est==="fitxa"?`<span class="pill neutre">Només estudiat</span>`:`<span class="muted">Sense obrir</span>`},
   {k:"millor",t:"Millor",num:true,h:r=>r.millor==null?`<span class="muted">—</span>`:`<span class="dm-c ${bandPc(r.millor)}">${r.millor}%</span>`},
   {k:"intents",t:"Intents",num:true,h:r=>r.intents||`<span class="muted">0</span>`},
-  {k:"det",t:"Estudi i valoració",ord:false,h:r=>{const ps=[r.ultima!=null&&r.intents>1?`última ${r.ultima}%`:"",r.seg?`${Math.max(1,Math.round(r.seg/60))} min estudi`:"",r.val?`diu «${esc(r.val)}»`:""].filter(Boolean);return ps.length?`<span class="muted">${ps.join(" · ")}</span>`:`<span class="muted">—</span>`}}
+  {k:"det",t:"Estudi i valoració",ord:false,h:r=>{const ps=[r.ultima!=null&&r.intents>1?`última ${r.ultima}%`:"",r.seg?`${fmtM(Math.max(1,Math.round(r.seg/60)))} estudi`:"",r.val?`diu «${esc(r.val)}»`:""].filter(Boolean);return ps.length?`<span class="muted">${ps.join(" · ")}</span>`:`<span class="muted">—</span>`}}
  ];
  el.innerHTML=PL.eines()+assigs.map((a,i)=>{
   const ds=dom.filter(x=>x.assig===a),temes=temesDe(a),tot={aprovat:0,suspes:0,fitxa:0,no:0};
@@ -2359,7 +2461,7 @@ function generaInformeNenMd(D){
  else if(!A.domMons.length)L.push(`_Cap activitat de temes en aquest període._\n`);
  else A.domMons.forEach(m=>{
   L.push(`#### ${m.nom} — ${m.aprovats}/${m.total} temes aprovats (${m.pct}%)${m.suspesos?` · ${m.suspesos} per millorar`:""}`);
-  L.push(mdTbl(["Tema","Estat","Millor","Intents","Última","Estudi","Valoració"],m.rows.map(r=>[r.tit,r.estTxt,r.millor!=null?`${r.millor}%`:"—",r.intents,r.ultima!=null?`${r.ultima}%`:"—",r.minEstudi?`${r.minEstudi} min`:"—",r.val||"—"])));
+  L.push(mdTbl(["Tema","Estat","Millor","Intents","Última","Estudi","Valoració"],m.rows.map(r=>[r.tit,r.estTxt,r.millor!=null?`${r.millor}%`:"—",r.intents,r.ultima!=null?`${r.ultima}%`:"—",r.minEstudi?fmtM(r.minEstudi):"—",r.val||"—"])));
  });
  L.push(`### Preguntes més fallades`);
  if(A.fallErr)L.push(`_No s'han pogut carregar les preguntes fallades (${A.fallErr})._\n`);
@@ -4719,7 +4821,7 @@ function pintaAgKpis(act,evo,fonts){
  let estTot=0,topF="";
  if(fonts&&!fonts.__err){const D=dadesCombos(fonts);estTot=D.totAll||0;const ks=Object.keys(D.tot).sort((a,b)=>D.tot[b]-D.tot[a]);if(ks.length&&estTot)topF=`Top: ${nomF(ks[0])} (${Math.round(D.tot[ks[0]]*100/estTot)}%)`}
  el.innerHTML=filaKpis([
-  {t:"Temps d'estudi",v:`${fmtD(Math.round(totMin))} min`,sub:dies?`${fmtD(Math.round(totMin/dies))} min/dia actiu · ${pl(dies,"dia","dies")}`:"Sense dies actius"},
+  {t:"Temps d'estudi",v:fmtM(totMin),sub:dies?`${fmtM(totMin/dies)}/dia actiu · ${pl(dies,"dia","dies")}`:"Sense dies actius"},
   {t:"Alumnes actius",v:fmtD(nensUnics),sub:dies?`Mitjana ${fmtD(mitjActius)} alumnes/dia`:"Sense activitat"},
   {t:"Nota mitjana",v:mitjNota!=null?`${mitjNota}%`:"—",sub:pcAprov!=null?`${pcAprov}% aprovats (≥70%) · ${pl(notes.length,"prova","proves")}`:"Sense tests al període"},
   {t:"Estrelles guanyades",v:estTot?`${fmtD(estTot)} ⭐`:"—",sub:topF||"Sense estrelles registrades"}
@@ -4749,15 +4851,16 @@ function gActivitat(act,opts={}){
  const labels=claus.map(b=>agEtiq(b,gran)),o=GOPC();
  o.scales.x.grid={display:false};o.interaction={mode:"index",intersect:false};
  if(mode==="total"){
-  o.scales.y.title={display:true,text:"minuts",color:cssV("--muted")};
+  o.scales.y.ticks=Object.assign(o.scales.y.ticks||{},{callback:v=>fmtM(v)});
+  o.scales.y.title={display:true,text:"temps",color:cssV("--muted")};
   o.scales.y1={position:"right",beginAtZero:true,grid:{drawOnChartArea:false},ticks:{color:cssV("--muted"),precision:0},title:{display:true,text:"alumnes actius",color:cssV("--muted")}};
   o.plugins={legend:{display:true,labels:{color:cssV("--text"),usePointStyle:true,boxWidth:8}},tooltip:{callbacks:{
-   label:it=>it.dataset.yAxisID==="y1"?`${it.dataset.label}: ${it.raw} alumnes`:`${it.dataset.label}: ${fmtD(Math.round(it.raw))} min`,
+   label:it=>it.dataset.yAxisID==="y1"?`${it.dataset.label}: ${it.raw} alumnes`:`${it.dataset.label}: ${fmtM(it.raw)}`,
    afterBody:its=>{const idx=its[0]&&its[0].dataIndex,b=claus[idx],obj=perB[b];if(!obj)return"";
-    const top=Object.entries(obj.nens).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([k,v])=>`${AG_CACHE.noms.get(k)||k} (${Math.round(v)}m)`);
+    const top=Object.entries(obj.nens).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([k,v])=>`${AG_CACHE.noms.get(k)||k} (${fmtM(v)})`);
     return top.length?`Top: ${top.join(" · ")}`:""}}}};
   nouG("gAct",{type:"bar",data:{labels,datasets:[
-   {type:"bar",label:"Minuts totals",backgroundColor:"rgba(37,99,235,.78)",hoverBackgroundColor:"#2563eb",borderRadius:5,maxBarThickness:36,data:claus.map(b=>Math.round(perB[b].tot))},
+   {type:"bar",label:"Temps d'estudi",backgroundColor:"rgba(37,99,235,.78)",hoverBackgroundColor:"#2563eb",borderRadius:5,maxBarThickness:36,data:claus.map(b=>Math.round(perB[b].tot))},
    {type:"line",label:"Alumnes actius",yAxisID:"y1",borderColor:"#ea580c",backgroundColor:"#ea580c",tension:.28,borderWidth:2.4,pointRadius:3,pointHoverRadius:5,data:claus.map(b=>Object.keys(perB[b].nens).length)}
   ]},options:o});
   return;
@@ -4768,8 +4871,8 @@ function gActivitat(act,opts={}){
  if(mode==="top5"&&Object.keys(nomsTot).length>5){
   datasets.push({label:"Altres",backgroundColor:AG_ALTRE,borderRadius:4,maxBarThickness:34,data:claus.map(b=>Math.round(Object.entries(perB[b].nens).filter(([k])=>!triatSet.has(k)).reduce((s,[,v])=>s+v,0)))});
  }
- o.scales.x.stacked=(mode==="top5");o.scales.y.stacked=(mode==="top5");o.scales.y.title={display:true,text:"minuts",color:cssV("--muted")};
- o.plugins={legend:{display:true,labels:{color:cssV("--text"),usePointStyle:true,boxWidth:8}},tooltip:{filter:it=>it.raw>0,callbacks:{label:it=>`${it.dataset.label}: ${fmtD(it.raw)} min`,footer:its=>its.length>1?`Total: ${fmtD(its.reduce((s,i)=>s+i.raw,0))} min`:""}}};
+ o.scales.x.stacked=(mode==="top5");o.scales.y.stacked=(mode==="top5");o.scales.y.ticks=Object.assign(o.scales.y.ticks||{},{callback:v=>fmtM(v)});o.scales.y.title={display:true,text:"temps",color:cssV("--muted")};
+ o.plugins={legend:{display:true,labels:{color:cssV("--text"),usePointStyle:true,boxWidth:8}},tooltip:{filter:it=>it.raw>0,callbacks:{label:it=>`${it.dataset.label}: ${fmtM(it.raw)}`,footer:its=>its.length>1?`Total: ${fmtM(its.reduce((s,i)=>s+i.raw,0))}`:""}}};
  nouG("gAct",{type:"bar",data:{labels,datasets},options:o});
 }
 function tCalor(cal,opts={}){
@@ -4781,7 +4884,7 @@ function tCalor(cal,opts={}){
  if(pEl){if(pic&&pic.v>0){pEl.hidden=false;pEl.textContent=`🔥 Pic: ${D[pic.dw-1]} ${pic.h}h`}else pEl.hidden=true}
  let h=`<div class="calor-w"><div class="calor" role="img" aria-label="Mapa de calor de l'activitat per hora i dia"><span></span>${[...Array(24)].map((_,i)=>`<span class="${i%6?"h3":""}">${i%3?"":i}</span>`).join("")}`;
  diesIdx.forEach(dw=>{h+=`<span class="dw">${D[dw-1]}</span>`;for(let hh=0;hh<24;hh++){const c=filt.find(x=>x.dw===dw&&x.h===hh),v=c?(+c.minuts||0)+(+c.accions||0):0,pc=tot?Math.round(v*1000/tot)/10:0;
-  h+=`<i title="${D[dw-1]} ${hh}:00–${hh+1}:00 · ${c?`${c.minuts} min · ${c.accions} accions · ${c.nens} nens (${fmtD(pc)}%)`:"sense activitat"}" style="${v?`background:rgba(var(--heat),${(.14+.86*v/mx).toFixed(2)})`:""}"></i>`}});
+  h+=`<i title="${D[dw-1]} ${hh}:00–${hh+1}:00 · ${c?`${fmtM(c.minuts)} · ${c.accions} accions · ${c.nens} nens (${fmtD(pc)}%)`:"sense activitat"}" style="${v?`background:rgba(var(--heat),${(.14+.86*v/mx).toFixed(2)})`:""}"></i>`}});
  $("#tCal").innerHTML=h+`</div></div><div class="llegenda"><span>0</span><span class="esc" aria-hidden="true"></span><span>${fmtD(Math.round(mx))} (pic d'activitat/hora)</span></div>`;
 }
 const EVO_STAT={};let EVO_ORIG=null,EVO_FO=null;
@@ -4885,9 +4988,10 @@ function tConstancia(act,evo=[],opts={}){
     <button type="button" data-cst-t="tots" aria-pressed="${AG.cstTab==="tots"}">Tots (${tots.length})</button>
     <button type="button" data-cst-t="vigila" aria-pressed="${AG.cstTab==="vigila"}">A vigilar (${vig.length})</button>
    </div><input type="search" class="ag-cst-q" id="agCstQ" value="${esc(AG.cstQ)}" placeholder="Cerca alumne…" aria-label="Cerca alumne a constància"></div>
-   <div class="ag-cst-ll">${L.length?L.map(x=>`<div class="cst ag-clic${selSet.has(x.k)?" on":""}" data-cst-k="${esc(x.k)}" title="${esc(x.nom)} · ${pl(x.dies,"dia","dies")} · ${x.min} min (${x.md} min/dia)${x.ratxa>1?` · ratxa ${x.ratxa} dies`:""} — Toca per filtrar"><span class="nen">${avatar(x.nom,"p")}<span>${esc(x.nom)}</span></span><div class="bfe"><i style="width:${Math.round(x.dies*100/mx)}%;background:${selSet.has(x.k)?"#2563eb":x.ratxa>=3?"#16a34a":x.dies<=2?"#d97706":"#64748b"}"></i></div><span class="r">${x.dies}d · ${x.min}m${x.ratxa>1?` · ${ic("foc")}${x.ratxa}`:""}</span></div>`).join(""):buit("foc","Cap alumne en aquesta vista.")}</div>`;
+   <div class="ag-cst-ll">${L.length?L.map(x=>`<div class="cst ag-clic${selSet.has(x.k)?" on":""}" data-cst-k="${esc(x.k)}" title="${esc(x.nom)} · ${pl(x.dies,"dia","dies")} · ${fmtM(x.min)} (${fmtM(x.md)}/dia)${x.ratxa>1?` · ratxa ${x.ratxa} dies`:""} — Toca per filtrar"><span class="nen">${avatar(x.nom,"p")}<span>${esc(x.nom)}</span></span><div class="bfe"><i style="width:${Math.round(x.dies*100/mx)}%;background:${selSet.has(x.k)?"#2563eb":x.ratxa>=3?"#16a34a":x.dies<=2?"#d97706":"#64748b"}"></i></div><span class="r">${x.dies}d · ${fmtM(x.min)}${x.ratxa>1?` · ${ic("foc")}${x.ratxa}`:""} <button type="button" class="btn sec petit" data-cst-graf="${esc(x.k)}" title="Obre els gràfics d'${esc(x.nom)}" style="padding:2px 6px;min-height:22px;font-size:11px;margin-left:4px">📈</button></span></div>`).join(""):buit("foc","Cap alumne en aquesta vista.")}</div>`;
   el.querySelectorAll("[data-cst-t]").forEach(b=>b.onclick=()=>{AG.cstTab=b.dataset.cstT;pinta()});
   const inp=$("#agCstQ");if(inp)inp.oninput=e=>{AG.cstQ=e.target.value;const pos=inp.selectionStart;pinta();const n2=$("#agCstQ");if(n2){n2.focus();try{n2.setSelectionRange(pos,pos)}catch(_){}}};
+  el.querySelectorAll("[data-cst-graf]").forEach(b=>b.onclick=e=>{e.stopPropagation();obreFitxaNen(b.dataset.cstGraf,"grafics")});
   el.querySelectorAll("[data-cst-k]").forEach(row=>row.onclick=()=>{if(opts.onToggle)opts.onToggle(row.dataset.cstK)});
  };
  pinta();
