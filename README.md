@@ -1,6 +1,6 @@
 # ⭐ Bona Nota · Estudia jugant (1r ESO)
 
-**Web:** https://bonanota.net · **Versió:** 2.89.0 ([historial de canvis](CHANGELOG.md))
+**Web:** https://bonanota.net · **Versió:** 2.89.1 ([historial de canvis](CHANGELOG.md))
 
 Bona Nota és una web per **repassar els temes de 1r d'ESO jugant**. Cada tema és un «món» amb fitxes, targetes, tests, jocs i preguntes d'examen.
 Els nens hi guanyen estrelles, pugen de nivell i competeixen en un rànquing.
@@ -839,7 +839,7 @@ Dins dels mons ja no hi ha cap botó per esborrar el progrés: només es pot fer
 
 ### 💾 Còpies de seguretat
 
-`admin/` → **⚙ Configuració → Còpies** (`?v=config&tab=copies`, `supabase/bn_copies.sql`, ja executat al projecte «bonanota»):
+`admin/` → **Còpies** al menú principal (`?v=copies`, amb redirecció automàtica des de `?v=config&tab=copies`; `supabase/bn_copies.sql`, ja executat al projecte «bonanota»):
 - Cada còpia guarda el registre, els perfils (PIN xifrat), el progrés al núvol, els noms amagats, la configuració, els reinicis i les taules del xat (`xat_frases`, `xat_peces`, `xat_msg`, `xat_vots` i `xat_silenci`). **No** guarda els administradors.
 - Es fan soles **cada nit a les 3:00** (pg_cron `bn-copia-diaria`) i **just abans d'esborrar o canviar** dades des de l'admin (triggers `bn_copia_abans`); també amb el botó «Fes una còpia ara».
 - Les còpies es guarden a la taula privada `bn_priv.copies` de Supabase (comprimides amb TOAST). La pestanya mostra **4 KPIs d'espai real** (`MB` a disc, `MB` JSON, total de còpies i ús de la BD respecte als `500 MB` amb barra semàfor).
