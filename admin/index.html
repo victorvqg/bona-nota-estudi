@@ -705,8 +705,8 @@ tr.ll-off td:first-child,tr.ll-off .ll-nums{opacity:.55}
  .log-lin{display:flex;flex-wrap:wrap;gap:5px 8px;padding:8px 0}.log-lin .log-d{flex:1 1 100%}
  .pestanyes button{padding:8px 10px;font-size:13px}
  .calor{min-width:0;grid-template-columns:22px repeat(24,minmax(0,1fr));gap:2px}.calor .h3{visibility:hidden}
- .nav-inf{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card);border-top:1px solid var(--border);padding:4px 2px calc(4px + env(safe-area-inset-bottom,0px));box-shadow:0 -2px 10px rgba(15,23,42,.06)}
- .nav-inf button{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:5px 1px;border-radius:var(--r1);color:var(--muted);font-size:10px;font-weight:600;line-height:1.15;min-width:0;text-align:center}
+ .nav-inf{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card);border-top:1px solid var(--border);padding:4px 2px calc(4px + env(safe-area-inset-bottom,0px));box-shadow:0 -2px 10px rgba(15,23,42,.06)}
+ .nav-inf button{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:5px 1px;border-radius:var(--r1);color:var(--muted);font-size:9.5px;font-weight:600;line-height:1.15;min-width:0;text-align:center}
  .nav-inf button .ic{width:18px;height:18px}
  .nav-inf button span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
  .nav-inf button[aria-current="page"]{color:var(--primary);background:var(--primary-soft)}
@@ -832,7 +832,7 @@ tr.ll-off td:first-child,tr.ll-off .ll-nums{opacity:.55}
 <script>
 // ====================== CONFIGURACIÓ ======================
 const DEMO=/[?&]demo\b/.test(location.search);
-const VERSIO_ADMIN="2.89.0";
+const VERSIO_ADMIN="2.89.1";
 window.addEventListener("error",e=>{const b=document.getElementById("errG");if(b){b.style.display="flex";b.textContent="⚠ Error del tauler (envia-ho a Claude): "+(e.message||e)+(e.lineno?" · línia "+e.lineno:"")}});
 window.addEventListener("unhandledrejection",e=>{const b=document.getElementById("errG");if(b){b.style.display="flex";b.textContent="⚠ Error del tauler (envia-ho a Claude): "+((e.reason&&e.reason.message)||e.reason)}});
 // a localhost, fora el service worker d'abans (si n'hi havia un de vell, podia deixar /admin en blanc)
@@ -1109,7 +1109,7 @@ async function carrega(){
 // Torna a carregar les dades i repinta la vista SENSE pantallasso (repintaSuau): el contingut vell es queda a la vista fins que el nou és a punt.
 // Ja no es crida sol: el criden «Mostra-les» (novetats), «Actualitza» i les proves (window.bnAdminAutoRefresca). L'automàtic és comprovaNovetats.
 async function refrescaAuto(forcat=false){
- if(!CRED||DEMO||$("#shell").hidden||VISTA==="config"||AUTO_CURS)return false;
+ if(!CRED||DEMO||$("#shell").hidden||VISTA==="config"||VISTA==="copies"||AUTO_CURS)return false;
  if(!forcat&&(document.visibilityState==="hidden"||($("#dlg")&&$("#dlg").open)||($("#evoDlg")&&$("#evoDlg").open)||!$("#panell").hidden))return false;
  const ae=document.activeElement;
  if(!forcat&&ae&&ae.matches&&ae.matches("#contingut input:not(.tb-q):not(#fLogQ),#contingut textarea,#contingut select"))return false;
@@ -1201,8 +1201,8 @@ window.bnAdminAvisVersio=avisVersioNova;
 
 // ====================== MENÚ, GESTOR D'ADREÇA WEB I CAPÇALERA ======================
 // «sessions» es diu Activitat (fase 3 del pla de l'admin) però conserva l'id a l'adreça (?v=sessions) perquè els enllaços vells funcionin
-const MENU=[["inici","Inici","inici"],["control","Control ràpid","ajust","Control"],["nens","Nens","nens"],["mons","Mons","llibre"],["sessions","Activitat","sessions"],["ranquing","Rànquing","trofeu"],["xat","Xat","xat"],["bustia","Bústia","correu"]];
-const VISTES_OK=new Set(["inici","control","nens","mons","sessions","ranquing","xat","bustia","config"]);
+const MENU=[["inici","Inici","inici"],["control","Control ràpid","ajust","Control"],["nens","Nens","nens"],["mons","Mons","llibre"],["sessions","Activitat","sessions"],["ranquing","Rànquing","trofeu"],["xat","Xat","xat"],["bustia","Bústia","correu"],["copies","Còpies","copies"]];
+const VISTES_OK=new Set(["inici","control","nens","mons","sessions","ranquing","xat","bustia","copies","config"]);
 const PERIODES=[[1,"Avui","avui"],[7,"7 dies","7d"],[30,"30 dies","30d"],[365,"Curs","curs"]];
 const DIES_DE_P={avui:1,"7d":7,"30d":30,curs:365};
 const P_DE_DIES={1:"avui",7:"7d",30:"30d",365:"curs"};
@@ -1219,6 +1219,7 @@ function llegeixUrl(){
  let v=(sp.get("v")||"").trim().toLowerCase(),id=(sp.get("id")||"").trim()||null,tab=(sp.get("tab")||"").trim().toLowerCase()||null;
  if(v==="fitxa"&&id){v="nens"}
  if(v==="ranquing"&&tab==="xat"){v="xat";tab=null} // adreces velles: el xat era una pestanya de Rànquing
+ if(v==="config"&&tab==="copies"){v="copies";tab=null} // adreces velles: les còpies eren una pestanya de Configuració
  if(!VISTES_OK.has(v))v="inici";
  if(v==="mons"&&id)id=normMonId(id);
  VISTA=v;ELEM=id;FITXA=v==="nens"&&id?id:null;
@@ -1283,7 +1284,7 @@ function marcaMenu(){
  const v=VISTA;
  $$("#nav .nav-b,#navInf button").forEach(b=>{if(b.dataset.v===v)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
  const bc=$("#btConfig");if(bc){if(v==="config")bc.setAttribute("aria-current","page");else bc.removeAttribute("aria-current")}
- const pw=$("#periodeWrap");if(pw)pw.hidden=v==="config"||v==="control"||v==="bustia";
+ const pw=$("#periodeWrap");if(pw)pw.hidden=v==="config"||v==="control"||v==="bustia"||v==="copies";
  $$("#periode button").forEach(x=>x.setAttribute("aria-pressed",+x.dataset.d===DIES));
  marcaHora();
 }
@@ -1332,12 +1333,13 @@ const LF=()=>LOGS.filter(l=>(!TF.assig||l.assig===TF.assig)&&(!TF.nom||clauNen(l
 async function pinta(){
  GRAF.forEach(g=>g.destroy());GRAF=[];temaGrafics();
  marcaMenu();
- const titols={inici:"Inici",control:"Control ràpid",nens:ELEM?"Fitxa del nen":"Nens",mons:ELEM?"Fitxa del món":"Mons",sessions:"Activitat",ranquing:"Rànquing",xat:"Xat",bustia:"Bústia",config:"Configuració"};
+ const titols={inici:"Inici",control:"Control ràpid",nens:ELEM?"Fitxa del nen":"Nens",mons:ELEM?"Fitxa del món":"Mons",sessions:"Activitat",ranquing:"Rànquing",xat:"Xat",bustia:"Bústia",copies:"Còpies",config:"Configuració"};
  $("#titol").textContent=titols[VISTA]||"Inici";
  const c=$("#contingut");
  if(VISTA==="inici")return vistaInici(c);
  if(VISTA==="control")return vistaControl(c);
  if(VISTA==="config")return vistaConfig(c);
+ if(VISTA==="copies")return vistaCopies(c);
  if(VISTA==="nens"&&ELEM){if(LOGS_DIES!==DIES)c.innerHTML=esqTaula();try{await asseguraLogs()}catch(e){}detall(ELEM,true);return}
  if(VISTA==="nens")return vistaNensSeccio(c);
  if(VISTA==="mons"&&ELEM)return detallMon(c,ELEM);
@@ -1502,7 +1504,7 @@ document.addEventListener("click",e=>{const tr=e.target.closest("tr.clic[data-mo
 document.addEventListener("keydown",e=>{if(e.key!=="Enter")return;const tr=e.target.closest&&e.target.closest("tr.clic[data-mon]");if(tr&&e.target===tr)obreFitxaMon(tr.dataset.mon)});
 document.addEventListener("click",e=>{const b=e.target.closest("[data-obre-mon]");if(b){e.preventDefault();obreFitxaMon(b.dataset.obreMon,b.dataset.obreTab||undefined)}});
 document.addEventListener("click",e=>{const sw=e.target.closest("[data-mon-sw]");if(sw){e.preventDefault();toggleMonCtrl(sw.dataset.monSw)}});
-document.addEventListener("click",e=>{const b=e.target.closest("[data-go-cfg]");if(b){e.preventDefault();navega("config",{tab:b.dataset.goCfg})}});
+document.addEventListener("click",e=>{const b=e.target.closest("[data-go-cfg]");if(b){e.preventDefault();if(b.dataset.goCfg==="copies")navega("copies");else navega("config",{tab:b.dataset.goCfg})}});
 document.addEventListener("click",e=>{const b=e.target.closest("[data-go-msgs]");if(b){e.preventDefault();navega("nens",{tab:"missatges"})}});
 const mini=(v,max,cls,et)=>`<span class="mini"><span>${et??v}</span><span class="b"><i class="${cls||""}" style="width:${Math.max(2,Math.min(100,Math.round(100*(+v||0)/Math.max(1,max))))}%"></i></span></span>`;
 
@@ -5319,7 +5321,7 @@ const contingut=f=>[[f.bn_log,"registre","registres"],[f.perfils,"perfil","perfi
 const kb=b=>b>=1048576?fmtD((b/1048576).toFixed(1))+" MB":Math.max(1,Math.round((b||0)/1024))+" KB";
 
 async function vistaConfig(c){
- const ll=[["horaris","Horaris i crèdits"],["ranquing","Rànquing"],["cataleg","Catàleg del xat"],["llindars","Llindars"],["copies","Còpies"]],tab=ll.some(x=>x[0]===TAB)?TAB:"horaris";
+ const ll=[["horaris","Horaris i crèdits"],["ranquing","Rànquing"],["cataleg","Catàleg del xat"],["llindars","Llindars"]],tab=ll.some(x=>x[0]===TAB)?TAB:"horaris";
  TAB=tab;escriuUrl(false);
  const tk=++TOK;
  c.innerHTML=htmlPestanyes(ll,tab,"Seccions de Configuració")+`<div id="cfgCos">${esqTaula()}</div>`;
@@ -5346,17 +5348,18 @@ async function vistaConfig(c){
    const bt=$("#btNovaPeca");if(bt)bt.onclick=()=>{obrePanell({titol:"Peça nova al catàleg",cos:`<div id="xNova"></div>`});pintaXNova()};
    pintaXCat()}
   catch(e){if(tk!==TOK||!$("#cfgCos"))return;cos.innerHTML=e==="falta"?avisSQL("supabase/bn_xat.sql","Cal executar supabase/bn_xat.sql: el catàleg del xat encara no està activat a la base de dades."):avisErr(`No s'ha pogut carregar el catàleg (${e}).`)}
- }else if(tab==="llindars"){
+ }else{
   const ctrl=await ctrlDe().catch(()=>null);
   if(tk!==TOK||VISTA!=="config"||TAB!=="llindars"||!$("#cfgCos"))return;
   pintaLlindars(cos,ctrl);
- }else{
-  const nd=DEMO?` disabled aria-disabled="true" title="No disponible en demo"`:"";
-  cos.innerHTML=card("cfgCopies","c-12","copies","Còpies de seguretat","Cada còpia es desa a Supabase (taula privada bn_priv.copies, comprimida amb TOAST) i inclou registre d'activitat, perfils amb PIN xifrat, progrés al núvol, noms amagats, xat i reinicis (mai els administradors). Es fan soles cada nit a les 3:00 i abans d'esborrar o canviar res des de l'admin, amb retenció automàtica configurable. Supabase fa a part una còpia diària completa de 7 dies.",
-   `${DEMO?`<p class="muted" style="margin:0 0 10px;font-size:12px">En demo les accions d'escriptura i descàrrega estan desactivades.</p>`:""}<div id="cpEstat" style="margin-bottom:14px"></div><div id="cpRetBox" style="margin-bottom:14px"></div><div id="cpLlista">${Array(4).fill('<div class="esq esq-f"></div>').join("")}</div>`,
-   `<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><span class="muted" id="cpN" style="font-size:12px"></span><a class="btn sec petit" href="https://supabase.com/dashboard/project/agippwtqvhpxdockuigl/database/backups/scheduled" target="_blank" rel="noopener">${ic("extern")}<span>Còpies de Supabase</span></a><button class="btn sec petit" type="button" id="cpPurga"${nd}><span>🧹 Neteja antigues</span></button><button class="btn petit" type="button" id="cpFes"${nd}>${ic("copies")}<span>Fes una còpia ara</span></button></div>`);
-  $("#cpFes").onclick=fesCopia;$("#cpPurga").onclick=purgaCopies;carregaCopies();
  }
+}
+function vistaCopies(c){
+ const nd=DEMO?` disabled aria-disabled="true" title="No disponible en demo"`:"";
+ c.innerHTML=`<div class="pila">${card("cfgCopies","c-12","copies","Còpies de seguretat","Cada còpia es desa a Supabase (taula privada bn_priv.copies, comprimida amb TOAST) i inclou registre d'activitat, perfils amb PIN xifrat, progrés al núvol, noms amagats, xat i reinicis (mai els administradors). Es fan soles cada nit a les 3:00 i abans d'esborrar o canviar res des de l'admin, amb retenció automàtica configurable. Supabase fa a part una còpia diària completa de 7 dies.",
+  `${DEMO?`<p class="muted" style="margin:0 0 10px;font-size:12px">En demo les accions d'escriptura i descàrrega estan desactivades.</p>`:""}<div id="cpEstat" style="margin-bottom:14px"></div><div id="cpRetBox" style="margin-bottom:14px"></div><div id="cpLlista">${Array(4).fill('<div class="esq esq-f"></div>').join("")}</div>`,
+  `<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><span class="muted" id="cpN" style="font-size:12px"></span><a class="btn sec petit" href="https://supabase.com/dashboard/project/agippwtqvhpxdockuigl/database/backups/scheduled" target="_blank" rel="noopener">${ic("extern")}<span>Còpies de Supabase</span></a><button class="btn sec petit" type="button" id="cpPurga"${nd}><span>🧹 Neteja antigues</span></button><button class="btn petit" type="button" id="cpFes"${nd}>${ic("copies")}<span>Fes una còpia ara</span></button></div>`)}</div>`;
+ $("#cpFes").onclick=fesCopia;$("#cpPurga").onclick=purgaCopies;carregaCopies();
 }
 function pintaRanquingCfg(cos,ctrl){
  const R=rkCfgNorm(ctrl&&ctrl.ranquing||(CTRL_D&&CTRL_D.ranquing));

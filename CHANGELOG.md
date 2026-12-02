@@ -5,6 +5,11 @@ Com es numeren i com es puja una versió: apartat «Versions» del [README](READ
 
 Les versions fins a la 2.3.0 es van numerar després de publicar-les, a partir de l'historial de commits.
 
+## 2.89.1 · 2026-12-02
+
+### Canviat
+- **Còpies de seguretat al menú principal d'`/admin/` (`admin/index.html`, `motor/prova-admin-ordre.js` · `g49`):** moguda la vista **Còpies** fora de `Configuració` a una secció pròpia del menú principal (`?v=copies`, també a la barra inferior mòbil de 9 botons sense desbordament a 360/390 px), mantenint redirecció automàtica des de l'adreça anterior `?v=config&tab=copies` i ocultant el selector de període.
+
 ## 2.89.0 · 2026-12-02
 
 ### Afegit
