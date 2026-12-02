@@ -176,9 +176,9 @@ function dadesAdmin() {
   await p.waitForSelector("#xcF");
   ok((await txt("#titol")) === "Configuració" && (await p.isHidden("#periodeWrap")) === true && p.url().includes("v=config"),
    "Configuració amaga el selector de període i sincronitza ?v=config a l'URL");
-  await p.click('[data-vtab="copies"]');
+  await menu("copies");
   await p.waitForSelector("#tCop table");
-  ok((await p.$$("#tCop th")).length === 4, "Configuració → Còpies té exactament 4 columnes (Data, Abast, Mida o detall, Acció)");
+  ok((await p.$$("#tCop th")).length === 4, "Còpies (menú principal) té exactament 4 columnes (Data, Abast, Mida o detall, Acció)");
   await p.click("#tCop [data-cp-prev]");
   await p.waitForSelector("#panell:not([hidden]) .cp-det");
   ok((await txt("#panellTitol")).startsWith("Còpia #") && (await p.$$("#panellCos [data-cr]")).length === 1,
