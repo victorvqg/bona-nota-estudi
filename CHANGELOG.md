@@ -5,6 +5,16 @@ Com es numeren i com es puja una versió: apartat «Versions» del [README](READ
 
 Les versions fins a la 2.3.0 es van numerar després de publicar-les, a partir de l'historial de commits.
 
+## 2.92.0 · 2026-12-02
+
+### Afegit
+- **Món 11 · Lengua Castellana (2n trimestre): Contar historias (`castellano/historias` · `g54`):**
+  - 10 temes en 4 blocs (*El cómic*, *La narración*, *El adjetivo* i *Palabras y letras*) a [motor/dades/historias.js](motor/dades/historias.js): 100 preguntes de test (20 marcades ⚡ difícils a `motor/dificultat.json`), 12 preguntes obertes i 19 jocs (6 de frases amb buits incloent escolta de narradors i trampes català→castellà `b → v`, 2 de pintar paraules `jocMarca`, 1 figura SVG de la vinyeta del còmic, 3 parelles, 1 d'ordenar el conte, 5 de classificar i «🔍 Encuentra el error» amb 6 trampes d'examen).
+  - Il·lustració animada [motor/ilu/historias.svg](motor/ilu/historias.svg), sprite `bafarada` al rànquing, 3 peces del xat (`76`–`78`: *el cómic*, *el narrador*, *los adjetivos*) i Boss propi **El Borrador de Viñetas** (sprite 16×16 i melodia WebAudio propis, `llapis · taca · goma`).
+
+### Canviat
+- **Interfície en castellà per a «Encuentra el error» (`motor/eines/ui-es.js`, `motor/prova-ui-es.js` · `g54`):** afegides les traduccions al castellà de la mecànica `jocError` (passos, missatges de comprovació i llibreta corregida).
+
 ## 2.91.1 · 2026-12-02
 
 ### Corregit

@@ -10,6 +10,9 @@ const casos = [
   ["🎉 Fet (amb 2 errors)! ¡Muy bien!", "🎉 ¡Hecho (con 2 errores)! ¡Muy bien!"],
   ["temes", "temas"],
   ["Et falten 10 ⭐ per a 🧭 Explorador", "Te faltan 10 ⭐ para 🧭 Explorador"],
+  ["Exercici 2 de 6", "Ejercicio 2 de 6"],
+  ["Pas 1 de 3 · Troba la línia", "Paso 1 de 3 · Encuentra la línea"],
+  ["📒 Així s'escriu a la llibreta · Exercici corregit", "📒 Así se escribe en la libreta · Ejercicio corregido"],
   // el contingut en castellà no es toca, encara que contingui paraules que també són catalanes
   ["tú temes al perro", "tú temes al perro"],
   ["El sustantivo es el núcleo del sintagma.", "El sustantivo es el núcleo del sintagma."],

@@ -22,7 +22,7 @@ window.BN_ACT={arrel:"../../"};
 // En tornar a l'app després de més de 10 minuts amagada: a la portada recarrega sola; dins d'un món, com que el nen pot
 // estar a mig test, només surt un avís amb un botó per actualitzar quan vulgui.
 (function(){
- const C=window.BN_ACT||{},ARREL=C.arrel||"./",VER="ba5bacd9fd",KR="bn_act_recarrega",DEU=6e5;
+ const C=window.BN_ACT||{},ARREL=C.arrel||"./",VER="06ff56fb8b",KR="bn_act_recarrega",DEU=6e5;
  if(location.protocol==="file:"||VER.indexOf("__")===0||!window.fetch)return;
  let fet=0,amagat=0;
  const quan=f=>document.body?f():document.addEventListener("DOMContentLoaded",f);
@@ -848,9 +848,9 @@ body.suau svg .fgL{animation:none!important;stroke-dashoffset:0}
 </header>
 <div id="avisNitWrap" class="avis-global-wrap"></div>
 <main id="app"></main>
-<div class="peu-pag"><a id="lkSugMon" href="../../suggeriments/?tipus=error" style="color:var(--gris);text-decoration:none;font-weight:700;font-size:12.5px;margin-right:10px">🐛 Has trobat un error?</a><small class="bn-versio">versión 2.91.1</small></div>
+<div class="peu-pag"><a id="lkSugMon" href="../../suggeriments/?tipus=error" style="color:var(--gris);text-decoration:none;font-weight:700;font-size:12.5px;margin-right:10px">🐛 Has trobat un error?</a><small class="bn-versio">versión 2.92.0</small></div>
 
-<script src="../../sprites.js?v=90af40be"></script>
+<script src="../../sprites.js?v=35e4e4df"></script>
 <script>
 const ASSIG={
  id:"castellano",
@@ -1565,6 +1565,19 @@ const UIES=[
  [/Hi ha 1 paraula mal pintada \(en vermell\)\./g,"Hay 1 palabra mal pintada (en rojo)."],[/Hi ha (\d+) paraules mal pintades \(en vermell\)\./g,"Hay $1 palabras mal pintadas (en rojo)."],
  [/Mira «([^»]*)» un altre cop: quin paper hi fa\?/g,"Mira «$1» otra vez: ¿qué papel tiene?"],["✅ Ara sí!","✅ ¡Ahora sí!"],["👉 Fixa-t'hi bé: així queda pintada.","👉 Fíjate bien: así queda pintada."],
  [/Has pintat /g,"Has pintado "],
+ // --- troba l'error
+ [/^Exercici (\d+) de (\d+)$/g,"Ejercicio $1 de $2"],["Pas 1 de 3 · Troba la línia","Paso 1 de 3 · Encuentra la línea"],
+ ["ha fet aquest exercici i hi ha","ha hecho este ejercicio y hay"],["un error","un error"],["Toca la línia que està malament.","Toca la línea que está mal."],
+ ["❌ Així NO s'escriu (busca l'error)","❌ Así NO se escribe (busca el error)"],["Aquesta línia està bé.","Esta línea está bien."],["Busca'n una altra.","Busca otra."],
+ ["🎯 L'has trobada!","🎯 ¡La has encontrado!"],["Pas 2 de 3 · Per què està malament?","Paso 2 de 3 · ¿Por qué está mal?"],
+ ["👏 Exacte!","👏 ¡Exacto!"],["No ben bé.","No del todo."],["✍️ Pas 3 de 3 · Escriu-ho bé tu","✍️ Paso 3 de 3 · Escríbelo bien tú"],
+ ["Escriu el resultat","Escribe el resultado"],["❌ La resposta correcta és","❌ La respuesta correcta es"],
+ ["Mira com queda l'exercici corregit.","Mira cómo queda el ejercicio corregido."],["Mira la llibreta ▶","Mira la libreta ▶"],
+ ["❌ No és correcte.","❌ No es correcto."],["✅ Molt bé! Ja has detectat i corregit l'error.","✅ ¡Muy bien! Ya has detectado y corregido el error."],
+ ["👉 Fixa't bé en la correcció pas a pas.","👉 Fíjate bien en la corrección paso a paso."],
+ ["📒 Així s'escriu a la llibreta · Exercici corregit","📒 Así se escribe en la libreta · Ejercicio corregido"],
+ ["Següent exercici ▶","Siguiente ejercicio ▶"],["Has revisat i corregit","Has revisado y corregido"],
+ [/(\d+) exercicis/g,"$1 ejercicios"],["passos bé a la primera i","pasos bien a la primera y"],["errors.","errores."],
  // --- jocs, test i resultats
  ["Comprova ✔","Comprobar ✔"],["Comprova la meva resposta","Comprobar mi respuesta"],["Acaba 🏁","Terminar 🏁"],["Torna-hi","Otra vez"],["Altres jocs","Otros juegos"],
  ["Següent →","Siguiente →"],["Següent ›","Siguiente ›"],["Següent ▶","Siguiente ▶"],["‹ Anterior","‹ Anterior"],["← Temes","← Temas"],
@@ -1628,7 +1641,7 @@ function uiEsNode(root){if(!root)return;const w=document.createTreeWalker(root,N
  new MutationObserver(ms=>{for(const m of ms){if(m.type==="characterData")uiEsNode(m.target.parentNode);else m.addedNodes.forEach(x=>{if(x.nodeType===3){const t=uiEs(x.nodeValue);if(t!==x.nodeValue)x.nodeValue=t}else if(x.nodeType===1)uiEsNode(x)})}}).observe(app,{childList:true,subtree:true,characterData:true})})();
 if(typeof module!=="undefined")module.exports={uiEs,UIES};
 
-const MONS=[{"id": "prehistoria", "clau": "bn_prehistoria", "ic": "🔥", "materia": "Ciències socials", "titol": "La Prehistòria", "url": "../../sociales/prehistoria/", "neix": "2026-11-27"}, {"id": "enters", "clau": "bn_enters", "ic": "🌡️", "materia": "Matemàtiques", "titol": "Tema 3: Els nombres enters", "url": "../../matematiques/enters/", "neix": "2026-11-20"}, {"id": "geosfera", "clau": "bn_geosfera", "ic": "🌋", "materia": "Biologia i Geologia", "titol": "Geosfera", "url": "../../bio-i-geo/geosfera/", "neix": "2026-11-17"}, {"id": "angles", "clau": "Look!", "ic": "🎬", "materia": "Anglès", "titol": "Tema 2: That's Entertainment", "url": "../../angles/t2/", "neix": "2026-11-10"}, {"id": "catala", "clau": "opina", "ic": "📖", "materia": "Llengua Catalana", "titol": "Tema 2: La literatura, el nom i la puntuació", "url": "../../catala/t2/", "neix": "2026-11-06"}, {"id": "divisibilitat", "clau": "bn_divisibilitat", "ic": "🔢", "materia": "Matemàtiques", "titol": "Tema 2: Divisibilitat", "url": "../../matematiques/divisibilitat/", "neix": "2026-11-04"}, {"id": "comarques", "clau": "Baix", "ic": "🗺️", "materia": "Ciències socials", "titol": "Les comarques de Catalunya", "url": "../../sociales/comarques/", "neix": "2026-11-03"}, {"id": "castellano", "clau": "Siéntate", "ic": "📝", "materia": "Lengua Castellana", "titol": "Temas 2 y 3", "url": "../../castellano/t2-t3/", "neix": "2026-11-02"}, {"id": "biogeo", "clau": "bn_biogeo", "ic": "🔭", "materia": "Biologia i Geologia", "titol": "Bloc 1: Univers, Terra i cèl·lula", "url": "../../bio-i-geo/univers/", "neix": "2026-11-02"}, {"id": "socials", "clau": "bn_soc", "ic": "🌍", "materia": "Ciències socials", "titol": "Tema 3: El clima", "url": "../../sociales/t3-clima/", "neix": "2026-11-02"}];
+const MONS=[{"id": "historias", "clau": "nube", "ic": "💬", "materia": "Lengua Castellana", "titol": "Contar historias", "url": "../../castellano/historias/", "neix": "2026-12-02"}, {"id": "prehistoria", "clau": "bn_prehistoria", "ic": "🔥", "materia": "Ciències socials", "titol": "La Prehistòria", "url": "../../sociales/prehistoria/", "neix": "2026-11-27"}, {"id": "enters", "clau": "bn_enters", "ic": "🌡️", "materia": "Matemàtiques", "titol": "Tema 3: Els nombres enters", "url": "../../matematiques/enters/", "neix": "2026-11-20"}, {"id": "geosfera", "clau": "bn_geosfera", "ic": "🌋", "materia": "Biologia i Geologia", "titol": "Geosfera", "url": "../../bio-i-geo/geosfera/", "neix": "2026-11-17"}, {"id": "angles", "clau": "Look!", "ic": "🎬", "materia": "Anglès", "titol": "Tema 2: That's Entertainment", "url": "../../angles/t2/", "neix": "2026-11-10"}, {"id": "catala", "clau": "opina", "ic": "📖", "materia": "Llengua Catalana", "titol": "Tema 2: La literatura, el nom i la puntuació", "url": "../../catala/t2/", "neix": "2026-11-06"}, {"id": "divisibilitat", "clau": "bn_divisibilitat", "ic": "🔢", "materia": "Matemàtiques", "titol": "Tema 2: Divisibilitat", "url": "../../matematiques/divisibilitat/", "neix": "2026-11-04"}, {"id": "comarques", "clau": "Baix", "ic": "🗺️", "materia": "Ciències socials", "titol": "Les comarques de Catalunya", "url": "../../sociales/comarques/", "neix": "2026-11-03"}, {"id": "castellano", "clau": "Siéntate", "ic": "📝", "materia": "Lengua Castellana", "titol": "Temas 2 y 3", "url": "../../castellano/t2-t3/", "neix": "2026-11-02"}, {"id": "biogeo", "clau": "bn_biogeo", "ic": "🔭", "materia": "Biologia i Geologia", "titol": "Bloc 1: Univers, Terra i cèl·lula", "url": "../../bio-i-geo/univers/", "neix": "2026-11-02"}, {"id": "socials", "clau": "bn_soc", "ic": "🌍", "materia": "Ciències socials", "titol": "Tema 3: El clima", "url": "../../sociales/t3-clima/", "neix": "2026-11-02"}];
 const QIDS={"texto":[1,2,3,4,5,6,7,8],"tipos":[1,2,3,4,5,6,7,8],"sustantivo":[1,2,3,4,5,6,7,8],"genero":[1,2,3,4,5,6,7,8],"diccionario":[1,2,3,4,5,6,7,8],"puntuacion":[1,2,3,4,5,6,7,8],"noticia":[1,2,3,4,5,6,7,8],"fake":[1,2,3,4,5,6,7,8],"lirica":[1,2,3,4,5,6,7,8],"narrativa":[9,2,3,4,5,6,7,8],"articulos":[1,2,3,4,5,6,7,8],"demostrativos":[1,2,3,4,5,6,7,8],"cuantificadores":[1,2,3,4,5,6,9,8],"polisemia":[1,2,3,4,5,6,7,8],"letrab":[1,2,3,4,5,6,7,8]};
 const QDIF={"articulos/6":3,"articulos/8":3,"cuantificadores/4":3,"cuantificadores/6":3,"cuantificadores/9":3,"demostrativos/3":3,"demostrativos/4":3,"demostrativos/7":3,"diccionario/3":3,"diccionario/4":3,"genero/1":3,"genero/3":3,"letrab/3":3,"letrab/4":3,"lirica/6":3,"narrativa/6":3,"noticia/6":3,"polisemia/2":3,"puntuacion/3":3,"puntuacion/4":3,"puntuacion/5":3,"sustantivo/4":3,"sustantivo/8":3,"texto/8":3,"tipos/2":3};
 const CL=(ASSIG.clau||"bn_"+ASSIG.id)+"_";

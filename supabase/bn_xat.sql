@@ -251,7 +251,10 @@ insert into bn_priv.xat_peces(id, tipus, text, nivell, mon) values
   (72, 'P', 'el valor absolut', null, 'enters'),
   (73, 'P', 'l''Abric Romaní', null, 'prehistoria'),
   (74, 'P', 'la revolució neolítica', null, 'prehistoria'),
-  (75, 'P', 'el dolmen', null, 'prehistoria')
+  (75, 'P', 'el dolmen', null, 'prehistoria'),
+  (76, 'P', 'el cómic', null, 'historias'),
+  (77, 'P', 'el narrador', null, 'historias'),
+  (78, 'P', 'los adjetivos', null, 'historias')
 on conflict (id) do update set tipus = excluded.tipus, text = excluded.text, nivell = excluded.nivell, mon = excluded.mon;
 -- XAT-MONS:fi
 
