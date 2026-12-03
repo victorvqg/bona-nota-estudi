@@ -85,7 +85,7 @@ function respon(st, f) {
   console.log("1) Menú i Inici");
   {
    const { ctx, p, errors } = await obre("/admin/");
-   await p.waitForSelector("#tAlertes table");
+   await p.waitForSelector("#tAlertes table", { state: "attached" });
    const menu = await p.$$eval("#nav .nav-b", b => b.map(x => x.textContent.trim()).join(" · "));
    ok(menu === "Inici · Control ràpid · Nens · Mons · Activitat · Rànquing · Xat · Bústia · Còpies", `menú: ${menu}`);
    const ordre = await p.$$eval("#contingut .graella > section, #contingut .graella > div", s => s.map(x => x.id).filter(Boolean));

@@ -118,7 +118,7 @@ function dadesAdmin() {
  console.log("1) Admin ?demo: Inici (6 KPIs, Alertes), Control ràpid al menú lateral (ajuda plegable), Configuració (4 pestanyes i panell lateral) i nivells (M5)");
  {
   const { p, ctx, crides, errors, menu, txt } = await obreAdmin("/admin/?demo");
-  await p.waitForSelector("#tAlertes table");
+  await p.waitForSelector("#tAlertes table", { state: "attached" });
   ok((await txt("#titol")) === "Inici" && !(await p.isHidden("#periodeWrap")), "s'obre per defecte a Inici amb el selector de període visible");
   ok((await p.$$("#iniciKpis .kpi")).length === 6 && (await p.$$("#iniciKpis .kpi-s")).length === 0,
    "Inici mostra exactament 6 KPIs compactes i cap subtítol sota les xifres");
@@ -134,18 +134,26 @@ function dadesAdmin() {
   await p.click(btAj);
   ok((await p.isHidden(boxAj)) === false && (await p.getAttribute(btAj, "aria-expanded")) === "true", "clicar el botó (i) desplega l'ajuda");
 
-  // Tornem a Inici per comprovar Alertes plegables amb filtres i drecera ⚙ Ajusta (g21)
+  // Tornem a Inici per comprovar Alertes i Ajuda avui plegades per defecte, filtres i drecera ⚙ Ajusta (g21, g62)
   await p.click('#nav [data-v="inici"]');
-  await p.waitForSelector("#tAlertes table");
+  await p.waitForSelector("#tAlertes table", { state: "attached" });
   const alResTxt = await txt("#alResum");
-  ok((await p.getAttribute("#alertes", "data-plegat")) === "0" && !(await p.isHidden("#alCos")) && alResTxt.includes("malament") && alResTxt.includes("avís"),
-   "Inici → Alertes s'obre desplegada quan hi ha malament/avís i mostra el resum de pastilles a la capçalera");
+  const ajResTxt = await txt("#ajResum");
+  ok((await p.getAttribute("#ajudaAvui", "data-plegat")) === "1" && (await p.isHidden("#ajudaAvuiCos")) === true && (await p.getAttribute("#btAjPlega", "aria-expanded")) === "false" && ajResTxt.length > 0,
+   "Inici → Qui necessita ajuda avui arrenca plegada per defecte amb resum a la capçalera");
+  await p.click("#btAjPlega");
+  ok((await p.getAttribute("#ajudaAvui", "data-plegat")) === "0" && (await p.isHidden("#ajudaAvuiCos")) === false,
+   "clicar #btAjPlega desplega Qui necessita ajuda avui");
+  await p.click("#btAjPlega");
+  ok((await p.getAttribute("#alertes", "data-plegat")) === "1" && (await p.isHidden("#alCos")) === true && alResTxt.includes("malament") && alResTxt.includes("avís"),
+   "Inici → Alertes arrenca sempre plegada per defecte i mostra el resum de pastilles a la capçalera");
+  await p.click("#btAlPlega");
+  ok((await p.getAttribute("#alertes", "data-plegat")) === "0" && (await p.isHidden("#alCos")) === false && (await p.inputValue("#fAlGrav")) === "rellevants",
+   "clicar #btAlPlega desplega Alertes i el filtre per defecte és «Malament + Avís»");
   await p.click("#btAlPlega");
   ok((await p.getAttribute("#alertes", "data-plegat")) === "1" && (await p.isHidden("#alCos")) === true && (await p.getAttribute("#btAlPlega", "aria-expanded")) === "false",
-   "clicar #btAlPlega plega el cos d'Alertes mantenint visible la capçalera amb el recompte");
+   "tornar a clicar #btAlPlega plega el cos d'Alertes mantenint visible la capçalera amb el recompte");
   await p.click("#btAlPlega");
-  ok((await p.isHidden("#alCos")) === false && (await p.inputValue("#fAlGrav")) === "rellevants",
-   "tornar a clicar #btAlPlega el desplega i el filtre per defecte és «Malament + Avís»");
   const nRel = (await p.$$("#tAlertes tbody tr")).length;
   await p.selectOption("#fAlGrav", "totes");
   const nTot = (await p.$$("#tAlertes tbody tr")).length;

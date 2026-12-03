@@ -634,8 +634,8 @@ td.xtx{min-width:190px}
 .ctrl-mon-t b{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ctrl-mon-t small{font-size:12px;color:var(--muted)}
 @media (max-width:640px){.ctrl-mons{grid-template-columns:minmax(0,1fr)}}
-/* alertes plegables a Inici i editor de llindars a Configuració (g21) */
-#alertes[data-plegat="1"]>.targeta-cap{margin-bottom:0}
+/* alertes i ajuda avui plegables a Inici i editor de llindars a Configuració (g21, g62) */
+#alertes[data-plegat="1"]>.targeta-cap,#ajudaAvui[data-plegat="1"]>.targeta-cap{margin-bottom:0}
 .al-plega{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:7px;min-width:0;flex-wrap:wrap;border-radius:var(--r1)}
 .al-plega:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
 .al-plega h2{display:inline-flex;align-items:center;gap:7px;margin:0;font-size:15px;font-weight:600}
@@ -862,7 +862,7 @@ tr.ll-off td:first-child,tr.ll-off .ll-nums{opacity:.55}
 <script>
 // ====================== CONFIGURACIÓ ======================
 const DEMO=/[?&]demo\b/.test(location.search);
-const VERSIO_ADMIN="2.95.1";
+const VERSIO_ADMIN="2.95.2";
 window.addEventListener("error",e=>{const b=document.getElementById("errG");if(b){b.style.display="flex";b.textContent="⚠ Error del tauler (envia-ho a Claude): "+(e.message||e)+(e.lineno?" · línia "+e.lineno:"")}});
 window.addEventListener("unhandledrejection",e=>{const b=document.getElementById("errG");if(b){b.style.display="flex";b.textContent="⚠ Error del tauler (envia-ho a Claude): "+((e.reason&&e.reason.message)||e.reason)}});
 // a localhost, fora el service worker d'abans (si n'hi havia un de vell, podia deixar /admin en blanc)
@@ -3613,7 +3613,7 @@ async function ctrlCanvia(patch,msgOk){if(DEMO){toast("No disponible en demo","a
 
 // ====================== SECCIÓ 1: INICI (una sola vista compacta, sota demanda) ======================
 const TIPUS_AL={inactiu:"Inactivitat",encallat:"Tema encallat",baixa:"Notes que baixen",rapid:"Respon ràpid",pregunta:"Pregunta fallada",pendent:"Temes pendents"};
-let AL_RAW=[],AL_PLEGA_MANUAL=null,AL_FIL={grav:"rellevants",tipus:"",assig:""};
+let AL_RAW=[],AL_PLEGA_MANUAL=null,AJ_PLEGA_MANUAL=null,AL_FIL={grav:"rellevants",tipus:"",assig:""};
 const LLINDARS_DEF={
  alertes:{
   inactiu:{grav:2,dies_avis:3,dies_malament:7},
@@ -3695,11 +3695,19 @@ function rkCfgNorm(raw){
  };
 }
 function cartaAlertesInici(){
- const a=ajuda("Avisos d'activitat, notes que baixen, temes encallats o preguntes molt fallades. Es plega sol si no hi ha cap avís ni malament, i pots ajustar què és malament o avís a Configuració → Llindars.","alertes-aj");
- return `<section class="targeta seccio c-12" id="alertes" aria-labelledby="alertes-t"><div class="targeta-cap"><div class="targeta-cap-t"><button type="button" class="al-plega" id="btAlPlega" aria-expanded="true" aria-controls="alCos"><span class="al-xev" aria-hidden="true">${ic("avall")}</span><h2 id="alertes-t">${ic("alerta")}<span>Alertes</span></h2><span class="al-resum" id="alResum"></span></button>${a.bt}</div><button class="btn sec petit" type="button" data-go-cfg="llindars" id="btAlAjusta">${ic("ajust")}<span>Ajusta</span></button></div>${a.box}<div id="alCos"><div class="al-fil" id="alFiltres" hidden></div><div id="tAl" aria-busy="true"><div class="esq esq-f"></div><div class="esq esq-f"></div></div></div></section>`;
+ const a=ajuda("Avisos d'activitat, notes que baixen, temes encallats o preguntes molt fallades. Arrenca sempre plegat per defecte; clica el títol per desplegar-lo i ajusta què és malament o avís a Configuració → Llindars.","alertes-aj");
+ return `<section class="targeta seccio c-12" id="alertes" data-plegat="1" aria-labelledby="alertes-t"><div class="targeta-cap"><div class="targeta-cap-t"><button type="button" class="al-plega" id="btAlPlega" aria-expanded="false" aria-controls="alCos"><span class="al-xev" aria-hidden="true">${ic("avall")}</span><h2 id="alertes-t">${ic("alerta")}<span>Alertes</span></h2><span class="al-resum" id="alResum"></span></button>${a.bt}</div><button class="btn sec petit" type="button" data-go-cfg="llindars" id="btAlAjusta">${ic("ajust")}<span>Ajusta</span></button></div>${a.box}<div id="alCos" hidden><div class="al-fil" id="alFiltres" hidden></div><div id="tAl" aria-busy="true"><div class="esq esq-f"></div><div class="esq esq-f"></div></div></div></section>`;
 }
 function aplicaPlegaAlertes(obert){
  const sec=$("#alertes"),bt=$("#btAlPlega"),cos=$("#alCos");if(!sec||!bt||!cos)return;
+ cos.hidden=!obert;bt.setAttribute("aria-expanded",String(obert));sec.dataset.plegat=obert?"0":"1";
+}
+function cartaAjudaAvuiInici(){
+ const a=ajuda("Top 5 alumnes amb avisos actius en el període, amb accés directe al Full d'examen A4 i resum setmanal segur per compartir. Arrenca sempre plegat per defecte.","ajudaAvui-aj");
+ return `<section class="targeta seccio c-12" id="ajudaAvui" data-plegat="1" aria-labelledby="ajudaAvui-t"><div class="targeta-cap"><div class="targeta-cap-t"><button type="button" class="al-plega" id="btAjPlega" aria-expanded="false" aria-controls="ajudaAvuiCos"><span class="al-xev" aria-hidden="true">${ic("avall")}</span><h2 id="ajudaAvui-t">${ic("diana")}<span>Qui necessita ajuda avui</span></h2><span class="al-resum" id="ajResum"></span></button>${a.bt}</div><button class="btn sec petit" type="button" id="btCopiaResum" title="Copia un resum breu i sense dades sensibles per compartir amb famílies o equip docent">${ic("copia")}<span>Copia resum</span></button></div>${a.box}<div id="ajudaAvuiCos" hidden aria-busy="true"><div class="esq esq-f"></div></div></section>`;
+}
+function aplicaPlegaAjuda(obert){
+ const sec=$("#ajudaAvui"),bt=$("#btAjPlega"),cos=$("#ajudaAvuiCos");if(!sec||!bt||!cos)return;
  cos.hidden=!obert;bt.setAttribute("aria-expanded",String(obert));sec.dataset.plegat=obert?"0":"1";
 }
 let INICI_DATA={resum:null,ctrl:null};
@@ -3741,6 +3749,9 @@ function pintaAjudaAvui(){
   per.set(r.k,g);
  });
  const top=[...per.values()].sort((a,b)=>b.score-a.score||b.maxG-a.maxG||a.nom.localeCompare(b.nom,"ca")).slice(0,5);
+ const ajRes=$("#ajResum");
+ if(ajRes){const nPrio=top.filter(g=>g.maxG>=3).length;ajRes.innerHTML=!top.length?`<span class="pill ok">Cap prioritari</span>`:`<span class="pill ${nPrio?"bad":"warn"}">${top.length} ${top.length===1?"alumne":"alumnes"}</span>`}
+ aplicaPlegaAjuda(AJ_PLEGA_MANUAL!==null?AJ_PLEGA_MANUAL:false);
  if(!top.length){el.innerHTML=`<p class="muted" style="margin:0;font-size:13.5px">Cap alumne prioritari en aquest període — tot el grup va al dia.</p>`;return}
  el.innerHTML=`<div class="aj-llista">${top.map(g=>{
   const p0=g.items.slice().sort((a,b)=>b.grav-a.grav)[0],extra=g.items.length-1;
@@ -3802,12 +3813,15 @@ async function vistaInici(c){
  TF.assig="";TF.nom="";
  c.innerHTML=`<div class="pila"><div id="iniciKpis">${esqKpis(6)}</div>
   <div class="graella">
-   ${card("ajudaAvui","c-12","diana","Qui necessita ajuda avui","Top 5 alumnes amb avisos actius en el període, amb accés directe al Full d'examen A4 i resum setmanal segur per compartir.",`<div id="ajudaAvuiCos" aria-busy="true"><div class="esq esq-f"></div></div>`,`<button class="btn sec petit" type="button" id="btCopiaResum" title="Copia un resum breu i sense dades sensibles per compartir amb famílies o equip docent">${ic("copia")}<span>Copia resum</span></button>`)}
+   ${cartaAjudaAvuiInici()}
    ${cartaAlertesInici()}
    ${cartaAltes("c-6")}
    ${card("fontsDia","c-6","estrella","Estrelles per origen","Repartiment de les estrelles noves guanyades durant el període seleccionat.",`<div id="fontsDiaCos" aria-busy="true"><div class="esq esq-f"></div><div class="esq esq-f"></div></div>`)}
   </div></div>`;
  const btPl=$("#btAlPlega");if(btPl)btPl.onclick=()=>{const cos=$("#alCos");if(!cos)return;AL_PLEGA_MANUAL=cos.hidden;aplicaPlegaAlertes(AL_PLEGA_MANUAL)};
+ const btAjPl=$("#btAjPlega");if(btAjPl)btAjPl.onclick=()=>{const cos=$("#ajudaAvuiCos");if(!cos)return;AJ_PLEGA_MANUAL=cos.hidden;aplicaPlegaAjuda(AJ_PLEGA_MANUAL)};
+ aplicaPlegaAlertes(AL_PLEGA_MANUAL!==null?AL_PLEGA_MANUAL:false);
+ aplicaPlegaAjuda(AJ_PLEGA_MANUAL!==null?AJ_PLEGA_MANUAL:false);
  const btCR=$("#btCopiaResum");if(btCR)btCR.onclick=()=>copiaResumSetmanal();
  pintaAltes();
  pintaFontsDiaInici(tok);
@@ -3843,7 +3857,7 @@ function tAlertes(al){
   nAvis?`<span class="pill warn">${nAvis} avís</span>`:"",
   nInf?`<span class="pill ok">${nInf} ${nInf===1?"informatiu":"informatius"}</span>`:""
  ].filter(Boolean).join("");
- const obert=AL_PLEGA_MANUAL!==null?AL_PLEGA_MANUAL:(nMal+nAvis>0);
+ const obert=AL_PLEGA_MANUAL!==null?AL_PLEGA_MANUAL:false;
  aplicaPlegaAlertes(obert);
  if(!AL_RAW.length){if(fil){fil.hidden=true;fil.innerHTML=""}e.innerHTML=buit("ok","Cap alerta en aquest període.");return}
  if(fil){

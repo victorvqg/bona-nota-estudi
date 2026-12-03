@@ -2,7 +2,7 @@
 // Permet instal·lar l'app i fer-la servir sense connexió.
 // Pàgines: primer la xarxa (per tenir sempre l'última versió) i, si no hi ha connexió, la còpia guardada.
 // Fonts i icones: primer la còpia guardada. Supabase (rànquing, registre): sempre xarxa, mai a la memòria cau.
-const VERSIO = "bn-a9300ead4e";
+const VERSIO = "bn-7bdb2ff08a";
 const FITXERS = ["./", "index.html", "sprites.js?v=d53a1fb6", "assets/bonanota-visuals.js?v=0b523622", "motor/mons.json", "manifest.webmanifest", "icones/icona-192.png", "icones/icona-512.png", "perfil/", "pares/", "suggeriments/", "jocs/arkanoid/", "lib/gsap/gsap.min.js", "lib/gsap/MotionPathPlugin.min.js", "lib/gsap/SplitText.min.js", "lib/gsap/Physics2DPlugin.min.js", "lib/gsap/CustomEase.min.js", "sociales/t3-clima/", "bio-i-geo/univers/", "castellano/t2-t3/", "sociales/comarques/", "matematiques/divisibilitat/", "catala/t2/", "angles/t2/", "bio-i-geo/geosfera/", "matematiques/enters/", "sociales/prehistoria/", "castellano/historias/"];
 self.addEventListener("install", e => {
   // cache:"reload": la còpia es baixa del servidor, no de la memòria cau del navegador (que podria ser d'una versió vella)
