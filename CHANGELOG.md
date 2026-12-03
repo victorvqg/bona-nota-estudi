@@ -5,6 +5,11 @@ Com es numeren i com es puja una versió: apartat «Versions» del [README](READ
 
 Les versions fins a la 2.3.0 es van numerar després de publicar-les, a partir de l'historial de commits.
 
+## 2.95.2 · 2026-12-03
+
+### Canviat
+- **Mòduls d'Inici plegats per defecte a `/admin/` (`admin/index.html`, `motor/prova-admin-alta.js`, `motor/prova-admin-pagines.js` · `g62`):** les targetes **«Qui necessita ajuda avui»** (`#ajudaAvui`) i **«Alertes»** (`#alertes`) arrenquen sempre plegades per defecte mostrant el resum de pastilles a la capçalera, i es despleguen amb un clic al títol.
+
 ## 2.95.1 · 2026-12-03
 
 ### Afegit

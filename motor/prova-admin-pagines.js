@@ -153,7 +153,8 @@ function respon(st, f) {
   console.log("3) Inici: alertes de 10 en 10, les «malament» primer");
   {
    const { ctx, p, errors } = await obre("/admin/");
-   await p.waitForSelector("#tAlertes table");
+   await p.waitForSelector("#tAlertes table", { state: "attached" });
+   if (await p.isHidden("#alCos")) await p.click("#btAlPlega");
    await p.selectOption("#fAlGrav", "totes");
    ok((await files(p, "#tAlertes")) === 10 && /Files 1-10 de 14/.test(await txt(p, "#tAlertes .tb-pag")), "14 alertes: se'n veuen 10 i el paginador diu «1-10 de 14»");
    ok(/malament/.test(await txt(p, "#tAlertes tbody tr:first-child")), "la primera és una «malament»");

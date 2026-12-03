@@ -3,7 +3,7 @@
 Data: 2026-12-03
 
 ## Què funciona
-- **Versió actual: 2.95.1** (historial a `CHANGELOG.md`, regles a l'apartat «Versions» del README). El número surt al peu de la portada i de cada món, i a la capçalera del tauler.
+- **Versió actual: 2.95.2** (historial a `CHANGELOG.md`, regles a l'apartat «Versions» del README). El número surt al peu de la portada i de cada món, i a la capçalera del tauler.
 - **Rànquing per Trimestre (`1r T`, `2n T`, `3r T`) i `Total` + acordió filtrat (`2.95.0`, `g60`):** 4 pestanyes de període (`🌟 Total`, `1r T`, `2n T`, `3r T`) amb reordenació real per trimestre, 6 columnes fixes d'assignatura sense desbordament, estat buit amable per a trimestres futurs i acordió filtrat per l'assignatura clicada (escriptori i mòbil) a `index.html` (pla `docs/superpowers/specs/2026-12-03-ranquing-trimestres-i-total-pla-mestre.md`).
 - **Classificació del rànquing escalable (`2.94.0`, `g56`):** vista per defecte **«📚 Per assignatura»** (6 columnes fixes sense truncaments), selector de trimestre (`2n T`, `1r T`…) amb subtotal i **acordió inline** en clicar una fila o assignatura (escriptori i mòbil) a `index.html` (pla `docs/superpowers/specs/2026-12-03-ranquing-classificacio-escalable-pla-mestre.md`).
 - **Traducció completa de `#app` als mons de Lengua Castellana (`2.93.1`, `g55`):** completat `motor/eines/ui-es.js` (Pla d'estudi, Vigília, Àlbum/segells, Bosses 2.0, Rescat en gel, motius de «¿Pregunta confusa?» i missions), actualitzat `1.º ESO` a `historias.js` i `castellano.js`, i ampliat `motor/prova-ui-es.js` (26 casos; pla `docs/superpowers/specs/2026-12-03-castellano-immersio-total-pla-mestre.md`).
