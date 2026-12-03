@@ -5,6 +5,14 @@ Com es numeren i com es puja una versió: apartat «Versions» del [README](READ
 
 Les versions fins a la 2.3.0 es van numerar després de publicar-les, a partir de l'historial de commits.
 
+## 2.95.0 · 2026-12-03
+
+### Afegit
+- **Rànquing per Trimestre (`1r T`, `2n T`, `3r T`) i `Total` + acordió filtrat per assignatura (`index.html` · `g60`):**
+  - Substituït el selector de vista per 4 pestanyes de període (`🌟 Total`, `1r T`, `2n T`, `3r T`), mantenint sempre les **6 columnes fixes d'assignatura** perquè mai no desbordi encara que creixi el nombre de mons.
+  - En triar un trimestre (`1r T`, `2n T`, `3r T`), la classificació es **recalcula i reordena** per les estrelles d'aquell trimestre (sense medalles 🥇🥈🥉 per a jugadors amb `0 ⭐`, i estat buit amable al `3r T` fins que s'hi publiqui el primer món).
+  - Clicar la cel·la d'una assignatura (p. ex. *Mates* o *Socials*) obre l'acordió **filtrat només pels mons d'aquella matèria** dins del període actiu, amb botó «Veure totes les assignatures» i suport també a mòbil (plans `docs/superpowers/specs/2026-12-03-ranquing-trimestres-i-total-pla-mestre.md` i `2026-12-03-ranquing-acordio-filtre-assignatura-pla-mestre.md`).
+
 ## 2.94.3 · 2026-12-03
 
 ### Canviat
