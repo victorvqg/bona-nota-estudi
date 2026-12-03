@@ -5,6 +5,15 @@ Com es numeren i com es puja una versió: apartat «Versions» del [README](READ
 
 Les versions fins a la 2.3.0 es van numerar després de publicar-les, a partir de l'historial de commits.
 
+## 2.94.0 · 2026-12-03
+
+### Canviat
+- **Classificació del rànquing escalable a 30+ mons — Híbrid A + B (`index.html` · SDD · `g56`):**
+  - Nova vista per defecte **«📚 Per assignatura»** amb **6 columnes fixes** (*Castellano*, *Socials*, *Mates*, *Bio-Geo*, *Anglès*, *Català*), eliminant el creixement il·limitat de columnes i els truncaments (`LLENGUA CAT…`) a mesura que s'afegeixen mons nous.
+  - Selector de trimestre a la capçalera (`2n T`, `1r T`…, generat dinàmicament des dels trimestres dels mons) per consultar les columnes individuals de cada món del trimestre amb subtotal del trimestre (`★ 2n T` / `★ 1r T`).
+  - **Acordió inline accessible** (`aria-expanded`) en clicar qualsevol fila o cel·la d'assignatura (ressaltant els mons d'aquella matèria), amb resum 3×2 d'assignatures i detall de mons agrupats per trimestre també al mòbil (`≤ 640 px`, substituint la tira `.mw` sense límit).
+  - Especificació SDD arxivada a `docs/superpowers/specs/2026-12-03-ranquing-classificacio-escalable-pla-mestre.md`.
+
 ## 2.93.1 · 2026-12-03
 
 ### Corregit
