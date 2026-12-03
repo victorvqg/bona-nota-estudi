@@ -862,7 +862,7 @@ tr.ll-off td:first-child,tr.ll-off .ll-nums{opacity:.55}
 <script>
 // ====================== CONFIGURACIÓ ======================
 const DEMO=/[?&]demo\b/.test(location.search);
-const VERSIO_ADMIN="2.94.2";
+const VERSIO_ADMIN="2.94.3";
 window.addEventListener("error",e=>{const b=document.getElementById("errG");if(b){b.style.display="flex";b.textContent="⚠ Error del tauler (envia-ho a Claude): "+(e.message||e)+(e.lineno?" · línia "+e.lineno:"")}});
 window.addEventListener("unhandledrejection",e=>{const b=document.getElementById("errG");if(b){b.style.display="flex";b.textContent="⚠ Error del tauler (envia-ho a Claude): "+((e.reason&&e.reason.message)||e.reason)}});
 // a localhost, fora el service worker d'abans (si n'hi havia un de vell, podia deixar /admin en blanc)
@@ -3513,6 +3513,7 @@ function pintaControl(d){const el=$("#tCtrl");if(!el)return;el.removeAttribute("
    <div class="ctrl-xat-info">
     <div class="ctrl-cap"><h3>🎮 Arkanoid Bona Nota</h3>${pillArk}</div>
     <small id="ctrlArkL">Equilibri estudi/joc: <b id="ctrlArkResum">${arkMin} min d'estudi donen ${arkPausaEx} min d'Arkanoid (ràtio ${arkRatio}:1 · màx. ${arkMax} min/dia)</b> · <a href="../jocs/arkanoid/" target="_blank" rel="noopener" style="color:var(--primary);font-weight:800">/jocs/arkanoid/</a></small>
+    <small id="ctrlArkAjuda" style="display:block;margin-top:4px;color:var(--muted)">💡 <b>Què és la ràtio?</b> Per cada <b>${arkRatio} min</b> d'estudi es guanya <b>1 min</b> de joc. Exemple: si estudia <b>${arkRatio*10} min</b>, guanya <b>${Math.min(arkMax,10)} min</b> d'Arkanoid (màx. ${arkMax} min/dia).</small>
    </div>
    <div class="ctrl-xat-acc" style="gap:10px;flex-wrap:wrap">
     <button class="sw" type="button" role="switch" id="ctrlArkJocSw" aria-label="Obre o paralitza el joc Arkanoid" aria-checked="${arkOb}"${nd}><i></i><span>${arkOb?"Joc obert":"🔒 Paralitzat"}</span></button>
@@ -3560,6 +3561,8 @@ function pintaControl(d){const el=$("#tCtrl");if(!el)return;el.removeAttribute("
   const v=llegeixArk(false);
   const res=$("#ctrlArkResum");
   if(res){const pEx=Math.max(1,Math.min(v.mx,Math.floor(v.mm/v.rt)));res.textContent=`${v.mm} min d'estudi donen ${pEx} min d'Arkanoid (ràtio ${v.rt}:1 · màx. ${v.mx} min/dia)`}
+  const aj=$("#ctrlArkAjuda");
+  if(aj){aj.innerHTML=`💡 <b>Què és la ràtio?</b> Per cada <b>${v.rt} min</b> d'estudi es guanya <b>1 min</b> de joc. Exemple: si estudia <b>${v.rt*10} min</b>, guanya <b>${Math.min(v.mx,10)} min</b> d'Arkanoid (màx. ${v.mx} min/dia).`}
   const b=$("#ctrlArkDesa");if(!b||b.disabled)return;
   const brut=String($("#ctrlArkMin").value||"").trim()!==String(arkMin)||String($("#ctrlArkPts").value||"").trim()!==String(arkPts)||String($("#ctrlArkRatio").value||"")!==String(arkRatio)||String($("#ctrlArkMax").value||"").trim()!==String(arkMax)||String($("#ctrlArkVig").value||"")!==String(arkVig);
   b.classList.toggle("sec",!brut);
