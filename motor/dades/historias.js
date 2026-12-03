@@ -1,11 +1,11 @@
 // Bona Nota · Estudi interactiu · dades de LENGUA CASTELLANA 1.º ESO · 2n trimestre: Contar historias
-// Font: Lengua castellana 1.º ESO (Barcanova), pág. 100-124 + Resumen, Esquema visual, Examen y Full de respostes Bona Nota
+// Font: Lengua castellana 1.º ESO · U4 · Contar historias (resumen, esquema visual y repaso Bona Nota)
 const ASSIG={
  id:"historias",
  llengua:"es",
  nom:"Lengua Castellana", tema:"U4 · Contar historias", curs:"1.º ESO", ic:"💬",
  color:["#064e3b","#047857","#fbbf24"],
- peu:"Bona Nota · Lengua Castellana 1.º ESO (Barcanova) · U4 · Contar historias (pág. 100–124): el cómic, la narración, el narrador, el adjetivo, la sinonimia y el uso de la v",
+ peu:"Bona Nota · Lengua Castellana 1.º ESO · U4 · Contar historias: el cómic, la narración, el narrador, el adjetivo, la sinonimia y el uso de la v",
  blocs:[
   {titol:"💬 El cómic",n:2},
   {titol:"📖 La narración",n:3},
@@ -430,7 +430,7 @@ const ASSIG={
  ]
 };
 
-// SVG de la viñeta del cómic (Hoja 1 del Esquema visual, pág. 108-109)
+// SVG de la viñeta del cómic (Hoja 1 del Esquema visual)
 function svgVinyeta(){
  return `<svg viewBox="0 0 360 220" width="100%" style="max-width:420px;display:block;margin:6px auto;border-radius:12px;background:#fff;border:3px solid #1e293b" role="img" aria-label="Viñeta de cómic con 5 elementos numerados: 1 cartucho, 2 onomatopeya, 3 globo, 4 rabillo y 5 figuras cinéticas">
   <rect x="8" y="8" width="344" height="204" fill="#f8fafc" stroke="#0f172a" stroke-width="3" rx="4"/>
@@ -471,7 +471,7 @@ function svgVinyeta(){
 
 const T=[
  // ==================== BLOC 1 · EL CÓMIC ====================
- {id:"comic",practica:"vinyeta",frases:"fr-comic",ic:"💬",col:"#047857",titol:"El cómic: viñetas, globos y cartuchos",font:"U4 · Comunicación · pág. 108",
+ {id:"comic",practica:"vinyeta",frases:"fr-comic",ic:"💬",col:"#047857",titol:"El cómic: viñetas, globos y cartuchos",font:"U4",
   esquema:{titol:"Anatomía de una viñeta",html:"<div class='esq-col'><div style='background:#fef3c7'><b>Cartucho</b><br>rectángulo del narrador<br><i>«Al día siguiente...»</i></div><div style='background:#dbeafe'><b>Globo + rabillo</b><br>lo que dicen los personajes<br><i>«¿Hay alguien en casa?»</i></div></div>"},
   idea:"El cómic es una narración gráfica que cuenta una historia combinando imágenes y palabras, viñeta a viñeta.",
   pts:[
@@ -504,7 +504,7 @@ const T=[
    ["¿Qué diferencia hay entre el globo y el cartucho?",["El globo es del narrador y el cartucho del personaje","El globo es de los personajes y el cartucho del narrador","No hay diferencia: son dos nombres del mismo cuadro"],1,"Globo = personajes; cartucho = narrador."]
   ]},
 
- {id:"recursos",practica:"globos",frases:"fr-comic",ic:"💥",col:"#059669",titol:"La forma del globo y los recursos expresivos",font:"U4 · Comunicación · pág. 109",
+ {id:"recursos",practica:"globos",frases:"fr-comic",ic:"💥",col:"#059669",titol:"La forma del globo y los recursos expresivos",font:"U4",
   esquema:{titol:"Los 4 recursos: «Oigo Tambores, Me Caigo»",html:"<table><tr><th>Recurso</th><th>Ejemplo</th></tr><tr><td><b>O</b>nomatopeyas</td><td class='ex'>¡crack!, boom, snif, splash</td></tr><tr><td><b>T</b>ipos de letra</td><td class='ex'>letras grandes o temblorosas</td></tr><tr><td><b>M</b>etáforas visuales</td><td class='ex'>bombilla = idea · rayos = palabrotas</td></tr><tr><td><b>C</b>inéticas (figuras)</td><td class='ex'>líneas de movimiento, nubecitas</td></tr></table>"},
   idea:"El cómic consigue que «oigas» y «veas moverse» el papel gracias a la forma de los globos y a cuatro recursos expresivos.",
   pts:[
@@ -539,12 +539,12 @@ const T=[
   ]},
 
  // ==================== BLOC 2 · LA NARRACIÓN ====================
- {id:"narracion",practica:"real-ficcion",frases:"fr-narracion",ic:"📖",col:"#d97706",titol:"La narración y sus elementos",font:"U4 · Educación literaria · pág. 112",
+ {id:"narracion",practica:"real-ficcion",frases:"fr-narracion",ic:"📖",col:"#d97706",titol:"La narración y sus elementos",font:"U4",
   esquema:{titol:"Las 5 preguntas del periodista",html:"<div class='esq-col' style='grid-template-columns:1fr 1fr'><div style='background:#fef3c7'><b>Hechos reales</b><br>la verdad, sin inventar<br><i>noticia, biografía</i></div><div style='background:#ede9fe'><b>Ficción</b><br>todo o parte inventado<br><i>cuento, leyenda, novela</i></div></div>"},
   idea:"Narrar es contar unos hechos, reales o inventados, que les pasan a unos personajes en un lugar y un tiempo concretos.",
   pts:[
    "Toda narración tiene <b>cinco elementos</b>: <b>historia</b> (¿qué ha ocurrido?), <b>personajes</b> (¿a quién?), <b>espacio</b> (¿dónde?), <b>tiempo</b> (¿cuándo?) y <b>narrador</b> (¿quién lo cuenta?).",
-   "Ejemplo del libro (<i>El zorro es más sabio</i>): historia (un zorro se hace escritor), personajes (el Zorro y quienes le piden libros), espacio (los cócteles), tiempo («Un día»…), narrador (alguien de fuera).",
+   "Ejemplo (<i>El zorro es más sabio</i>): historia (un zorro se hace escritor), personajes (el Zorro y quienes le piden libros), espacio (los cócteles), tiempo («Un día»…), narrador (alguien de fuera).",
    "<b>Narración de hechos reales:</b> se ajusta a la verdad, sin inventar nada (lo que cuentas del patio, las <b>noticias</b>, las <b>biografías</b>).",
    "<b>Narración de ficción:</b> todo o parte es inventado (algo real con añadidos, inventado pero <b>verosímil</b> —creíble—, o un mundo imaginario).",
    "La <b>narración literaria</b> es ficción inventada por un autor para crear una obra artística: <b>cuentos, leyendas, fábulas, mitos, novelas</b>."
@@ -571,7 +571,7 @@ const T=[
    ["En «El zorro es más sabio», «en los cócteles» corresponde al elemento...",["tiempo","espacio","narrador"],1,"Responde a «¿dónde?»: el espacio del relato."]
   ]},
 
- {id:"estructura",practica:"ordena-cuento",frases:"fr-narracion",ic:"🎢",col:"#ea580c",titol:"Estructura de la narración",font:"U4 · Educación literaria · pág. 112",
+ {id:"estructura",practica:"ordena-cuento",frases:"fr-narracion",ic:"🎢",col:"#ea580c",titol:"Estructura de la narración",font:"U4",
   esquema:{titol:"Planteamiento → Nudo → Desenlace",html:"<div class='esq-col' style='grid-template-columns:1fr 1.6fr 1fr'><div style='background:#dbeafe'><b>Planteamiento</b><br>presenta y abre el lío</div><div style='background:#fef3c7'><b>Nudo (desarrollo)</b><br>núcleo de la acción · <b>la parte más extensa</b></div><div style='background:#dcfce7'><b>Desenlace</b><br>final y solución (o abierto)</div></div>"},
   idea:"Toda narración tiene tres partes: planteamiento, nudo y desenlace. El nudo es siempre la parte más larga.",
   pts:[
@@ -603,7 +603,7 @@ const T=[
    ["En un esquema visual del cuento, ¿por qué se dibuja más ancha la caja del nudo?",["Porque lleva más ilustraciones que las otras","Porque es la parte más larga de la narración","Porque incluye el título y el nombre del autor"],1,"El nudo ocupa la mayor extensión del relato."]
   ]},
 
- {id:"narrador",practica:"fr-narrador",frases:"fr-narracion",ic:"👁️",col:"#b45309",titol:"El narrador: interno y externo",font:"U4 · Educación literaria · pág. 113",
+ {id:"narrador",practica:"fr-narrador",frases:"fr-narracion",ic:"👁️",col:"#b45309",titol:"El narrador: interno y externo",font:"U4",
   esquema:{titol:"Interno vs. Externo",html:"<table><tr><th></th><th>INTERNO</th><th>EXTERNO</th></tr><tr><td><b>Dónde está</b></td><td>Dentro (personaje)</td><td>Fuera del relato</td></tr><tr><td><b>Persona</b></td><td class='ex'>1.ª (abrí, vimos)</td><td class='ex'>3.ª (dobló, buscó)</td></tr><tr><td><b>Papel</b></td><td>Protagonista o testigo</td><td>Suele ser omnisciente</td></tr></table>"},
   idea:"El narrador es la voz que cuenta la historia. Si está dentro de ella, es interno (1.ª persona); si está fuera, es externo (3.ª persona).",
   pts:[
@@ -626,7 +626,7 @@ const T=[
   q:[
    ["Lee: «Abrí la puerta y vi que mi hermano ya se había comido toda la tarta.» ¿Qué narrador es?",["Externo, porque no participa en la historia","Interno, porque cuenta en primera persona","Omnisciente, porque cuenta en tercera persona"],1,"«Abrí», «vi» y «mi hermano» están en 1.ª persona: quien narra está dentro de la historia."],
    ["¿En qué persona cuenta habitualmente un narrador externo?",["En primera persona","En segunda persona","En tercera persona"],2,"El narrador externo mira desde fuera y narra en 3.ª persona."],
-   ["¿Cuál es el tipo de narrador más habitual en las narraciones?",["El narrador externo","El narrador testigo en plural","El narrador sin verbos"],0,"Según el libro, la mayoría de las narraciones tienen narrador externo."],
+   ["¿Cuál es el tipo de narrador más habitual en las narraciones?",["El narrador externo","El narrador testigo en plural","El narrador sin verbos"],0,"La mayoría de las narraciones tienen narrador externo."],
    ["¿Qué significa que un narrador sea «omnisciente»?",["Que es el protagonista principal del cuento","Que lo sabe todo de los personajes","Que solo cuenta hechos reales de noticias"],1,"Omnisciente = que todo lo sabe (suele ser un narrador externo)."],
    ["¿El narrador interno tiene que ser siempre el protagonista?",["Sí, porque si no sería un narrador externo","No: también puede ser un testigo de los hechos","Sí, porque el testigo siempre narra en tercera persona"],1,"Un narrador interno puede ser protagonista o simplemente testigo."],
    ["¿Cuál es la diferencia entre el autor y el narrador?",["El autor escribe y el narrador cuenta la historia","El autor narra en primera persona y el narrador en tercera","No existe diferencia alguna entre autor y narrador"],0,"El autor es una persona real; el narrador es la voz dentro del relato."],
@@ -637,7 +637,7 @@ const T=[
   ]},
 
  // ==================== BLOC 3 · EL ADJETIVO ====================
- {id:"adjetivo",practica:"mc-adjetivos",frases:"fr-adjetivo",ic:"🎨",col:"#2563eb",titol:"El adjetivo: género y número",font:"U4 · Gramática · pág. 118",
+ {id:"adjetivo",practica:"mc-adjetivos",frases:"fr-adjetivo",ic:"🎨",col:"#2563eb",titol:"El adjetivo: género y número",font:"U4",
   esquema:{titol:"¿Una o dos terminaciones?",html:"<table><tr><th>Tipo</th><th>Masculino / Femenino</th><th>Plural</th></tr><tr><td><b>Dos terminaciones</b></td><td class='ex'>cabello largo / serpiente larga</td><td>largos / largas</td></tr><tr><td><b>Una terminación</b></td><td class='ex'>niño valiente / niña valiente</td><td>valientes</td></tr></table>"},
   idea:"El adjetivo dice cualidades o propiedades del sustantivo y concuerda siempre con él en género y número.",
   pts:[
@@ -668,7 +668,7 @@ const T=[
    ["¿Qué grupo concuerda correctamente en género y número?",["unos cabellos largas","unas serpientes largas","una serpientes larga"],1,"«Unas serpientes largas» comparte femenino plural en las tres palabras."]
   ]},
 
- {id:"grado",practica:"grados",frases:"fr-adjetivo",ic:"📊",col:"#4f46e5",titol:"Los tres grados del adjetivo",font:"U4 · Gramática · pág. 119",
+ {id:"grado",practica:"grados",frases:"fr-adjetivo",ic:"📊",col:"#4f46e5",titol:"Los tres grados del adjetivo",font:"U4",
   esquema:{titol:"Fórmulas de los grados",html:"<table><tr><td><b>Positivo</b></td><td class='ex'>larga, rubio, valiente</td></tr><tr><td><b>Comp. igualdad</b></td><td class='ex'>tan + adj. + como</td></tr><tr><td><b>Comp. superioridad</b></td><td class='ex'>más + adj. + que</td></tr><tr><td><b>Comp. inferioridad</b></td><td class='ex'>menos + adj. + que</td></tr><tr><td><b>Superlativo</b></td><td class='ex'>-ísimo/a · muy + adj. · super-/extra-/archi-</td></tr></table>"},
   idea:"La cualidad del adjetivo puede expresarse en tres grados de intensidad: positivo, comparativo y superlativo.",
   pts:[
@@ -700,7 +700,7 @@ const T=[
    ["«Esta película es superinteresante.» ¿Cómo se ha formado el superlativo?",["Con un prefijo (super-)","Con un sufijo (-ísimo)","Con un comparativo de superioridad"],0,"Se añade el prefijo super- delante del adjetivo interesante."]
   ]},
 
- {id:"clases-adj",practica:"mc-clases-adj",frases:"fr-adjetivo",ic:"🏷️",col:"#7c3aed",titol:"Clases de adjetivos y epíteto",font:"U4 · Gramática · pág. 119",
+ {id:"clases-adj",practica:"mc-clases-adj",frases:"fr-adjetivo",ic:"🏷️",col:"#7c3aed",titol:"Clases de adjetivos y epíteto",font:"U4",
   esquema:{titol:"Dos clasificaciones (¡no las mezcles!)",html:"<div class='esq-col'><div style='background:#fef3c7'><b>Qué expresan</b><br>Relacional (clasifica, sin grado)<br>Calificativo (cualidad, con grado)</div><div style='background:#dbeafe'><b>Cómo se usan</b><br>Especificativo (distingue, detrás)<br>Explicativo (entre comas)</div></div>"},
   idea:"Los adjetivos relacionales clasifican y no tienen grado; los calificativos expresan cualidades y sí tienen grado. Por su uso pueden ser especificativos o explicativos, y existe además el epíteto.",
   pts:[
@@ -733,7 +733,7 @@ const T=[
   ]},
 
  // ==================== BLOC 4 · PALABRAS Y LETRAS ====================
- {id:"sinonimia",practica:"sinonimos",frases:"fr-sinonimia-v",ic:"🔗",col:"#0d9488",titol:"La sinonimia",font:"U4 · Léxico · pág. 122",
+ {id:"sinonimia",practica:"sinonimos",frases:"fr-sinonimia-v",ic:"🔗",col:"#0d9488",titol:"La sinonimia",font:"U4",
   esquema:{titol:"El contexto decide",html:"<div class='esq-col'><div style='background:#dcfce7'>✅ <b>Sí aquí</b><br><i>Tropezó con un amigo</i> = <i>Se encontró con un amigo</i></div><div style='background:#fee2e2'>❌ <b>Aquí no</b><br><i>Tropezó con una baldosa</i> ≠ <i>Se encontró...</i></div></div>"},
   idea:"Dos palabras son sinónimas cuando tienen un significado igual o muy parecido y pertenecen a la misma categoría gramatical.",
   pts:[
@@ -759,18 +759,18 @@ const T=[
    ["¿Por qué «rápido» NO es sinónimo de «correr»?",["Porque no tienen nada que ver con la velocidad de nadie","Porque tienen distinta categoría gramatical","Porque «correr» es una palabra compuesta con prefijo"],1,"Dos sinónimos deben pertenecer a la misma categoría gramatical."],
    ["¿En cuál de estas frases «tropezar» y «encontrarse» SÍ son sinónimos?",["Tropezó con un amigo donde menos lo esperaba.","Tropezó con una baldosa a la salida del cine.","Tropezó con el escalón al bajar rápido."],0,"Equivale a «Se encontró con un amigo donde menos lo esperaba»."],
    ["¿Qué palabra es sinónima de «luchar»?",["combatir","escapar","arrasar"],0,"Luchar = combatir (verbos)."],
-   ["¿Qué palabra es sinónima de «verano» según el ejemplo del libro?",["otoño","estío","invierno"],1,"Verano y estío designan exactamente la misma estación del año."],
+   ["¿Qué palabra es sinónima de «verano»?",["otoño","estío","invierno"],1,"Verano y estío designan exactamente la misma estación del año."],
    ["¿Qué pareja está formada por dos sinónimos de la unidad?",["fatigado / agotado","enorme / gélido","escasez / pavor"],0,"Fatigado y agotado son sinónimos (igual que miedo/pavor o escasez/falta)."],
    ["¿Cómo se comprueba si dos palabras son sinónimas en una frase concreta?",["Cambiando una por otra para ver si significa lo mismo","Buscando si las dos acaban con la misma terminación exacta","Contando cuántas vocales y consonantes tiene cada palabra"],0,"Es la «prueba del cambiazo»: el contexto decide."]
   ]},
 
- {id:"letrav",practica:"vob",frases:"fr-v-trampas",ic:"✌️",col:"#15803d",titol:"El uso de la v",font:"U4 · Ortografía · pág. 124",
+ {id:"letrav",practica:"vob",frases:"fr-v-trampas",ic:"✌️",col:"#15803d",titol:"El uso de la v",font:"U4",
   esquema:{titol:"Las 6 pistas de la V",html:"<table><tr><td>1. Tras <b>n</b></td><td class='ex'>enviar, invierno, convencer</td></tr><tr><td>2. <b>ad-</b> y <b>di-</b></td><td class='ex'>advertencia, dividir (¡no dibujo!)</td></tr><tr><td>3. Verbo <b>ir</b></td><td class='ex'>voy, vas · vaya, vayamos · ve</td></tr><tr><td>4. <b>estar, tener, andar</b></td><td class='ex'>estuve, tuve, anduve / -iera</td></tr><tr><td>5. Adj. <b>-avo/-evo/-ivo/-ave/-eve</b></td><td class='ex'>bravo, nueva, activa, suave, breve</td></tr><tr><td>6. <b>Derivadas / compuestas</b></td><td class='ex'>nieve → nevado · volver → devolver</td></tr></table>"},
   idea:"En castellano la b y la v suenan igual, así que aplicamos seis reglas claras para saber cuándo escribir v.",
   pts:[
    "<b>1. Después de n:</b> <i>enviar, invadir, invierno, convencer</i> (recuerda: tras <b>m</b> va siempre <b>b</b>, como <i>cambio, ambulancia</i>).",
    "<b>2. Palabras que empiezan por ad- y di-:</b> <i>adversario, advertencia, dividir, divertido</i> — <b>EXCEPTO dibujo y sus derivados</b> (<i>dibujar, dibujante</i> van con b).",
-   "<b>3. Verbo ir:</b> presente de indicativo (<i>voy, vas</i>), presente de subjuntivo (<i>vaya, vayamos</i>) e imperativo (<i>ve</i>). ⚠ <i>Aviso: en la pág. 124 el libro pone «vas, ve» como imperativo de ir; «vas» es presente de indicativo y el imperativo es «ve». Pregúntalo al profe.</i>",
+   "<b>3. Verbo ir:</b> presente de indicativo (<i>voy, vas</i>), presente de subjuntivo (<i>vaya, vayamos</i>) e imperativo (<i>ve</i>). ⚠ <i>Ojo: «vas» es presente de indicativo; el imperativo es «ve».</i>",
    "<b>4. Pretérito perfecto simple e imperfecto de subjuntivo de estar, tener, andar y derivados:</b> <i>estuve, tuve, anduve · estuviera, tuviera, anduviera</i>.",
    "<b>5. Adjetivos terminados en -avo, -ava, -evo, -eva, -ivo, -iva, -ave, -eve:</b> <i>bravo, octava, longevo, nueva, activo, cautiva, suave, breve</i>.",
    "<b>6. Derivadas y compuestas de palabras con v:</b> <i>nieve → nevar, nevada, nevado, nevera · volver → devolver, revolver</i>.",
