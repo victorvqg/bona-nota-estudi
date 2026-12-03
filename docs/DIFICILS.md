@@ -137,8 +137,8 @@ Llista generada amb `python3 motor/dificultat.py` a partir de `motor/dificultat.
 | `nom/4` | El nom i el sintagma nominal | A «un sobre groguenc», què és «groguenc»? | El complement | Complement o especificador; encert real 56 % (9 respostes) |
 | `nom/7` | El nom i el sintagma nominal | Quin és el nucli de «una pregunta difícil de respondre»? | pregunta | Nucli amb complement llarg que despista |
 | `oral/8` | La literatura oral tradicional | Com eren els primers textos literaris? | Textos no escrits | Distractor «en vers» molt plausible; encert real 50 % |
-| `puntcoma/3` | El punt i coma i els dos punts | «A l'estiu anem a la platja ▢ a l'hivern, a la neu.» Quin signe hi va, com a l'exemple del llibre? | Punt i coma (;) | Punt i coma o dos punts: es confonen |
 | `puntcoma/9` | El punt i coma i els dos punts | Darrere de quin d'aquests signes va minúscula? | Els dos punts que introdueixen una llista | Excepció: minúscula després de dos punts |
+| `puntcoma/10` | El punt i coma i els dos punts | «A l'estiu anem a la platja ▢ a l'hivern, a la neu.» Quin signe hi va? | Punt i coma (;) |  |
 | `punts/7` | El punt, l'interrogant, l'admiració i els punts suspensius | Quina d'aquestes enumeracions està ben escrita? | Porto llapis, gomes, retoladors, etc. | Opcions difereixen en un sol signe (etc.) |
 | `teatre/2` | El teatre, l'assaig i com reconèixer els gèneres | Com acaba un drama? | Amb un desenllaç incert | Drama i tragèdia: desenllaç incert o fatal |
 | `teatre/7` | El teatre, l'assaig i com reconèixer els gèneres | Verdaguer explica en vers les aventures del comte de Mataplana i els dos cavalls. Quin gènere és? | Poesia èpica | Dos passos: és vers i a més narra herois |
@@ -228,6 +228,31 @@ Llista generada amb `python3 motor/dificultat.py` a partir de `motor/dificultat.
 | `peninsula/8` | La prehistòria a la Península Ibèrica | Quins anys comprèn el II mil·lenni aC? | Del 2.000 al 1.001 aC |  |
 | `quees/7` | Què és la prehistòria? | Quina d'aquestes dates és més antiga? | 8.000 aC |  |
 | `quees/9` | Què és la prehistòria? | Quina afirmació és correcta sobre els dinosaures i la prehistòria humana? | Mai no van conviure |  |
+
+## 💬 U4 · Contar historias (`historias`) · 20 de 100
+
+| Id | Tema | Pregunta | Resposta correcta | Per què |
+|---|---|---|---|---|
+| `adjetivo/6` | El adjetivo: género y número | En «niño feliz / niña feliz», ¿qué cambia si lo pasamos al plural? | El número: «niños felices / niñas felices» | Parany: un adjectiu d'una sola terminació de gènere sí que canvia de nombre |
+| `adjetivo/9` | El adjetivo: género y número | ¿Cuál de estas parejas está formada por dos adjetivos de una sola terminación? | verde y suave | Cal comprovar els dos adjectius de cada parella amb «niño / niña» |
+| `clases-adj/1` | Clases de adjetivos y epíteto | ¿Qué clase de adjetivos NO admite grado? | Los relacionales | Relacional vs. qualificatiu: només els qualificatius admeten grau |
+| `clases-adj/3` | Clases de adjetivos y epíteto | En «La serpiente africana, tranquila, dormía en la caja verde», ¿cuál tiene valor explicativo? | tranquila, porque va entre comas sin seleccionar | Error típic de l'examen: triar «verde» (especificatiu) en lloc de «tranquila» (entre comes) |
+| `clases-adj/6` | Clases de adjetivos y epíteto | «La blanca nieve había cubierto las calles.» ¿Qué es «blanca» en esa frase? | Un epíteto | Terme tècnic nou (epíteto): qualitat que el substantiu ja té |
+| `comic/2` | El cómic: viñetas, globos y cartuchos | ¿Cuál es el elemento principal de un cómic? | La imagen | Parany: al còmic mana la imatge, no el text |
+| `comic/5` | El cómic: viñetas, globos y cartuchos | Salvo las notas del narrador, ¿qué clase de texto predomina en un cómic? | Texto dialogado | Terme específic del llibre: el text del còmic és dialogat |
+| `estructura/2` | Estructura de la narración | «En una narración, el desenlace es la parte más extensa de la historia.» Esta afirmación es... | falsa, porque la parte más extensa es el nudo | Error típic de l'examen: confondre el desenllaç amb la part més extensa (que és el nus) |
+| `grado/4` | Los tres grados del adjetivo | ¿Cómo se escribe correctamente el superlativo de «tranquila» acabado en -ísima? | tranquilísima | Error típic de l'examen: escriure tranquilísima sense accent o amb doble s |
+| `grado/8` | Los tres grados del adjetivo | ¿Qué diferencia hay entre «más rápida que tú» y «rapidísima»? | La primera compara; la segunda es el máximo | Distinció entre comparatiu de superioritat i superlatiu |
+| `letrav/1` | El uso de la v | ¿En qué grupo están TODAS las palabras bien escritas? | enviar, invierno, convencer | Error típic de l'examen: escriure m davant de v (embiar/imbierno) |
+| `letrav/3` | El uso de la v | ¿Por qué «dibujante» se escribe con b y «divertido» con v? | Porque deriva de dibujo (excepción de di-) | Error típic de l'examen: aplicar di- a dibujante oblidant l'excepció de dibujo |
+| `letrav/8` | El uso de la v | En catalán es «oblidar» y «mòbil». ¿Cómo se escriben en castellano? | olvidar y móvil | Interferència directa del català (b → v): oblidar/olvidar, mòbil/móvil |
+| `narracion/4` | La narración y sus elementos | ¿Qué significa que una historia de ficción sea «verosímil»? | Que es inventada pero creíble | Terme culte (verosímil): inventat però creïble, no pas real |
+| `narrador/5` | El narrador: interno y externo | ¿El narrador interno tiene que ser siempre el protagonista? | No: también puede ser un testigo de los hechos | Parany: el narrador intern no sempre és protagonista, també pot ser testimoni |
+| `narrador/8` | El narrador: interno y externo | Pasa a narrador interno: «Nacho abrió los ojos, se puso de pie y buscó la puerta.» | «Abrí los ojos, me puse de pie y busqué la puerta.» | Error típic de l'examen: canviar només el primer verb en passar a primera persona |
+| `recursos/4` | La forma del globo y los recursos expresivos | ¿Qué indica un globo con borde tembloroso? | Que el personaje está nervioso o aturdido | Les 7 formes de globus es confonen (borde tembloroso = nerviós o atordit) |
+| `recursos/9` | La forma del globo y los recursos expresivos | ¿Cuál es la diferencia entre una onomatopeya y una figura cinética? | La onomatopeya es palabra sonora y la cinética dibuja movimiento | Confusió clàssica entre onomatopeia (paraula sonora) i figura cinètica (dibuix de moviment) |
+| `sinonimia/1` | La sinonimia | «Los verbos tropezar y encontrarse son sinónimos en cualquier frase.» Esta afirmación es... | falsa, porque solo son sinónimos en algunos contextos | Error típic de l'examen: molts sinònims depenen del context (tropezar/encontrarse) |
+| `sinonimia/5` | La sinonimia | ¿Por qué «rápido» NO es sinónimo de «correr»? | Porque tienen distinta categoría gramatical | Cal recordar la segona condició de la sinonímia: la mateixa categoria gramatical |
 
 ## ⏱️ Module 2: Grammar & Vocabulary (`anglesgrammar`) · 20 de 120
 

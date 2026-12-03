@@ -18,7 +18,7 @@ insert into bn_priv.config(clau, valor)
 values
   ('xat_horari', '{"actiu":false,"tanca_mons":false,"tanca_h":"21:30","obre_h":"07:00","mons_tanca_h":"22:00","mons_obre_h":"08:00","mons_cap_actiu":false,"mons_cap_tanca_h":"23:00","mons_cap_obre_h":"09:00"}'),
   ('mons', '{"tancats":[]}'),
-  ('arkanoid_inv', '{"obert":true,"actiu":true,"anunci":true,"min_min":10,"min_pts":25}')
+  ('arkanoid_inv', '{"obert":true,"actiu":true,"anunci":true,"min_min":10,"min_pts":25,"ratio_estudi_joc":2,"max_joc_min":15,"vigilia_mode":"meitat"}')
 on conflict (clau) do nothing;
 
 -- 1. Configuració d'horari automàtic del xat i horari propi dels mons (amb valors per defecte segurs)
@@ -477,7 +477,7 @@ begin
 end $$;
 revoke all on function bn_priv.examens_propers() from public, anon, authenticated;
 
--- 4c. Configuració de la invitació a Arkanoid (ON/OFF i llindars de minuts + estrelles)
+-- 4c. Configuració de la invitació i equilibri de temps a Arkanoid (ON/OFF, llindars, ràtio, topall diari i vigília)
 create or replace function bn_priv.arkanoid_inv_cfg() returns jsonb
 language plpgsql stable set search_path = '' as $$
 declare
@@ -485,18 +485,28 @@ declare
   j jsonb;
   v_min int;
   v_pts int;
+  v_ratio int;
+  v_max int;
+  v_vig text;
 begin
   select c.valor into t from bn_priv.config c where c.clau = 'arkanoid_inv';
   begin j := t::jsonb; exception when others then j := null; end;
   if jsonb_typeof(j) is distinct from 'object' then j := '{}'::jsonb; end if;
   begin v_min := (j->>'min_min')::int; exception when others then v_min := 10; end;
   begin v_pts := (j->>'min_pts')::int; exception when others then v_pts := 25; end;
+  begin v_ratio := (j->>'ratio_estudi_joc')::int; exception when others then v_ratio := 2; end;
+  begin v_max := (j->>'max_joc_min')::int; exception when others then v_max := 15; end;
+  v_vig := lower(trim(coalesce(j->>'vigilia_mode', 'meitat')));
+  if v_vig not in ('meitat', 'tancat', 'igual') then v_vig := 'meitat'; end if;
   return jsonb_build_object(
-    'obert',   case when j->>'obert' in ('true', 'false') then (j->>'obert')::boolean else true end,
-    'actiu',   case when j->>'actiu' in ('true', 'false') then (j->>'actiu')::boolean else true end,
-    'anunci',  case when j->>'anunci' in ('true', 'false') then (j->>'anunci')::boolean else true end,
-    'min_min', greatest(1, least(coalesce(v_min, 10), 60)),
-    'min_pts', greatest(1, least(coalesce(v_pts, 25), 500))
+    'obert',            case when j->>'obert' in ('true', 'false') then (j->>'obert')::boolean else true end,
+    'actiu',            case when j->>'actiu' in ('true', 'false') then (j->>'actiu')::boolean else true end,
+    'anunci',           case when j->>'anunci' in ('true', 'false') then (j->>'anunci')::boolean else true end,
+    'min_min',          greatest(1, least(coalesce(v_min, 10), 60)),
+    'min_pts',          greatest(1, least(coalesce(v_pts, 25), 500)),
+    'ratio_estudi_joc', greatest(1, least(coalesce(v_ratio, 2), 4)),
+    'max_joc_min',      greatest(5, least(coalesce(v_max, 15), 30)),
+    'vigilia_mode',     v_vig
   );
 end $$;
 revoke all on function bn_priv.arkanoid_inv_cfg() from public, anon, authenticated;
@@ -888,6 +898,21 @@ begin
       if ark_in ? 'min_pts' then
         begin m := (ark_in->>'min_pts')::int; exception when others then raise exception 'min_pts ha de ser un enter' using errcode = '22023'; end;
         ark := ark || jsonb_build_object('min_pts', greatest(1, least(m, 500)));
+      end if;
+      if ark_in ? 'ratio_estudi_joc' then
+        begin m := (ark_in->>'ratio_estudi_joc')::int; exception when others then raise exception 'ratio_estudi_joc ha de ser un enter' using errcode = '22023'; end;
+        ark := ark || jsonb_build_object('ratio_estudi_joc', greatest(1, least(m, 4)));
+      end if;
+      if ark_in ? 'max_joc_min' then
+        begin m := (ark_in->>'max_joc_min')::int; exception when others then raise exception 'max_joc_min ha de ser un enter' using errcode = '22023'; end;
+        ark := ark || jsonb_build_object('max_joc_min', greatest(5, least(m, 30)));
+      end if;
+      if ark_in ? 'vigilia_mode' then
+        t := lower(trim(coalesce(ark_in->>'vigilia_mode', '')));
+        if t not in ('meitat', 'tancat', 'igual') then
+          raise exception 'arkanoid_inv.vigilia_mode ha de ser meitat, tancat o igual' using errcode = '22023';
+        end if;
+        ark := ark || jsonb_build_object('vigilia_mode', t);
       end if;
       insert into bn_priv.config(clau, valor)
       values ('arkanoid_inv', ark::text)

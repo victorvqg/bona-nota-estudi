@@ -22,7 +22,7 @@ window.BN_ACT={arrel:"../../",tornaAuto:false};
 // En tornar a l'app després de més de 10 minuts amagada: a la portada recarrega sola; dins d'un món, com que el nen pot
 // estar a mig test, només surt un avís amb un botó per actualitzar quan vulgui.
 (function(){
- const C=window.BN_ACT||{},ARREL=C.arrel||"./",VER="5b98c70f23",KR="bn_act_recarrega",DEU=6e5;
+ const C=window.BN_ACT||{},ARREL=C.arrel||"./",VER="7857e42ec6",KR="bn_act_recarrega",DEU=6e5;
  if(location.protocol==="file:"||VER.indexOf("__")===0||!window.fetch)return;
  let fet=0,amagat=0;
  const quan=f=>document.body?f():document.addEventListener("DOMContentLoaded",f);
@@ -62,7 +62,7 @@ window.BN_ACT={arrel:"../../",tornaAuto:false};
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&family=Press+Start+2P&display=swap" rel="stylesheet">
-<script src="../../sprites.js?v=49bdb8a6"></script>
+<script src="../../sprites.js?v=9545648d"></script>
 <style>
 :root{
  --fons:#0b1033;--fons2:#181654;--fons3:#35267e;
@@ -210,6 +210,19 @@ body.suau .super-bt.llest{animation:none}
  background:#4ade801e;border:1px solid #4ade8077;color:#dcfce7;font-size:11.5px;font-weight:900;
 }
 .estudi-pill.on{display:inline-flex}
+.temps-pill{
+ display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:999px;
+ background:#38bdf81c;border:1px solid #38bdf866;color:#e0f2fe;font-size:11.5px;font-weight:900;
+ font-variant-numeric:tabular-nums;
+}
+.temps-pill.avis{background:#facc1526;border-color:#facc15;color:#fef08a}
+.temps-pill.cortesia{background:#fb71852e;border-color:#fb7185;color:#ffe4e6}
+.temps-pill.admin{background:#c084fc24;border-color:#c084fc88;color:#f3e8ff}
+.temps-resum{
+ display:inline-flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;
+ margin:6px 0 12px;padding:8px 14px;border-radius:14px;
+ background:#0b1033cc;border:1.5px solid #38bdf855;color:#e0f2fe;font-size:13px;font-weight:900;
+}
 
 /* Escenari / Canvas */
 .stage-wrap{
@@ -435,6 +448,7 @@ body.suau .super-bt.llest{animation:none}
    <div class="mon-pill" id="monPill"><span id="monSpr"></span><span id="monNom">Món 1 · Matemàtiques</span></div>
    <span class="poder-pill" id="poderPill">⚡ Poder</span>
    <span class="estudi-pill" id="estudiPill">🎓 Bonus d'estudiant (+6s Làser)</span>
+   <span class="temps-pill" id="tempsPill" role="status" aria-live="off" title="Temps de pausa disponible avui">⏱ —</span>
   </div>
   <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
    <button type="button" class="super-bt" id="btSuper" title="Activa el Súper Poder al 100% (Shift o E)">
@@ -539,6 +553,20 @@ body.suau .super-bt.llest{animation:none}
    </div>
   </div>
 
+  <!-- MODAL PAUSA COMPLETADA / TEMPS ESGOTAT / HORARI NOCTURN -->
+  <div class="overlay" id="ovTemps" role="dialog" aria-modal="true" aria-labelledby="titTemps" style="z-index:22;background:rgba(7,11,36,.95)">
+   <div class="modal" style="max-width:480px;border-color:#38bdf8">
+    <div id="tempsIcona" style="font-size:52px;line-height:1;margin-bottom:8px" aria-hidden="true">⏱️</div>
+    <h2 id="titTemps" style="color:#facc15">PAUSA COMPLETADA!</h2>
+    <p id="tempsTxt">Has aprofitat molt bé la teva pausa d'Arkanoid! Ara toca tornar a l'estudi.</p>
+    <div class="temps-resum" id="tempsResum">📚 Estudi avui: 0 min · 🎮 Arkanoid avui: 0 / 15 min</div>
+    <div class="btn-row">
+     <a class="btn-prim" id="btTempsTorna" href="../../" style="text-decoration:none;display:inline-flex;align-items:center">📚 Torna al món</a>
+     <button type="button" class="btn-sec" id="btTempsRk">🏆 Rànquing</button>
+    </div>
+   </div>
+  </div>
+
   <!-- MODAL PARALITZAT PER L'ADMIN -->
   <div class="overlay" id="ovBloquejat" role="alertdialog" aria-modal="true" aria-labelledby="titBloq" style="z-index:20;background:rgba(7,11,36,.95)">
    <div class="modal" style="max-width:480px;border-color:#fb7185">
@@ -585,7 +613,7 @@ body.suau .super-bt.llest{animation:none}
   <span><span class="kbd">Espai</span> / clic: llança o <b>dispara 🔫</b></span>
   <span><span class="kbd">Shift</span> / <span class="kbd">E</span>: <b>⚡ SÚPER</b></span>
   <span><span class="kbd">P</span> pausa · <span class="kbd">M</span> so</span>
-  <small class="bn-versio">versió 2.92.0</small>
+  <small class="bn-versio">versió 2.96.0</small>
  </div>
 </div>
 
@@ -1377,6 +1405,7 @@ body.suau .super-bt.llest{animation:none}
    SFX.perdreVida();
    if(!suau) shake = 10;
    actualitzaHUD(); actualitzaPowerHUD();
+   if(enCortesia){ tancaPerTemps("temps"); return; }
    if(vides <= 0){ acabaPartida(false); return; }
    mascotMsg = "Ànims! Torna-hi!"; mascotMsgT = 2.0;
    boles = [creaBolaEnganxada()];
@@ -1757,6 +1786,10 @@ body.suau .super-bt.llest{animation:none}
    try{ localStorage.setItem("bn_arkanoid_inv", JSON.stringify(ew.arkanoid_inv)); }catch(e){}
    aplicaBloqueig(ew.arkanoid_inv.obert === false);
   }
+  if(ew && ew.mons_tancats_nit === true && !esAdminArkanoid() && !ES_DEMO){
+   tancaPerTemps("tancat_nit");
+  }
+  sincronitzaSaldoNuvol();
   if(Array.isArray(asp) && asp.length){
    const m = aspectesBonaNota();
    asp.forEach(x => {
@@ -1779,20 +1812,219 @@ body.suau .super-bt.llest{animation:none}
  }
 
  let segonsPartida = 0, monMaxPartida = 1, origenPartida = "directe", ACCES_PERMES = false;
+ let TEMPS_ESGOTAT = false, enCortesia = false, cortesiaS = 0, avisUltimMinFet = false;
  const ADMIN_CLAU_SHA = "9e1f341dff9161b69d6afc54140ea30e44676ed3600dc98f507f0678fe64e320";
- function tePassInvitacio(){
+ const DEMO_TEMPS = (() => {
+  const v = new URLSearchParams(location.search).get("demoTemps");
+  return v !== null ? Math.max(0, parseInt(v, 10) || 0) : null;
+ })();
+ function avuiDia(){
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+ }
+ function arkCfgLocal(){
+  try{
+   const c = JSON.parse(localStorage.getItem("bn_arkanoid_inv") || "null");
+   if(c && typeof c === "object"){
+    const vig = String(c.vigilia_mode || "meitat").toLowerCase();
+    return {
+     obert: c.obert !== false,
+     actiu: c.actiu !== false,
+     anunci: c.anunci !== false,
+     min_min: Math.max(1, Math.min(60, +c.min_min || 10)),
+     min_pts: Math.max(1, Math.min(500, +c.min_pts || 25)),
+     ratio_estudi_joc: Math.max(1, Math.min(4, +c.ratio_estudi_joc || 2)),
+     max_joc_min: Math.max(5, Math.min(30, +c.max_joc_min || 15)),
+     vigilia_mode: (vig === "tancat" || vig === "igual") ? vig : "meitat"
+    };
+   }
+  }catch(e){}
+  return { obert: true, actiu: true, anunci: true, min_min: 10, min_pts: 25, ratio_estudi_joc: 2, max_joc_min: 15, vigilia_mode: "meitat" };
+ }
+ function nomClau(){ return (perfil.nom || "").trim().toLowerCase(); }
+ function estudiAvuiLocal(){
+  const d = avuiDia(), k = nomClau();
+  try{
+   const m = JSON.parse(localStorage.getItem("bn_estudi_avui") || "null");
+   if(m && m.d === d && (!k || m.n === k)) return { s: Math.max(0, +m.s || 0), pts: Math.max(0, +m.pts || 0) };
+  }catch(e){}
+  return { s: 0, pts: 0 };
+ }
+ function jocAvuiLocal(){
+  const d = avuiDia(), k = nomClau();
+  try{
+   const m = JSON.parse(localStorage.getItem("bn_joc_avui") || "null");
+   if(m && m.d === d && (!k || m.n === k)) return Math.max(0, +m.s || 0);
+  }catch(e){}
+  return 0;
+ }
+ function desaJocAvuiLocal(s){
+  try{ localStorage.setItem("bn_joc_avui", JSON.stringify({ d: avuiDia(), n: nomClau(), s: Math.max(0, Math.round(s)) })); }catch(e){}
+ }
+ function esAdminArkanoid(){
+  try{ return sessionStorage.getItem("bn_arkanoid_admin") === "1"; }catch(e){ return false; }
+ }
+ function passInvitacioObj(){
   try{
    const raw = JSON.parse(sessionStorage.getItem("bn_arkanoid_pass") || "null");
-   if(raw && typeof raw.ts === "number" && (Date.now() - raw.ts) < 45 * 60 * 1000) return true;
+   if(raw && typeof raw.ts === "number" && (Date.now() - raw.ts) < 20 * 60 * 1000) return raw;
   }catch(e){}
-  return false;
+  return null;
+ }
+ function tePassInvitacio(){ return !!passInvitacioObj(); }
+ let SALDO = { permes: true, motiu: "ok", estudi_s: 0, jugat_s: 0, guanyat_s: 300, topall_s: 900, disponible_s: 300, ratio: 2, min_min: 10, max_joc_min: 15, vigilia_mode: "meitat" };
+ function calculaSaldoLocal(){
+  const cfg = arkCfgLocal();
+  const pass = passInvitacioObj();
+  const vig = !!(pass && pass.vigilia);
+  let topallS = cfg.max_joc_min * 60;
+  if(vig){
+   if(cfg.vigilia_mode === "tancat") topallS = 0;
+   else if(cfg.vigilia_mode === "meitat") topallS = Math.max(60, Math.floor(topallS / 2));
+  }
+  const est = estudiAvuiLocal();
+  const estS = Math.max(est.s, (pass && typeof pass.estudi_s === "number") ? pass.estudi_s : 0);
+  const jugS = jocAvuiLocal();
+  let guanyatS = 0;
+  if(estS >= cfg.min_min * 60 && topallS > 0){
+   guanyatS = Math.min(topallS, Math.floor(estS / cfg.ratio_estudi_joc));
+  } else if(pass && topallS > 0){
+   guanyatS = Math.min(topallS, Math.max(60, Math.floor((cfg.min_min * 60) / cfg.ratio_estudi_joc)));
+  }
+  let dispS = Math.max(0, guanyatS - jugS);
+  let motiu = "ok";
+  if(vig && cfg.vigilia_mode === "tancat"){ motiu = "vigilia_tancat"; dispS = 0; }
+  else if(jugS >= topallS && topallS > 0){ motiu = "topall_dia"; dispS = 0; }
+  else if(dispS <= 0){ motiu = estS < cfg.min_min * 60 && !pass ? "falta_estudi" : "saldo_esgotat"; dispS = 0; }
+  if(DEMO_TEMPS !== null){
+   SALDO = {
+    permes: DEMO_TEMPS > 0, motiu: DEMO_TEMPS > 0 ? "ok" : "saldo_esgotat",
+    estudi_s: Math.max(600, DEMO_TEMPS * cfg.ratio_estudi_joc), jugat_s: DEMO_TEMPS > 0 ? 0 : 300,
+    guanyat_s: Math.max(300, DEMO_TEMPS), topall_s: topallS, disponible_s: DEMO_TEMPS,
+    ratio: cfg.ratio_estudi_joc, min_min: cfg.min_min, max_joc_min: cfg.max_joc_min, vigilia_mode: cfg.vigilia_mode
+   };
+   actualitzaTempsHUD();
+   return SALDO;
+  }
+  SALDO = {
+   permes: dispS > 0, motiu, estudi_s: estS, jugat_s: jugS, guanyat_s: guanyatS,
+   topall_s: topallS, disponible_s: dispS, ratio: cfg.ratio_estudi_joc,
+   min_min: cfg.min_min, max_joc_min: cfg.max_joc_min, vigilia_mode: cfg.vigilia_mode
+  };
+  actualitzaTempsHUD();
+  return SALDO;
+ }
+ async function sincronitzaSaldoNuvol(){
+  if(ES_DEMO || DEMO_TEMPS !== null || esAdminArkanoid()) return;
+  const sess = pinActiu();
+  if(!sess) return;
+  const pass = passInvitacioObj();
+  const r = await rpcSB("bn_joc_saldo", { p_nom: sess.nom, p_pin: sess.pin, p_joc: "arkanoid", p_vigilia: !!(pass && pass.vigilia) });
+  if(!r || !r.ok) return;
+  const jugMax = Math.max(SALDO.jugat_s, +r.jugat_s || 0);
+  const estMax = Math.max(SALDO.estudi_s, +r.estudi_s || 0);
+  const topS = Math.max(0, +r.topall_s || (SALDO.max_joc_min * 60));
+  const ratio = Math.max(1, +r.ratio || SALDO.ratio || 2);
+  const minS = Math.max(60, (+r.min_min || SALDO.min_min || 10) * 60);
+  let guanyatS = (estMax >= minS && topS > 0) ? Math.min(topS, Math.floor(estMax / ratio)) : (+r.guanyat_s || 0);
+  if(pass && guanyatS === 0 && topS > 0 && r.motiu !== "tancat_nit" && r.motiu !== "paralitzat" && r.motiu !== "vigilia_tancat"){
+   guanyatS = Math.min(topS, Math.floor(minS / ratio));
+  }
+  let dispS = Math.max(0, guanyatS - jugMax);
+  let motiu = r.motiu || "ok";
+  if(motiu === "paralitzat"){ aplicaBloqueig(true); return; }
+  if(motiu === "tancat_nit" || motiu === "vigilia_tancat" || jugMax >= topS){
+   dispS = 0;
+   if(jugMax >= topS && motiu === "ok") motiu = "topall_dia";
+  } else if(dispS > 0){
+   motiu = "ok";
+  } else if(motiu === "ok"){
+   motiu = "saldo_esgotat";
+  }
+  desaJocAvuiLocal(jugMax);
+  SALDO = Object.assign({}, SALDO, {
+   permes: dispS > 0, motiu, estudi_s: estMax, jugat_s: jugMax, guanyat_s: guanyatS,
+   topall_s: topS, disponible_s: dispS, ratio, min_min: Math.round(minS/60),
+   max_joc_min: +r.max_joc_min || SALDO.max_joc_min, vigilia_mode: r.vigilia_mode || SALDO.vigilia_mode
+  });
+  actualitzaTempsHUD();
+  if(!SALDO.permes && !enCortesia){
+   tancaPerTemps(SALDO.motiu);
+  }
+ }
+ function fmtMMSS(s){
+  const n = Math.max(0, Math.round(s));
+  const m = Math.floor(n / 60), r = n % 60;
+  return `${m}:${String(r).padStart(2,"0")}`;
+ }
+ function actualitzaTempsHUD(){
+  const el = document.getElementById("tempsPill");
+  if(!el) return;
+  el.classList.remove("avis","cortesia","admin");
+  if(esAdminArkanoid()){
+   el.classList.add("admin");
+   el.textContent = "🔧 Mode admin";
+   return;
+  }
+  if(ES_DEMO && DEMO_TEMPS === null){
+   el.textContent = "🧪 Demo";
+   return;
+  }
+  if(enCortesia){
+   el.classList.add("cortesia");
+   el.textContent = `⏱ Últim alè +${Math.max(0, cortesiaS)}s`;
+   return;
+  }
+  el.textContent = `⏱ ${fmtMMSS(SALDO.disponible_s)}`;
+  if(SALDO.disponible_s <= 60) el.classList.add("avis");
+ }
+ function tancaPerTemps(motiu){
+  if(esAdminArkanoid() || (ES_DEMO && DEMO_TEMPS === null)) return;
+  const eraJugant = (estat === "jugant");
+  TEMPS_ESGOTAT = true;
+  enCortesia = false;
+  cortesiaS = 0;
+  if(eraJugant && segonsPartida >= 10){
+   desaPuntuacioNuvol(motiu === "tancat_nit" ? "sortida" : "temps");
+   segonsPartida = 0;
+  }
+  estat = "temps";
+  const mEst = Math.round((SALDO.estudi_s || 0) / 60);
+  const mJug = Math.max(1, Math.round((SALDO.jugat_s || 0) / 60));
+  const mTop = Math.max(1, Math.round((SALDO.topall_s || (SALDO.max_joc_min * 60)) / 60));
+  const ic = document.getElementById("tempsIcona");
+  const tit = document.getElementById("titTemps");
+  const txt = document.getElementById("tempsTxt");
+  const res = document.getElementById("tempsResum");
+  res.textContent = `📚 Estudi avui: ${mEst} min · 🎮 Arkanoid avui: ${SALDO.jugat_s > 0 ? mJug : 0} / ${mTop} min`;
+  if(motiu === "tancat_nit"){
+   ic.textContent = "🌙";
+   tit.textContent = "BONA NIT, CAMPIÓ!";
+   txt.textContent = "Ara és hora de descansar: mentre dorms, el cervell guarda tot el que has après avui. Demà ens hi tornem a veure!";
+  } else if(motiu === "vigilia_tancat"){
+   ic.textContent = "📝";
+   tit.textContent = "VIGÍLIA D'EXAMEN!";
+   txt.textContent = "Demà tens examen i avui Arkanoid descansa perquè puguis concentrar-te en el repàs. Molta sort, ho faràs genial!";
+  } else if(motiu === "topall_dia" || (SALDO.jugat_s >= SALDO.topall_s && SALDO.topall_s > 0)){
+   ic.textContent = "🏆";
+   tit.textContent = "PAUSA D'AVUI COMPLETADA!";
+   txt.textContent = `Ja has gaudit dels ${mTop} minuts màxims d'Arkanoid d'avui. Molt bona partida, ${perfil.nom}! Demà t'hi esperem de nou.`;
+  } else {
+   const calMin = Math.max(SALDO.min_min || 10, (SALDO.ratio || 2) * 5);
+   ic.textContent = "⏱️";
+   tit.textContent = "PAUSA COMPLETADA!";
+   txt.textContent = `Molt bona partida, ${perfil.nom}! Has aprofitat el temps de pausa guanyat. Si estudies ${calMin} minuts més al teu món, desbloquejaràs més temps (fins a ${mTop} min/dia).`;
+  }
+  actualitzaTempsHUD();
+  mostraOverlay("ovTemps");
  }
  function comprovaAccesDirecte(){
   const inv = tePassInvitacio();
-  const adm = (() => { try{ return sessionStorage.getItem("bn_arkanoid_admin") === "1"; }catch(e){ return false; } })();
+  const adm = esAdminArkanoid();
+  calculaSaldoLocal();
   if(inv) origenPartida = "invitacio";
   else origenPartida = "directe";
-  ACCES_PERMES = inv || adm || DEMO_BLOQ;
+  ACCES_PERMES = inv || adm || DEMO_BLOQ || (DEMO_TEMPS !== null);
   return ACCES_PERMES;
  }
  async function sha256Hex(txt){
@@ -1871,6 +2103,7 @@ body.suau .super-bt.llest{animation:none}
  }
  function tancaRanquing(){
   if(JOC_BLOQUEJAT){ mostraOverlay("ovBloquejat"); estat = "bloquejat"; return; }
+  if(TEMPS_ESGOTAT){ mostraOverlay("ovTemps"); estat = "temps"; return; }
   if(estatAbansRk === "jugant"){ mostraOverlay(null); estat = "jugant"; }
   else if(estatAbansRk === "fi"){ mostraOverlay("ovFi"); estat = "fi"; }
   else { mostraOverlay("ovInici"); estat = "menu"; }
@@ -1902,12 +2135,17 @@ body.suau .super-bt.llest{animation:none}
  function mostraOverlay(id){
   if(!ACCES_PERMES && !JOC_BLOQUEJAT) id = "ovClauAdmin";
   else if(JOC_BLOQUEJAT && id !== "ovRanquing") id = "ovBloquejat";
-  ["ovInici","ovPausa","ovFi","ovAvatar","ovRanquing","ovBloquejat","ovClauAdmin"].forEach(x => {
+  else if(TEMPS_ESGOTAT && id !== "ovRanquing") id = "ovTemps";
+  ["ovInici","ovPausa","ovFi","ovAvatar","ovRanquing","ovTemps","ovBloquejat","ovClauAdmin"].forEach(x => {
    document.getElementById(x).classList.toggle("on", x === id);
   });
  }
 
  function acabaPartida(victoria){
+  if(enCortesia || (!esAdminArkanoid() && !(ES_DEMO && DEMO_TEMPS === null) && SALDO.disponible_s <= 0)){
+   tancaPerTemps("temps");
+   return;
+  }
   estat = "fi";
   desaPuntuacioNuvol(victoria ? "victoria" : "vides");
   const m = MONS[monSel], teSeguent = victoria && monSel < MONS.length - 1;
@@ -1923,6 +2161,10 @@ body.suau .super-bt.llest{animation:none}
   const bt = document.getElementById("btFiPrim");
   bt.textContent = teSeguent ? `BOSS ${monSel+2} ▶` : "TORNA A JUGAR ▶";
   bt.onclick = () => {
+   if(!esAdminArkanoid() && !(ES_DEMO && DEMO_TEMPS === null) && (!SALDO.permes || SALDO.disponible_s <= 0)){
+    tancaPerTemps(SALDO.motiu || "saldo_esgotat");
+    return;
+   }
    mostraOverlay(null);
    if(teSeguent) carregaMon(monSel + 1, false);
    else carregaMon(victoria ? 0 : monSel, true);
@@ -2046,15 +2288,27 @@ body.suau .super-bt.llest{animation:none}
  document.getElementById("btContinua").onclick = () => { estat = "jugant"; mostraOverlay(null); };
  document.getElementById("btMenuPausa").onclick = () => { if(segonsPartida >= 15) desaPuntuacioNuvol("sortida"); segonsPartida = 0; estat = "menu"; pintaMonsSelector(); mostraOverlay("ovInici"); };
  document.getElementById("btFiMenu").onclick = () => { segonsPartida = 0; estat = "menu"; pintaMonsSelector(); mostraOverlay("ovInici"); };
- document.getElementById("btJuga").onclick = () => { if(!ACCES_PERMES){ mostraOverlay("ovClauAdmin"); return; } segonsPartida = 0; monMaxPartida = monSel + 1; actAudio(); carregaMon(monSel, true); mostraOverlay(null); estat = "jugant"; };
+ document.getElementById("btJuga").onclick = () => {
+  if(!ACCES_PERMES){ mostraOverlay("ovClauAdmin"); return; }
+  if(!esAdminArkanoid() && !(ES_DEMO && DEMO_TEMPS === null) && (!SALDO.permes || SALDO.disponible_s <= 0)){
+   tancaPerTemps(SALDO.motiu || "saldo_esgotat");
+   return;
+  }
+  segonsPartida = 0; monMaxPartida = monSel + 1; actAudio(); carregaMon(monSel, true); mostraOverlay(null); estat = "jugant";
+ };
  document.getElementById("btDescansOk").onclick = () => { document.getElementById("descansBar").classList.remove("on"); };
  document.getElementById("btRanquing").onclick = obreRanquing;
  document.getElementById("btRkInici").onclick = obreRanquing;
  document.getElementById("btRkFi").onclick = obreRanquing;
  document.getElementById("btRkTanca").onclick = tancaRanquing;
  document.getElementById("btBloqRk").onclick = obreRanquing;
+ document.getElementById("btTempsRk").onclick = obreRanquing;
  document.getElementById("btRkJuga").onclick = () => {
   if(JOC_BLOQUEJAT){ mostraOverlay("ovBloquejat"); return; }
+  if(TEMPS_ESGOTAT || (!esAdminArkanoid() && !(ES_DEMO && DEMO_TEMPS === null) && (!SALDO.permes || SALDO.disponible_s <= 0))){
+   tancaPerTemps(SALDO.motiu || "saldo_esgotat");
+   return;
+  }
   if(estatAbansRk === "jugant"){ mostraOverlay(null); estat = "jugant"; }
   else { actAudio(); carregaMon(monSel, true); mostraOverlay(null); estat = "jugant"; }
  };
@@ -2092,6 +2346,8 @@ body.suau .super-bt.llest{animation:none}
    if(a){ a.href = `../../${ret}/`; a.textContent = "← Torna al món"; }
    const b = document.getElementById("btBloqTorna");
    if(b){ b.href = `../../${ret}/`; b.textContent = "← Torna al món"; }
+   const bt = document.getElementById("btTempsTorna");
+   if(bt){ bt.href = `../../${ret}/`; bt.textContent = "📚 Torna al món"; }
   }
   try{
    const c = JSON.parse(localStorage.getItem("bn_arkanoid_inv")||"null");
@@ -2102,6 +2358,7 @@ body.suau .super-bt.llest{animation:none}
   if(document.visibilityState === "visible" && !ES_DEMO){
    rpcSB("bn_estat_web", {}).then(ew => {
     if(ew && ew.arkanoid_inv && typeof ew.arkanoid_inv === "object") aplicaBloqueig(ew.arkanoid_inv.obert === false);
+    if(ew && ew.mons_tancats_nit === true && !esAdminArkanoid()) tancaPerTemps("tancat_nit");
    });
   }
  });
@@ -2109,6 +2366,7 @@ body.suau .super-bt.llest{animation:none}
   if(document.visibilityState === "visible" && !ES_DEMO){
    rpcSB("bn_estat_web", {}).then(ew => {
     if(ew && ew.arkanoid_inv && typeof ew.arkanoid_inv === "object") aplicaBloqueig(ew.arkanoid_inv.obert === false);
+    if(ew && ew.mons_tancats_nit === true && !esAdminArkanoid()) tancaPerTemps("tancat_nit");
    });
   }
  }, 60000);
@@ -2116,6 +2374,33 @@ body.suau .super-bt.llest{animation:none}
   if(estat === "jugant" && document.visibilityState === "visible"){
    segonsPartida++;
    if(monSel + 1 > monMaxPartida) monMaxPartida = monSel + 1;
+   if(!esAdminArkanoid() && !(ES_DEMO && DEMO_TEMPS === null)){
+    SALDO.jugat_s = (SALDO.jugat_s || 0) + 1;
+    if(DEMO_TEMPS === null) desaJocAvuiLocal(SALDO.jugat_s);
+    if(!enCortesia){
+     SALDO.disponible_s = Math.max(0, (SALDO.disponible_s || 0) - 1);
+     if(SALDO.disponible_s === 60 && !avisUltimMinFet){
+      avisUltimMinFet = true;
+      const bar = document.getElementById("descansBar");
+      const sp = bar ? bar.querySelector("span") : null;
+      if(sp) sp.textContent = "⏱ Últim minut de pausa! Acaba la jugada tranquil·lament.";
+      if(bar) bar.classList.add("on");
+     }
+     if(SALDO.disponible_s <= 0){
+      enCortesia = true;
+      cortesiaS = 30;
+      SALDO.permes = false;
+      mascotMsg = "Últim alè! ⏱"; mascotMsgT = 2.4;
+     }
+    } else {
+     cortesiaS--;
+     if(cortesiaS <= 0){
+      tancaPerTemps("temps");
+      return;
+     }
+    }
+    actualitzaTempsHUD();
+   }
   }
  }, 1000);
  document.getElementById("fClauAdm").onsubmit = async e => {
@@ -2127,8 +2412,11 @@ body.suau .super-bt.llest{animation:none}
   if(h === ADMIN_CLAU_SHA){
    try{ sessionStorage.setItem("bn_arkanoid_admin", "1"); }catch(_){}
    ACCES_PERMES = true;
+   TEMPS_ESGOTAT = false;
+   enCortesia = false;
    err.textContent = "";
    inp.value = "";
+   actualitzaTempsHUD();
    estat = JOC_BLOQUEJAT ? "bloquejat" : "menu";
    mostraOverlay(JOC_BLOQUEJAT ? "ovBloquejat" : "ovInici");
   } else {
@@ -2144,7 +2432,11 @@ body.suau .super-bt.llest{animation:none}
  carregaMon(0, true);
  actualitzaSuperUI();
  actualitzaBadgeRk();
+ actualitzaTempsHUD();
  if(!ACCES_PERMES && !JOC_BLOQUEJAT){ estat = "clau"; mostraOverlay("ovClauAdmin"); }
+ else if(!esAdminArkanoid() && !(ES_DEMO && DEMO_TEMPS === null) && !SALDO.permes && !JOC_BLOQUEJAT){
+  tancaPerTemps(SALDO.motiu || "saldo_esgotat");
+ }
  carregaNuvol();
  requestAnimationFrame(bucle);
 })();

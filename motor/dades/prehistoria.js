@@ -1,5 +1,5 @@
 // Bona Nota · Estudi interactiu · dades de SOCIALS 1r ESO · 2n trimestre: La Prehistòria
-// Font: Socials 1r ESO (Marca 1 Vicens Vives, pàg. 124) + dossiers XTEC/Buxaweb i resum d'estudi Bona Nota
+// Font: Socials 1r ESO · La Prehistòria (resum i repàs Bona Nota)
 const ASSIG={
  id:"prehistoria",
  nom:"Ciències socials", tema:"La Prehistòria", curs:"1r ESO", ic:"🔥",
@@ -288,7 +288,7 @@ const ASSIG={
 };
 
 const T=[
- {id:"quees",ic:"🧭",col:"#92400e",titol:"Què és la prehistòria?",font:"Secció 0 · Marca 1 Vicens Vives pàg. 124",
+ {id:"quees",ic:"🧭",col:"#92400e",titol:"Què és la prehistòria?",font:"Secció 0 · Introducció i fonts històriques",
   idea:"La prehistòria és el temps d'abans de l'escriptura: comença amb els primers humans (fa més de 2 milions d'anys) i acaba cap al 3.500 aC, quan s'inventa l'escriptura i comença la història.",
   pts:[
    "<b>Sense documents escrits</b>: coneixem la prehistòria per <b>restes arqueològiques</b> (pedres tallades, pintures, ossos, banya, ceràmica).",
@@ -422,7 +422,7 @@ const T=[
   idea:"Amb la revolució neolítica (fa ~10.000 anys al Creixent Fèrtil), els humans passen d'una economia depredadora a una economia productora i es fan sedentaris.",
   pts:[
    "<b>On i per què neix</b>: al <b>Creixent Fèrtil</b> (Orient Pròxim: rius Tigris, Eufrates i Nil), després de l'última glaciació (clima més càlid, menys caça grossa). També neix de manera independent a l'Indus, Huang He, Mesoamèrica i els Andes.",
-   "<b>Economia productora</b>: <b>agricultura</b> (blat, ordi) i <b>ramaderia</b> (cabres, ovelles, bous). Al llibre: 10.000 aC primers poblats · 9.000 aC ramaderia · 8.000 aC agricultura · 7.000 aC ceràmica i teixits.",
+   "<b>Economia productora</b>: <b>agricultura</b> (blat, ordi) i <b>ramaderia</b> (cabres, ovelles, bous). Cronologia orientativa: 10.000 aC primers poblats · 9.000 aC ramaderia · 8.000 aC agricultura · 7.000 aC ceràmica i teixits.",
    "<b>Canvis en cadena</b>: agricultura i ramaderia → <b>sedentaris</b> (poblats estables amb cabanes de <b>fusta i tova</b>) → <b>excedents</b> (sobra gra) → <b>divisió del treball</b> (oficis) i <b>bescanvi</b> (comerç).",
    "<b>Tècniques noves</b>: <b>pedra polida</b> (aixades, falçs, molins de mà), <b>ceràmica</b> (ex.: <b>ceràmica cardial</b> decorada amb closca d'escopinya) i cistelleria, <b>fus i teler</b> (teixits de llana i lli).",
    "<b>Creences i megalitisme</b>: culte a la fertilitat (<b>deesses mare</b>) i al final del neolític apareixen els <b>megàlits</b> (construccions amb pedres enormes): <b>menhir</b> (pedra dreta), <b>dolmen</b> (cambra funerària amb llosa) i <b>cromlec</b> (cercle de menhirs)."

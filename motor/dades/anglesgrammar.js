@@ -2,7 +2,7 @@ const ASSIG={
  id:"anglesgrammar",
  nom:"Anglès", tema:"Module 2: Grammar & Vocabulary", curs:"1r ESO", ic:"⏱️",
  color:["#1e3a8a","#be123c","#f59e0b"],
- peu:"Bona Nota · Anglès 1r ESO · Module 2: Grammar & Vocabulary (llibre pàg. 34-35, 38-39, 48 i 50 + apunts de l'institut)",
+ peu:"Bona Nota · Anglès 1r ESO · Module 2: Grammar & Vocabulary",
  veuFrases:"en-GB",
  veuContingut:"en-GB",
  blocs:[
@@ -43,7 +43,7 @@ const ASSIG={
     {f:"Some women are ___ in the street.",v:"dance",r:["dancing"],falta:"només el verb en -ing",per:{"danceing":"<b>Dance</b> perd la e muda: <b>dancing</b>."},ca:"Unes dones estan ballant al carrer.",ex:"Acaba en <b>-e</b> muda: dance → <b>dancing</b>."},
     {f:"She is ___ for her English test this week.",v:"study",r:["studying"],clau:"this week",falta:"només el verb en -ing",per:{"studiing":"La <b>-y</b> es queda intacta: <b>studying</b>.","studing":"No es treu la y: <b>studying</b>."},ca:"Aquesta setmana està estudiant per a l'examen d'anglès.",ex:"Acaba en <b>-y</b>: la y es queda + -ing → <b>studying</b>."},
     {f:"They are ___ in the pool right now.",v:"swim",r:["swimming"],clau:"right now",falta:"només el verb en -ing",per:{"swiming":"<b>Swim</b> acaba en c-v-c curta: dobla la m → <b>swimming</b>."},ca:"Ara mateix estan nedant a la piscina.",ex:"Síl·laba curta (c-v-c): swim → <b>swimming</b>."},
-    {f:"Write the -ing forms: copy → ___, write → ___, lie → ___.",ok:["copying","writing","lying"],no:["copiing","writting","lieing"],ca:"Escriu les formes -ing de copy, write i lie.",ex:"Els caps de família del llibre: <b>copying · writing · lying · stopping</b>."},
+    {f:"Write the -ing forms: copy → ___, write → ___, lie → ___.",ok:["copying","writing","lying"],no:["copiing","writting","lieing"],ca:"Escriu les formes -ing de copy, write i lie.",ex:"Els quatre caps de família: <b>copying · writing · lying · stopping</b>."},
     {f:"The flowers in the garden are ___.",v:"die",r:["dying"],falta:"només el verb en -ing",per:{"dieing":"Igual que lie: <b>-ie → y</b> + -ing → <b>dying</b>."},ca:"Les flors del jardí s'estan morint.",ex:"Acaba en <b>-ie</b>: die → <b>dying</b>, com lie → lying."}
    ],
    final:"La Y es queda, la E se'n va, IE es fa Y, i la consonant curta es dobla."},
@@ -75,9 +75,9 @@ const ASSIG={
     {f:"My brother ___ her at the moment.",v:"not help",r:["isn't helping","is not helping","'s not helping"],clau:"at the moment",per:{"doesn't help":"<b>At the moment</b> → Continuous negatiu: <b>isn't helping</b>.","not helping":"Falta el <i>to be</i>: he <b>isn't</b> helping."},ca:"El meu germà no l'està ajudant en aquest moment.",ex:"De l'examen (ex. 9): <b>at the moment</b> → <b>isn't helping</b>."},
     {f:"Right now my brother Pau ___ a horror film.",v:"watch",r:["is watching","'s watching"],clau:"Right now",per:{"watches":"<b>Right now</b> vol dir ara mateix → <b>is watching</b>.","watching":"Falta el <i>to be</i>: Pau <b>is</b> watching."},ca:"Ara mateix el meu germà Pau està mirant una pel·lícula de terror.",ex:"Del missatge de la Júlia: <b>Right now</b> → <b>is watching</b>."},
     {f:"We usually ___ three or four films at the festival.",v:"see",r:["see"],clau:"usually",per:{"are seeing":"<b>Usually</b> és una rutina → Present Simple: <b>see</b>.","sees":"Amb <b>we</b> no hi va la -s: <b>see</b>."},ca:"Normalment veiem tres o quatre pel·lícules al festival.",ex:"<b>Usually</b> = rutina → Present Simple: <b>see</b>."},
-    {f:"Most people ___ this item on their floor, but they ___ on it at the moment.",ok:["put","are travelling"],no:["are putting","travel"],clau:"at the moment",per:{"are putting":"<i>Most people</i> parla d'un hàbit general → Present Simple (<b>put</b>).",travel:"<b>At the moment</b> indica que passa ara → Present Continuous (<b>are travelling</b>)."},ca:"La majoria de la gent posa aquest objecte a terra, però ara mateix hi estan viatjant a sobre.",ex:"Exercici 10 del llibre: rutina (<b>put</b>) + ara mateix (<b>are travelling</b>)."},
-    {f:"People don't usually ___ with birds, but this bird is special.",ok:"communicate",no:["communicating","communicates"],clau:"usually",per:{communicating:"Després de <b>don't usually</b> el verb va en forma base: <b>communicate</b>.",communicates:"Amb <b>don't</b> (i subjecte plural <i>people</i>) no hi va -s."},ca:"La gent normalment no es comunica amb ocells, però aquest ocell és especial.",ex:"Exercici 10 del llibre: rutina negativa → <b>don't usually communicate</b>."},
-    {f:"She ___ a science-fiction story at the moment.",v:"read",r:["is reading","'s reading"],clau:"at the moment",per:{"reads":"<b>At the moment</b> → Present Continuous: <b>is reading</b>.","reading":"Falta el <i>to be</i>: she <b>is</b> reading."},ca:"En aquest moment està llegint una història de ciència-ficció.",ex:"Exemple del llibre: <b>at the moment</b> → <b>is reading</b>."},
+    {f:"Most people ___ this item on their floor, but they ___ on it at the moment.",ok:["put","are travelling"],no:["are putting","travel"],clau:"at the moment",per:{"are putting":"<i>Most people</i> parla d'un hàbit general → Present Simple (<b>put</b>).",travel:"<b>At the moment</b> indica que passa ara → Present Continuous (<b>are travelling</b>)."},ca:"La majoria de la gent posa aquest objecte a terra, però ara mateix hi estan viatjant a sobre.",ex:"Tots dos temps junts: rutina (<b>put</b>) + ara mateix (<b>are travelling</b>)."},
+    {f:"People don't usually ___ with birds, but this bird is special.",ok:"communicate",no:["communicating","communicates"],clau:"usually",per:{communicating:"Després de <b>don't usually</b> el verb va en forma base: <b>communicate</b>.",communicates:"Amb <b>don't</b> (i subjecte plural <i>people</i>) no hi va -s."},ca:"La gent normalment no es comunica amb ocells, però aquest ocell és especial.",ex:"Tots dos temps junts: rutina negativa → <b>don't usually communicate</b>."},
+    {f:"She ___ a science-fiction story at the moment.",v:"read",r:["is reading","'s reading"],clau:"at the moment",per:{"reads":"<b>At the moment</b> → Present Continuous: <b>is reading</b>.","reading":"Falta el <i>to be</i>: she <b>is</b> reading."},ca:"En aquest moment està llegint una història de ciència-ficció.",ex:"Exemple: <b>at the moment</b> → <b>is reading</b>."},
     {f:"I ___ Sundays at Grandma's house.",v:"love",r:["love"],per:{"am loving":"<b>Love</b> és un stative verb (del cor): mai va en -ing!","loves":"Amb <b>I</b> el verb no porta -s: <b>love</b>."},ca:"M'encanten els diumenges a casa l'àvia.",pista:"Vigila! Love és un verb del COR.",ex:"De l'examen (ex. 9): <b>love</b> és stative verb → Present Simple (<b>love</b>)."},
     {f:"I usually ___ a funny costume, but today I ___ a white mask.",ok:["wear","am wearing"],no:["wearing","wears"],clau:["usually","today"],per:{wearing:"Un -ing sol no funciona: falta el <i>to be</i> → <b>am wearing</b>.",wears:"Amb <b>I</b> el verb no porta -s: I <b>wear</b>."},ca:"Normalment porto una disfressa divertida, però avui porto una màscara blanca.",ex:"<b>Usually</b> (rutina) → Simple (<b>wear</b>). <b>Today</b> (temporal) → Continuous (<b>am wearing</b>)."},
     {mots:"I am writing this message now",no:["write"],ca:"Ara estic escrivint aquest missatge.",ex:"<b>Now</b> → Present Continuous: I <b>am writing</b> (sense e)."}
@@ -95,14 +95,14 @@ const ASSIG={
     {f:"She ___ the answer right now.",v:"know",r:["knows"],clau:"right now",per:{"is knowing":"<b>Know</b> és un verb del CAP (stative): mai va en -ing, ni amb <i>right now</i>!","know":"Amb <b>she</b> el Present Simple porta -s: <b>knows</b>."},ca:"Ella sap la resposta ara mateix.",pista:"Know passa dins del cap: no es mou!",ex:"<b>Know</b> és stative verb (del cap): She <b>knows</b> the answer."},
     {f:"I ___ a pizza right now.",v:"want",r:["want"],clau:"right now",per:{"am wanting":"<b>Want</b> és stative verb: «I'm wanting» ✗ → <b>I want</b> ✓.","'m wanting":"<b>Want</b> no fa -ing: <b>I want</b> a pizza."},ca:"Ara mateix vull una pizza.",pista:"Voler alguna cosa és un estat, no una acció física.",ex:"Compte del resum: «I'm wanting a pizza» ✗ → <b>I want</b> a pizza ✓."},
     {f:"Júlia ___ comedies to horror films.",v:"prefer",r:["prefers"],per:{"is preferring":"<b>Prefer</b> és un stative verb (del cor): mai va en -ing.","prefer":"Amb <b>Júlia</b> (she) cal la -s: <b>prefers</b>."},ca:"La Júlia prefereix les comèdies a les pel·lícules de terror.",ex:"<b>Prefer</b> és del COR → Present Simple: Júlia <b>prefers</b>."},
-    {f:"___ Ms Malo ___ about Maren's secret?",ok:["Does","know"],no:["Is","knowing","knows"],per:{Is:"<b>Know</b> és stative verb → pregunta amb <b>Does</b>, no amb Is.",knowing:"<b>Know</b> no va en -ing!",knows:"Després de <b>Does</b> el verb va sense -s: <b>know</b>."},ca:"La Sra. Malo sap el secret de la Maren?",ex:"Exercici 13 del llibre: <b>know</b> és stative → <b>Does</b> Ms Malo <b>know</b>…?"},
+    {f:"___ Ms Malo ___ about Maren's secret?",ok:["Does","know"],no:["Is","knowing","knows"],per:{Is:"<b>Know</b> és stative verb → pregunta amb <b>Does</b>, no amb Is.",knowing:"<b>Know</b> no va en -ing!",knows:"Després de <b>Does</b> el verb va sense -s: <b>know</b>."},ca:"La Sra. Malo sap el secret de la Maren?",ex:"Pregunta clau: <b>know</b> és stative → <b>Does</b> Ms Malo <b>know</b>…?"},
     {f:"Do you ___ to come with us next year?",ok:"want",no:["wanting","wants"],per:{wanting:"<b>Want</b> és stative verb i darrere de <i>Do you</i> va forma base: <b>want</b>.",wants:"Amb <b>you</b> i <b>Do</b>, el verb va sense -s."},ca:"Vols venir amb nosaltres l'any que ve?",ex:"Del missatge de la Júlia: <b>Do you want</b> to come…?"},
     {mots:"I understand the book now",no:["am","understanding"],ca:"Ara entenc el llibre.",ex:"<b>Understand</b> és un verb del cap: mai -ing, encara que porti <b>now</b>."},
     {mots:"I know the answer",no:["am","knowing"],ca:"Sé la resposta.",ex:"<b>Know</b> és un stative verb: <b>I know</b>, mai «I am knowing»."}
    ],
    final:"Els verbs del COR i del CAP (love, like, prefer, want · know, understand) estan quiets: mai -ing!"},
 
-  {id:"fr-preguntes",grup:"✍️ Frases amb buits",tipus:"frases",ic:"❓",titol:"Questions: do/does or be?",sub:"Exercici 13 del llibre i preguntes de l'examen",col:"#ede9fe",
+  {id:"fr-preguntes",grup:"✍️ Frases amb buits",tipus:"frases",ic:"❓",titol:"Questions: do/does or be?",sub:"Preguntes amb am/is/are i do/does",col:"#ede9fe",
    enunciat:"❓ Forma preguntes correctes en Present Simple o Present Continuous",
    items:[
     {f:"What ___ Isabella ___ at the moment?",ok:["is","reading"],no:["does","read"],clau:"at the moment",per:{does:"<b>At the moment</b> vol dir ara → Continuous: <b>is … reading</b>.",read:"Amb <b>is</b> el verb porta -ing: <b>reading</b>."},ca:"Què està llegint la Isabella en aquest moment?",ex:"Exercici 13: pista <b>at the moment</b> → <b>What is Isabella reading</b>…?"},
@@ -162,11 +162,11 @@ const ASSIG={
     {f:"A scary story is a ___ film.",ok:"horror",no:["comedy","romance"],per:{comedy:"<b>Comedy</b> fa riure, no fa por.",romance:"<b>Romance</b> és una història d'amor."},ca:"Una història que fa por és una pel·lícula de terror.",ex:"<b>Horror</b> = de terror (compte: NO vol dir «horrorós» ni «dolent»!)."},
     {f:"A story about cowboys in the American West is a ___.",ok:"western",no:["crime","fantasy"],per:{crime:"<b>Crime</b> és policíac, de crims.",fantasy:"<b>Fantasy</b> és de fantasia i màgia."},ca:"Una història de vaquers a l'Oest americà és un western.",ex:"Un dels gèneres traïdors: <b>western</b> = de l'oest, de vaquers."},
     {f:"A film made with drawings or computer images is an ___ film.",ok:"animated",no:["action","documentary"],per:{action:"<b>Action</b> és d'acció.",documentary:"<b>Documentary</b> és un documental sobre temes reals."},ca:"Una pel·lícula feta amb dibuixos o imatges d'ordinador és una pel·lícula d'animació.",ex:"<b>Animated</b> = d'animació."},
-    {f:"The story of a real person's life (like <i>Steve Jobs</i>) is a ___.",ok:"biography",no:["mystery","drama"],per:{mystery:"<b>Mystery</b> és de misteri.",drama:"<b>Drama</b> és una història dramàtica."},ca:"La història de la vida d'una persona real és una biografia.",ex:"Exemple del llibre: <i>Steve Jobs</i> (Walter Isaacson) → <b>biography</b>."},
+    {f:"The story of a real person's life (like <i>Steve Jobs</i>) is a ___.",ok:"biography",no:["mystery","drama"],per:{mystery:"<b>Mystery</b> és de misteri.",drama:"<b>Drama</b> és una història dramàtica."},ca:"La història de la vida d'una persona real és una biografia.",ex:"Exemple: <i>Steve Jobs</i> (Walter Isaacson) → <b>biography</b>."},
     {f:"A story about the future, space or robots is ___.",ok:"science-fiction",no:["poetry","western"],per:{poetry:"<b>Poetry</b> és poesia.",western:"<b>Western</b> és de vaquers."},ca:"Una història sobre el futur, l'espai o robots és ciència-ficció.",ex:"<b>Science-fiction</b> = ciència-ficció (futur, espai, robots)."},
     {f:"A story about detectives and police solving a case is ___.",r:["crime"],ca:"Una història de detectius i policia resolent un cas és policíaca.",pista:"Gènere traïdor: «policíac, de crims». Comença per «cr…».",ex:"<b>Crime</b> = policíac, de crims."},
-    {f:"<i>The Nightmare Thief</i> by Nicole Lesperance is a ___ book.",r:["fantasy"],ca:"«The Nightmare Thief» de Nicole Lesperance és un llibre de fantasia.",pista:"Fantasia: comença per «fa…».",ex:"Exemple del llibre (pàg. 39): <i>The Nightmare Thief</i> → <b>fantasy</b>."},
-    {f:"<i>Iron Man</i> is a ___.",r:["comic"],ca:"«Iron Man» és un còmic.",pista:"Còmic en anglès (sense accent): comença per «co…».",ex:"Exemple del llibre (pàg. 39): <i>Iron Man</i> → <b>comic</b>."},
+    {f:"<i>The Nightmare Thief</i> by Nicole Lesperance is a ___ book.",r:["fantasy"],ca:"«The Nightmare Thief» de Nicole Lesperance és un llibre de fantasia.",pista:"Fantasia: comença per «fa…».",ex:"Exemple del tema: <i>The Nightmare Thief</i> → <b>fantasy</b>."},
+    {f:"<i>Iron Man</i> is a ___.",r:["comic"],ca:"«Iron Man» és un còmic.",pista:"Còmic en anglès (sense accent): comença per «co…».",ex:"Exemple del tema: <i>Iron Man</i> → <b>comic</b>."},
     {f:"A love story is a ___.",ok:"romance",no:["musical","horror"],per:{musical:"<b>Musical</b> és una història on canten.",horror:"<b>Horror</b> és de terror."},ca:"Una història d'amor és una pel·lícula o llibre romàntic.",ex:"<b>Romance</b> = romàntic."},
     {f:"On an information card, Nicole Lesperance is the ___ of <i>The Nightmare Thief</i>.",ok:"Writer",no:["Genre","Title"],per:{Genre:"<b>Genre</b> és el gènere (fantasy).",Title:"<b>Title</b> és el títol (The Nightmare Thief)."},ca:"En una fitxa de llibre, Nicole Lesperance és l'escriptora de «The Nightmare Thief».",ex:"Els 5 camps de l'<b>information card</b>: Title, <b>Writer</b>, Genre, Main character/s, About."},
     {f:"On an information card, Maren Partridge is the ___.",ok:"Main character",no:["Writer","About"],per:{Writer:"La <b>Writer</b> és Nicole Lesperance.",About:"<b>About</b> explica de què va la història."},ca:"En una fitxa de llibre, Maren Partridge és la protagonista.",ex:"<b>Main character/s</b> = el protagonista de la història (Maren Partridge)."},
@@ -178,11 +178,11 @@ const ASSIG={
    enunciat:"🎯 Practica les expressions clau de Reading i Speaking per a l'examen",
    items:[
     {f:"«Length: ___ 500 words» means the same as «over 499 words».",ok:"at least",no:["every day","right now"],per:{"every day":"<b>Every day</b> vol dir cada dia.","right now":"<b>Right now</b> vol dir ara mateix."},ca:"«Extensió: com a mínim 500 paraules» vol dir el mateix que «més de 499 paraules».",ex:"Truc de Reading: <b>at least 500 words</b> = 500 o més = <b>over 499 words</b>."},
-    {f:"Theatre Café notice: «Please do not take drinks ___ the café.»",ok:"out of",no:["at least","about"],per:{"at least":"<b>At least</b> vol dir com a mínim.",about:"<b>About</b> vol dir sobre / de què va."},ca:"Rètol del Theatre Café: «Si us plau, no traieu les begudes fora del cafè.»",ex:"Del Reading pàg. 48: les begudes no poden sortir del cafè (<b>out of</b>)."},
+    {f:"Theatre Café notice: «Please do not take drinks ___ the café.»",ok:"out of",no:["at least","about"],per:{"at least":"<b>At least</b> vol dir com a mínim.",about:"<b>About</b> vol dir sobre / de què va."},ca:"Rètol del Theatre Café: «Si us plau, no traieu les begudes fora del cafè.»",ex:"Rètol del Theatre Café: les begudes no poden sortir del cafè (<b>out of</b>)."},
     {f:"___ some women and they're dancing.",ok:"This picture shows",no:["Could you repeat","At least"],per:{"Could you repeat":"Això serveix per demanar un aclariment, no per començar una foto.","At least":"<b>At least</b> vol dir com a mínim."},ca:"Aquesta foto mostra unes dones i estan ballant.",ex:"Primer el MARC: <b>This picture shows…</b> / In this picture, we can see…"},
     {f:"In this picture, we can see some people. They ___ beautiful costumes.",ok:"are wearing",no:["wear","wearing"],per:{wear:"Per descriure una foto sempre fem servir Present Continuous: <b>are wearing</b>!",wearing:"No et deixis el <i>to be</i>: they <b>are</b> wearing."},ca:"En aquesta foto podem veure gent. Porten disfresses precioses.",ex:"Compte! Al descriure una foto, sempre Present Continuous (<b>are wearing</b>)."},
     {f:"They are dancing ___ the street.",ok:"in",no:["at least","from"],per:{"at least":"<b>At least</b> vol dir com a mínim.",from:"<b>From</b> vol dir des de."},ca:"Estan ballant al carrer.",ex:"Pas 3 de descriure una foto (ON): They are dancing <b>in</b> the street."},
-    {f:"Could you ___ that, please? I didn't hear you.",r:["repeat"],ca:"Podries repetir això, si us plau? No t'he sentit.",pista:"Repetir en anglès: comença per «re…».",ex:"Per demanar aclariments (pàg. 39): <b>Could you repeat that, please?</b>"},
+    {f:"Could you ___ that, please? I didn't hear you.",r:["repeat"],ca:"Podries repetir això, si us plau? No t'he sentit.",pista:"Repetir en anglès: comença per «re…».",ex:"Per demanar aclariments: <b>Could you repeat that, please?</b>"},
     {f:"Could you ___ that, please? How do you write your surname?",r:["spell"],ca:"Podries lletrejar això, si us plau? Com s'escriu el teu cognom?",pista:"Escriure lletra per lletra: comença per «sp…».",ex:"<b>Could you spell that, please?</b> = demanar que t'escriguin lletra per lletra."},
     {f:"Could you say that ___, please?",r:["again"],ca:"Podries tornar-ho a dir, si us plau?",pista:"Una altra vegada: comença per «ag…».",ex:"<b>Could you say that again?</b> = una altra fórmula per demanar aclariments."},
     {f:"Right now I'm ___ the Sitges Film Festival!",ok:"at",no:["on","out"],per:{on:"Per dir que ets en un festival o lloc concret: <b>at</b> the festival.",out:"<b>Out</b> vol dir fora."},ca:"Ara mateix sóc al Festival de Cinema de Sitges!",ex:"Del missatge de la Júlia i la pregunta 13 de l'examen: <b>Right now I'm at…</b>"},
@@ -409,7 +409,7 @@ const ASSIG={
 };
 
 const T=[
- {id:"forma",frases:"fr-forma",ic:"🧱",col:"#be123c",titol:"1 · Com es forma el Present Continuous",font:"Resum sec. 1 · Llibre pàg. 34",
+ {id:"forma",frases:"fr-forma",ic:"🧱",col:"#be123c",titol:"1 · Com es forma el Present Continuous",font:"Module 2 · Part 1 · Present Continuous",
   idea:"Present Continuous = am / is / are + verb acabat en -ing.",
   pts:[
    "El <b>Present Continuous</b> va sempre en dues peces: primer el verb <b>to be</b> (<b>am, is, are</b>) i després el verb principal amb la cua <b>-ing</b>.",
@@ -418,7 +418,7 @@ const T=[
    "<b>Interrogative (?)</b>: <b>Am I wearing…?</b> · <b>Is he / she / it wearing…?</b> · <b>Are we / you / they wearing…?</b>",
    "<b>Amb partícula</b> (<i>what, where, why…</i>): partícula + <b>am/is/are</b> + subjecte + <b>verb-ing</b> → <b>What is he doing this week?</b>",
    "<b>Short answers</b> (respostes curtes, sense repetir el verb): <b>Yes, I am. / No, I'm not.</b> · <b>Yes, he is. / No, he isn't.</b> · <b>Yes, they are. / No, they aren't.</b>",
-   "Exemples del llibre: <b>I am wearing a beautiful costume right now.</b> · <b>Mike isn't looking for a costume at the moment.</b> · <b>Are they watching the show now?</b>"
+   "Exemples: <b>I am wearing a beautiful costume right now.</b> · <b>Mike isn't looking for a costume at the moment.</b> · <b>Are they watching the show now?</b>"
   ],
   truc:"Dues peces, com un Lego: TO BE + -ING. Si en falta una, la torre cau.",
   compte:"A la resposta curta no hi va el verb amb -ing: «Yes, I am.» (no «Yes, I am wearing»). I mai et deixis el to be: «She reading» ✗ → «She is reading» ✓.",
@@ -443,7 +443,7 @@ const T=[
    ["Què vol dir <b>short answer</b>?",["Una pregunta que no porta partícula interrogativa","Una resposta llarga que repeteix tot el verb amb -ing","Una resposta curta sense repetir el verb"],2,"Short answer = resposta curta, sense repetir el verb (Yes, I am. / No, he isn't.)."]
   ]},
 
- {id:"spelling",frases:"fr-spelling",ic:"✍️",col:"#d97706",titol:"2 · Spelling rules i pronunciació del -ing",font:"Resum sec. 2 · Llibre pàg. 34-35",
+ {id:"spelling",frases:"fr-spelling",ic:"✍️",col:"#d97706",titol:"2 · Spelling rules i pronunciació del -ing",font:"Module 2 · Part 1 · Spelling -ing",
   idea:"La majoria de verbs només afegeixen -ing, però n'hi ha uns quants que canvien una mica abans.",
   pts:[
    "<b>La majoria (+ ing)</b>: afegeixes la cua i prou → <b>wear → wearing</b> · <b>listen → listening</b> · <b>play → playing</b>.",
@@ -451,8 +451,8 @@ const T=[
    "<b>Acaba en -e muda (treu la e)</b>: la e desapareix abans de -ing → <b>write → writing</b> · <b>dance → dancing</b> · <b>make → making</b> · <b>take → taking</b>.",
    "<b>Acaba en -ie (ie → y)</b>: les dues lletres es converteixen en y → <b>lie → lying</b> · <b>die → dying</b>.",
    "<b>Consonant + vocal + consonant (síl·laba curta)</b>: dobles l'última consonant + -ing → <b>stop → stopping</b> · <b>sit → sitting</b> · <b>swim → swimming</b>.",
-   "Quatre «caps de família» del llibre per recordar totes les regles: <b>copy, stop, write, lie</b>.",
-   "<b>Pronunciació /ŋ/</b> (pàg. 35): el final <b>-ing</b> sona nasal, com el final de la paraula catalana «sang». La g gairebé no se sent (<b>wearing, dancing, listening</b>)."
+   "Quatre «caps de família» per recordar totes les regles: <b>copy, stop, write, lie</b>.",
+   "<b>Pronunciació /ŋ/</b>: el final <b>-ing</b> sona nasal, com el final de la paraula catalana «sang». La g gairebé no se sent (<b>wearing, dancing, listening</b>)."
   ],
   truc:"La Y es queda, la E se'n va, IE es fa Y, i la consonant curta es dobla.",
   compte:"lie → lying (no «lieing»). write → writing, amb una sola t (no «writting»).",
@@ -477,13 +477,13 @@ const T=[
    ["Com sona el final <b>-ing</b> (/ŋ/) a <b>wearing, dancing, listening</b>?",["Amb una g molt forta marcada al final","Com una j castellana ben marcada","Nasal, com el final de «sang»"],2,"El so /ŋ/ és nasal com el final de «sang», i la g gairebé no se sent."]
   ]},
 
- {id:"usos",frases:"fr-forma",ic:"📸",col:"#e11d48",titol:"3 · Per a què serveix el Present Continuous",font:"Resum sec. 3 · Llibre pàg. 34-35 i apunts",
+ {id:"usos",frases:"fr-forma",ic:"📸",col:"#e11d48",titol:"3 · Per a què serveix el Present Continuous",font:"Module 2 · Part 1 · Usos i pistes",
   idea:"Fem servir el Present Continuous per a coses que estan passant ara mateix o aquests dies.",
   pts:[
    "<b>1. Accions que passen ara mateix</b> (mentre parles): <b>A woman in a white mask is sitting near some gondolas at the Venice Carnival right now.</b> · <b>I am wearing a beautiful costume right now.</b>",
    "<b>2. Coses temporals, d'aquests dies</b> (que duren poc, no de sempre): <b>What is he doing this week?</b>",
    "<b>3. Descriure una foto</b> (expliques què fa cada persona): <b>This picture shows some women and they're dancing.</b>",
-   "<b>Key words</b> (paraules pista) del llibre: <b>now</b> (ara) · <b>right now</b> (ara mateix) · <b>at the moment</b> (en aquest moment) · <b>this week</b> (aquesta setmana).",
+   "<b>Key words</b> (paraules pista) principals: <b>now</b> (ara) · <b>right now</b> (ara mateix) · <b>at the moment</b> (en aquest moment) · <b>this week</b> (aquesta setmana).",
    "<b>Afegit dels apunts de l'institut</b>: <b>Look!</b> (mira!) i <b>Listen!</b> (escolta!) també avisen que una acció passa davant teu ara mateix.",
    "Exemple dels apunts: <b>Listen! Biel is playing the guitar in the music classroom right now.</b>"
   ],
@@ -491,7 +491,7 @@ const T=[
   compte:"No facis servir Present Simple quan veus Look! o Listen! (ni per descriure què fa algú en una foto).",
   fc:[
    ["Els tres usos del Present Continuous?","Ara mateix · coses temporals (aquests dies) · descriure una foto."],
-   ["Quatre key words del llibre per al Continuous?","now · right now · at the moment · this week"],
+   ["Quatre key words principals del Continuous?","now · right now · at the moment · this week"],
    ["Quines dues key words afegeixen els apunts del profe?","Look! i Listen!"],
    ["Què vol dir que una acció és «temporal»?","Que dura poc, només uns dies (com «this week»)."],
    ["Tradueix: «Ara mateix estic llegint un còmic.»","I am reading a comic right now. (I'm reading a comic right now.)"],
@@ -510,7 +510,7 @@ const T=[
    ["Si en català pots afegir «ara mateix» a una acció física i té sentit, quin temps toca?",["Present Continuous","Present Simple habitual","No es pot usar cap present"],0,"Si passa ara mateix (i no és un stative verb), toca Present Continuous."]
   ]},
 
- {id:"simple",frases:"fr-simple",ic:"🔁",col:"#15803d",titol:"4 · El Present Simple: el present de sempre",font:"Resum sec. 4 · Llibre pàg. 38 i apunts",
+ {id:"simple",frases:"fr-simple",ic:"🔁",col:"#15803d",titol:"4 · El Present Simple: el present de sempre",font:"Module 2 · Part 2 · Present Simple",
   idea:"El Present Simple serveix per a rutines, hàbits i coses que són veritat sempre.",
   pts:[
    "El <b>Present Simple</b> explica el teu horari habitual: rutines, hàbits i coses que passen sovint o sempre (<b>I play hockey on Saturdays.</b>).",
@@ -518,8 +518,8 @@ const T=[
    "<b>Negative (−)</b>: <b>I / You / We / They don't play</b> · <b>He / She / It doesn't play</b> (sense -s al verb!).",
    "<b>Interrogative (?)</b>: <b>Do I / you / we / they play?</b> · <b>Does he / she / it play?</b> (sense -s al verb!).",
    "<b>Short answers</b>: <b>Yes, I do. / No, I don't.</b> · <b>Yes, she does. / No, she doesn't.</b>",
-   "Exemple del llibre: <b>They often read biographies.</b> (<i>Sovint llegeixen biografies.</i>)",
-   "<b>Key words</b> del llibre: <b>often</b> (sovint) · <b>usually</b> (normalment). Dels apunts: <b>always</b> (sempre) · <b>every day</b> (cada dia) · <b>on Mondays</b> (els dilluns)."
+   "Exemple: <b>They often read biographies.</b> (<i>Sovint llegeixen biografies.</i>)",
+   "<b>Key words</b> principals: <b>often</b> (sovint) · <b>usually</b> (normalment). Dels apunts: <b>always</b> (sempre) · <b>every day</b> (cada dia) · <b>on Mondays</b> (els dilluns)."
   ],
   truc:"He, she, it: la S a la cua (she reads). A la negativa i a la pregunta, la S salta a DOES (Does she read?).",
   compte:"Amb he/she/it, la -s només va a l'afirmativa. «He doesn't plays» ✗ → «He doesn't play» ✓.",
@@ -544,15 +544,15 @@ const T=[
    ["Per a què serveixen <b>do</b> i <b>does</b> al Present Simple?",["Per fer negatives i preguntes","Per formar l'afirmativa de tots els verbs","Per descriure fotos del Carnaval"],0,"Do / does són els ajudants del Present Simple per a negatives i preguntes."]
   ]},
 
- {id:"tria",frases:"fr-tria",ic:"⏱️",col:"#0284c7",titol:"5 · Simple o Continuous? Saber triar",font:"Resum sec. 5 · Llibre pàg. 38",
+ {id:"tria",frases:"fr-tria",ic:"⏱️",col:"#0284c7",titol:"5 · Simple o Continuous? Saber triar",font:"Module 2 · Part 2 · Simple o Continuous?",
   idea:"Simple = ho faig sovint o sempre. Continuous = ho estic fent ara.",
   pts:[
    "La mateixa acció pot anar en un temps o en l'altre segons <b>quan</b> passa: llegir sovint és <b>Simple</b>, llegir ara mateix és <b>Continuous</b>.",
    "<b>Present Simple</b>: <i>quan</i> → sovint, sempre (rutina) · <i>forma</i> → verb (+s), don't/doesn't, do/does · <i>pistes</i> → <b>often, usually, always, every day</b>.",
    "<b>Present Continuous</b>: <i>quan</i> → ara, aquests dies · <i>forma</i> → am/is/are + verb-ing · <i>pistes</i> → <b>now, right now, at the moment, this week, Look!, Listen!</b>",
-   "Exemples del llibre: <b>They often read biographies.</b> (Simple) ↔ <b>She is reading a science-fiction story at the moment.</b> (Continuous).",
-   "<b>Tots dos temps junts</b> (llibre, ex. 10): <b>Most people put this item on their floor, but the street boy and the princess are travelling on it at the moment.</b>",
-   "Altre exemple del llibre: <b>People don't usually communicate with birds, but this bird is special.</b>",
+   "Exemples: <b>They often read biographies.</b> (Simple) ↔ <b>She is reading a science-fiction story at the moment.</b> (Continuous).",
+   "<b>Tots dos temps junts</b>: <b>Most people put this item on their floor, but the street boy and the princess are travelling on it at the moment.</b>",
+   "Un altre exemple: <b>People don't usually communicate with birds, but this bird is special.</b>",
    "Comprova: <b>Look! The dog is eating my homework.</b> (ara) ↔ <b>My mum reads the newspaper every morning.</b> (rutina)."
   ],
   truc:"Continuous = EN DIRECTE (ara). Simple = la RUTINA (sempre, sovint).",
@@ -578,7 +578,7 @@ const T=[
    ["«I usually wear a mask, but this week I'm wearing a hat.» Què porta <b>aquesta setmana</b>?",["Una màscara","Un barret","Res"],1,"This week + am wearing expressa el que passa ara/aquests dies: un barret."]
   ]},
 
- {id:"stative",frases:"fr-stative",ic:"❤️",col:"#9333ea",titol:"6 · Stative verbs: els verbs que no es mouen",font:"Resum sec. 6 · Llibre pàg. 38",
+ {id:"stative",frases:"fr-stative",ic:"❤️",col:"#9333ea",titol:"6 · Stative verbs: els verbs que no es mouen",font:"Module 2 · Part 2 · Stative verbs",
   idea:"Els verbs de sentiments i pensaments (stative verbs) normalment no van en Continuous, encara que parlis d'ara.",
   pts:[
    "Estimar, saber o entendre no són accions que facis amb el cos: són <b>estats</b>, coses que «estan» dins teu. Per això l'anglès no els posa en <b>-ing</b>.",
@@ -611,7 +611,7 @@ const T=[
    ["A l'examen, si veus <b>now</b> i el verb <b>know</b>, què fas?",["Poses Present Continuous perquè sempre mana el now","Poses Present Simple perquè know és stative","Deixes el verb en infinitiu amb to davant"],1,"Sempre mana l'stative verb: know va en Present Simple encara que hi hagi now."]
   ]},
 
- {id:"preguntes",frases:"fr-preguntes",ic:"❓",col:"#4f46e5",titol:"7 · Fer preguntes amb els dos presents",font:"Resum sec. 7 · Llibre pàg. 39",
+ {id:"preguntes",frases:"fr-preguntes",ic:"❓",col:"#4f46e5",titol:"7 · Fer preguntes amb els dos presents",font:"Module 2 · Part 2 · Preguntes",
   idea:"Continuous: am/is/are va davant del subjecte. Simple: do/does va davant del subjecte.",
   pts:[
    "<b>Fórmula Continuous</b>: (partícula) + <b>am / is / are</b> + subjecte + <b>verb-ing</b> … ?",
@@ -645,7 +645,7 @@ const T=[
    ["Quin és el PRIMER pas per fer una pregunta amb els dos presents?",["Afegir sempre -ing a tots els verbs de la frase","Mirar la pista de temps (at the moment? often?)","Posar sempre l'ajudant do davant del subjecte"],1,"Primer mira la pista de temps (i si el verb és stative) per triar am/is/are o do/does."]
   ]},
 
- {id:"adj1",frases:"fr-adj1",ic:"🧑",col:"#ea580c",titol:"8 · Adjectives 1: com és per fora",font:"Resum sec. 8 · Llibre pàg. 50",
+ {id:"adj1",frases:"fr-adj1",ic:"🧑",col:"#ea580c",titol:"8 · Adjectives 1: com és per fora",font:"Module 2 · Part 3 · Adjectives 1",
   idea:"Aquests adjectius descriuen l'aspecte: alçada, cos, cabell, edat i mida.",
   pts:[
    "<b>L'alçada</b>: <b>tall</b> (alt) · <b>short</b> (baix) · <b>medium height</b> (d'alçada mitjana).",
@@ -654,7 +654,7 @@ const T=[
    "<b>L'edat</b>: <b>young</b> (jove) · <b>old</b> (vell, gran).",
    "<b>L'aspecte</b>: <b>beautiful</b> (bonic, preciós) · <b>good-looking</b> (guapo, de bon veure) · <b>ugly</b> (lleig).",
    "<b>La mida i la forma</b>: <b>big</b> (gran) · <b>small</b> (petit) · <b>wide</b> (ample) · <b>narrow</b> (estret).",
-   "<b>9 parelles de contraris</b> (Learning to Learn, pàg. 50): <b>tall ↔ short</b>, <b>fat ↔ thin</b>, <b>curly ↔ straight</b>, <b>long ↔ short</b>, <b>dark ↔ light</b>, <b>young ↔ old</b>, <b>beautiful ↔ ugly</b>, <b>big ↔ small</b>, <b>wide ↔ narrow</b>."
+   "<b>9 parelles de contraris</b> (Learning to Learn): <b>tall ↔ short</b>, <b>fat ↔ thin</b>, <b>curly ↔ straight</b>, <b>long ↔ short</b>, <b>dark ↔ light</b>, <b>young ↔ old</b>, <b>beautiful ↔ ugly</b>, <b>big ↔ small</b>, <b>wide ↔ narrow</b>."
   ],
   truc:"Aprèn els adjectius en PARELLES, com els mitjons: tall ↔ short, fat ↔ thin, curly ↔ straight.",
   compte:"short té dos contraris: tall (per a l'alçada: «baix») i long (per al cabell: «curt»). No confonguis short amb thin!",
@@ -679,7 +679,7 @@ const T=[
    ["Quin grup d'adjectius descriu només el <b>cabell</b>?",["tall, fat, young","curly, straight, dark","wide, narrow, ugly"],1,"Curly (arrissat), straight (llis) i dark (fosc) descriuen el cabell."]
   ]},
 
- {id:"adj2",frases:"fr-adj2",ic:"🦸",col:"#059669",titol:"9 · Adjectives 2: com és per dins",font:"Resum sec. 9 · Llibre pàg. 50",
+ {id:"adj2",frases:"fr-adj2",ic:"🦸",col:"#059669",titol:"9 · Adjectives 2: com és per dins",font:"Module 2 · Part 3 · Adjectives 2",
   idea:"Aquests adjectius descriuen la personalitat i les capacitats d'una persona.",
   pts:[
    "<b>adventurous</b> (aventurer) · <b>athletic</b> (atlètic, esportista) · <b>brave</b> (valent) · <b>clever</b> (llest, intel·ligent) · <b>confident</b> (segur de si mateix) · <b>creative</b> (creatiu).",
@@ -712,15 +712,15 @@ const T=[
    ["Quines són les tres parelles de contraris amagades a Adjectives 2?",["brave↔clever, kind↔nice, funny↔honest","hard-working↔lazy, outgoing↔shy, strong↔weak","tall↔short, fat↔thin, curly↔straight"],1,"A la llista 2 hi ha 3 parelles amagades: hard-working↔lazy, outgoing↔shy, strong↔weak."]
   ]},
 
- {id:"genres",frases:"fr-genres",ic:"🎬",col:"#7c3aed",titol:"10 · Film and book genres & Information card",font:"Resum sec. 10 · Llibre pàg. 39 i 50",
+ {id:"genres",frases:"fr-genres",ic:"🎬",col:"#7c3aed",titol:"10 · Film and book genres & Information card",font:"Module 2 · Part 3 · Genres & Card",
   idea:"Els genres són els tipus de pel·lícules i de llibres (de terror, de ciència-ficció, biografies…).",
   pts:[
    "<b>Els que regalen</b> (s'assemblen al català): <b>action</b> (d'acció) · <b>adventure</b> (d'aventures) · <b>biography</b> (biografia) · <b>comedy</b> (comèdia) · <b>comic</b> (còmic) · <b>documentary</b> (documental) · <b>drama</b> (drama) · <b>fantasy</b> (fantasia) · <b>musical</b> (musical) · <b>mystery</b> (de misteri) · <b>poetry</b> (poesia) · <b>science-fiction</b> (ciència-ficció).",
    "<b>Els traïdors</b> (no s'assemblen gens): <b>horror</b> (de terror) · <b>crime</b> (policíac, de crims) · <b>romance</b> (romàntic) · <b>western</b> (de l'oest, de vaquers) · <b>animated</b> (d'animació).",
-   "<b>Exemples reals del llibre (pàg. 39)</b>: <i>The Nightmare Thief</i> → <b>fantasy</b> · <i>Steve Jobs</i> (de Walter Isaacson) → <b>biography</b> · <i>Iron Man</i> → <b>comic</b>.",
-   "<b>Information card</b> (exercici 16 i Project Skills 2, pàg. 39): la fitxa d'un llibre té <b>cinc camps</b>: <b>Title</b> (títol) · <b>Writer</b> (escriptor/a) · <b>Genre</b> (gènere) · <b>Main character/s</b> (protagonista/es) · <b>About</b> (de què va).",
+   "<b>Exemples reals</b>: <i>The Nightmare Thief</i> → <b>fantasy</b> · <i>Steve Jobs</i> (de Walter Isaacson) → <b>biography</b> · <i>Iron Man</i> → <b>comic</b>.",
+   "<b>Information card</b> (Project Skills 2): la fitxa d'un llibre té <b>cinc camps</b>: <b>Title</b> (títol) · <b>Writer</b> (escriptor/a) · <b>Genre</b> (gènere) · <b>Main character/s</b> (protagonista/es) · <b>About</b> (de què va).",
    "Exemple d'information card: Title: <b>The Nightmare Thief</b> · Writer: <b>Nicole Lesperance</b> · Genre: <b>fantasy</b> · Main character/s: <b>Maren Partridge</b> · About: <i>a family dream shop in Rockpool Bay</i>.",
-   "Sabies que…? <b>bookworm</b> (literalment «cuc de llibres») vol dir «rata de biblioteca» (pàg. 38)."
+   "Sabies que…? <b>bookworm</b> (literalment «cuc de llibres») vol dir «rata de biblioteca»."
   ],
   truc:"Quatre gèneres traïdors: horror = terror, crime = policíac, romance = romàntic, western = de l'oest.",
   compte:"horror vol dir «de terror» (a scary story), NO vol dir «horrorós» ni «dolent»!",
@@ -739,13 +739,13 @@ const T=[
    ["Quin gènere és <b>the story of a real person's life</b>?",["biography","drama","poetry"],0,"Biography = biografia, la història de la vida d'una persona real (com Steve Jobs)."],
    ["Quin gènere és <b>a story about the future, space or robots</b>?",["fantasy","science-fiction","mystery"],1,"Science-fiction = ciència-ficció (futur, espai, robots)."],
    ["Com es diu el gènere <b>policíac / de crims</b> en anglès?",["horror","crime","action"],1,"Crime = policíac, de crims."],
-   ["Segons el llibre (pàg. 39), quin gènere és <b>The Nightmare Thief</b>?",["biography","comic","fantasy"],2,"The Nightmare Thief (de Nicole Lesperance) és fantasy."],
+   ["Quin gènere és <b>The Nightmare Thief</b>?",["biography","comic","fantasy"],2,"The Nightmare Thief (de Nicole Lesperance) és fantasy."],
    ["Quins són els <b>cinc camps</b> d'una information card?",["Title, Writer, Genre, Main character/s, About","Name, Age, Height, Hair, Eyes","Date, Time, Place, Price, Notice"],0,"La fitxa d'un llibre té 5 camps: Title, Writer, Genre, Main character/s i About."],
    ["A la fitxa de <i>The Nightmare Thief</i>, què va al camp <b>Main character/s</b>?",["Nicole Lesperance","Maren Partridge","Rockpool Bay"],1,"Maren Partridge és la protagonista; Nicole Lesperance és la Writer."],
-   ["Segons el llibre, quin gènere és <b>Iron Man</b>?",["comic","western","poetry"],0,"A la pàg. 39 del llibre: Iron Man → comic."]
+   ["Quin gènere és <b>Iron Man</b>?",["comic","western","poetry"],0,"Iron Man és una història en vinyetes → comic."]
   ]},
 
- {id:"reading",frases:"fr-exam",ic:"📄",col:"#0369a1",titol:"11 · Reading: avisos i missatges curts",font:"Resum sec. 11 · Llibre pàg. 48",
+ {id:"reading",frases:"fr-exam",ic:"📄",col:"#0369a1",titol:"11 · Reading: avisos i missatges curts",font:"Module 2 · Part 4 · Reading",
   idea:"L'opció correcta diu el mateix que el text, però amb altres paraules.",
   pts:[
    "<b>Definicions</b>: <b>reading</b> (exercici de llegir i triar A, B o C) · <b>notice</b> (rètol o avís curt en un lloc públic) · <b>distractor</b> (opció falsa que s'assembla a la bona per enganyar-te) · <b>at least</b> (com a mínim).",
@@ -753,7 +753,7 @@ const T=[
    "<b>Rètol (Theatre Café)</b>: «Leave five minutes to find your seat. Please do not take drinks out of the café.» → Resposta C: <i>should go to their seats five minutes before the play begins</i> (les begudes no poden sortir del cafè).",
    "<b>Concurs (Story-Writing Competition)</b>: «Length: <b>at least 500 words</b> … Closing date: 11th March» → Resposta C: <i>Finish your stories of <b>over 499 words</b> by 11th March</i>.",
    "<b>E-mail (Headteacher)</b>: hi surten dos dies (<b>Wednesday</b> i <b>Thursday</b>) i un distractor els canvia de lloc. Llegeix amb lupa dies, hores i llocs!",
-   "<b>6 tipus de textos</b> de la pàg. 48: rètol (<i>notice</i>), e-mail, web d'un concurs, nota de la mare, missatge d'un amic i anunci de venda (com «Perfect size for 10-12-year-olds»)."
+   "<b>6 tipus de textos curts</b>: rètol (<i>notice</i>), e-mail, web d'un concurs, nota de la mare, missatge d'un amic i anunci de venda (com «Perfect size for 10-12-year-olds»)."
   ],
   truc:"Mateixa idea, paraules diferents: «at least 500 words» = «over 499 words».",
   compte:"Una opció que copia paraules del text no és per força la bona! Les opcions falses sovint barregen dies, hores o llocs.",
@@ -778,15 +778,15 @@ const T=[
    ["Al missatge de la Júlia: «Every year my family comes here in October.» Amb quina freqüència hi van?",["Tots els caps de setmana de l'octubre","Un cop a l'any, a l'octubre","Només hi han anat aquest any per primer cop"],1,"Every year (in October) = cada any a l'octubre."]
   ]},
 
- {id:"speaking",frases:"fr-exam",ic:"📸",col:"#0f766e",titol:"12 · Speaking: descriure fotos i aclariments",font:"Resum sec. 12 · Llibre pàg. 35 i 39",
+ {id:"speaking",frases:"fr-exam",ic:"📸",col:"#0f766e",titol:"12 · Speaking: descriure fotos i aclariments",font:"Module 2 · Part 4 · Speaking",
   idea:"Per descriure una foto, comença amb una frase general i després explica què fa cadascú amb el Present Continuous.",
   pts:[
    "<b>Pas 1 · MARC (frase general)</b>: <b>This picture shows…</b> · <b>In this picture, we can see…</b> · <b>This is a picture of…</b>",
    "<b>Pas 2 · QUÈ FAN</b> (Present Continuous): <b>They are dancing.</b> (<i>what the people are doing</i>).",
    "<b>Pas 3 · ON</b>: <b>They are dancing in the street.</b> (<i>where they are doing it</i>).",
    "<b>Pas 4 · QUÈ PORTEN</b>: <b>They are wearing beautiful costumes.</b> (<i>what costumes they are wearing</i>).",
-   "<b>Exemple del llibre (pàg. 35)</b>: <b>This picture shows some women and they're dancing.</b> Carnivals del tema: Goa (India), Rio de Janeiro (Brazil), Nice (France) i Venice (Italy).",
-   "<b>Per demanar aclariments (clarification, pàg. 39)</b>: <b>Could you repeat that, please?</b> (repetir) · <b>Could you say that again?</b> (tornar-ho a dir) · <b>Could you spell that, please?</b> (lletrejar).",
+   "<b>Exemple de descripció</b>: <b>This picture shows some women and they're dancing.</b> Carnivals del tema: Goa (India), Rio de Janeiro (Brazil), Nice (France) i Venice (Italy).",
+   "<b>Per demanar aclariments (clarification)</b>: <b>Could you repeat that, please?</b> (repetir) · <b>Could you say that again?</b> (tornar-ho a dir) · <b>Could you spell that, please?</b> (lletrejar).",
    "<b>Truc global del tema</b>: mira el rellotge. ARA → <b>am/is/are + -ing</b> · SEMPRE → <b>verb sol (+s)</b> · COR o CAP → <b>sense -ing</b>."
   ],
   truc:"Primer el MARC (This picture shows…), després el ZOOM (qui, què fa, on, què porta).",

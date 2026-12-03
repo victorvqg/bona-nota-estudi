@@ -5,14 +5,85 @@ Com es numeren i com es puja una versió: apartat «Versions» del [README](READ
 
 Les versions fins a la 2.3.0 es van numerar després de publicar-les, a partir de l'historial de commits.
 
-## 2.92.0 · 2026-12-03
+## 2.96.0 · 2026-12-03
 
 ### Afegit
-- **Nou món 11 · Anglès (2n trimestre): Module 2 — Grammar & Vocabulary (`angles/grammar`, `g55`):**
-  - Fet a partir dels 4 PDFs del tema (esquema visual de 4 fulls, resum d'estudi de 12 seccions, examen i full de respostes; llibre d'anglès de 1r d'ESO, pàg. 34-35, 38-39, 48 i 50 + apunts de l'institut).
-  - **12 temes en 4 blocs** (Present Continuous · Simple o Continuous? · Vocabulary: descriure i classificar · Exam skills: reading i speaking), **120 preguntes de test** (20 ⚡ difícils a `motor/dificultat.json`), **72 targetes**, **14 preguntes obertes** (inclosos els exercicis 9–13 de l'examen i el missatge de la Júlia del Sitges Film Festival) i **19 jocs** (10 jocs de *Frases amb buits* amb 120 frases i veu bilingüe `en-GB`, 2 de classificació, 3 de parelles, 3 d'ordenar passos i un *🔍 Troba l'error de gramàtica* amb 6 trampes clàssiques).
+- **Nou món 12 · Anglès (2n trimestre): Module 2 — Grammar & Vocabulary (`angles/grammar`, `g55`):**
+  - Fet a partir del resum d'estudi (12 seccions), l'esquema visual de 4 fulls, l'examen i el full de respostes d'Anglès de 1r d'ESO (2n trimestre), sense laboratori visual pel criteri temporal i net d'editorials i números de pàgina (§6 de `prova-mons.js`).
+  - **12 temes en 4 blocs** (*Present Continuous*, *Simple o Continuous?*, *Vocabulary: descriure i classificar*, *Exam skills: reading i speaking*), **120 preguntes de test** (20 ⚡ difícils a `motor/dificultat.json`), **72 targetes**, **14 preguntes obertes** (inclosos els exercicis 9–13 de l'examen i el missatge de la Júlia del Sitges Film Festival) i **19 jocs** (10 jocs de *Frases amb buits* amb 120 frases i veu bilingüe `en-GB`, 2 de classificació, 3 de parelles, 3 d'ordenar passos i un *🔍 Troba l'error de gramàtica* amb 6 trampes clàssiques).
   - **👾 Boss propi:** *El Rellotge Boig* amb sprite 16×16 (`pix`) i melodia WebAudio a mida (`TIME MASTER!`).
-  - **Caràtula animada SVG** (`motor/ilu/anglesgrammar.svg`), sprite `stopwatch` a `sprites.js`, registre al tauler `/admin/` i peces del xat `76`–`78` (*les spelling rules*, *el Present Simple*, *descriure una foto*) a `supabase/bn_xat.sql`.
+  - **Caràtula animada SVG** (`motor/ilu/anglesgrammar.svg`), sprite `stopwatch` a `sprites.js`, registre al tauler `/admin/` i peces del xat `79`–`81` (*les spelling rules*, *el Present Simple*, *descriure una foto*) a `supabase/bn_xat.sql`.
+
+## 2.95.2 · 2026-12-03
+
+### Canviat
+- **Mòduls d'Inici plegats per defecte a `/admin/` (`admin/index.html`, `motor/prova-admin-alta.js`, `motor/prova-admin-pagines.js` · `g62`):** les targetes **«Qui necessita ajuda avui»** (`#ajudaAvui`) i **«Alertes»** (`#alertes`) arrenquen sempre plegades per defecte mostrant el resum de pastilles a la capçalera, i es despleguen amb un clic al títol.
+
+## 2.95.1 · 2026-12-03
+
+### Afegit
+- **Blindatge permanent contra referències d'editorials i pàgines de llibre (`motor/prova-mons.js`, `AGENTS.md`, `docs/CONVENCIONS.md`, `docs/MON-MATES.md`, `docs/MON-ANGLES.md` · `g61`):** afegit l'apartat 6 a `motor/prova-mons.js` que bloqueja automàticament al CI qualsevol menció a editorials, números de pàgina (`p.`, `pàg.`, `pág.`, `pàgina N`, `página N`), `font` amb «llibre/libro» o «del llibre / del libro» a `motor/dades/*.js`; actualitzades les guies de creació de mons nous i netejades les 3 darreres pistes/explicacions detectades a `angles.js`, `castellano.js` i `catala.js` (pla `docs/superpowers/specs/2026-12-03-blindatge-sense-editorials-ni-pagines-pla-mestre.md`).
+
+## 2.95.0 · 2026-12-03
+
+### Afegit
+- **Rànquing per Trimestre (`1r T`, `2n T`, `3r T`) i `Total` + acordió filtrat per assignatura (`index.html` · `g60`):**
+  - Substituït el selector de vista per 4 pestanyes de període (`🌟 Total`, `1r T`, `2n T`, `3r T`), mantenint sempre les **6 columnes fixes d'assignatura** perquè mai no desbordi encara que creixi el nombre de mons.
+  - En triar un trimestre (`1r T`, `2n T`, `3r T`), la classificació es **recalcula i reordena** per les estrelles d'aquell trimestre (sense medalles 🥇🥈🥉 per a jugadors amb `0 ⭐`, i estat buit amable al `3r T` fins que s'hi publiqui el primer món).
+  - Clicar la cel·la d'una assignatura (p. ex. *Mates* o *Socials*) obre l'acordió **filtrat només pels mons d'aquella matèria** dins del període actiu, amb botó «Veure totes les assignatures» i suport també a mòbil (plans `docs/superpowers/specs/2026-12-03-ranquing-trimestres-i-total-pla-mestre.md` i `2026-12-03-ranquing-acordio-filtre-assignatura-pla-mestre.md`).
+
+## 2.94.3 · 2026-12-03
+
+### Canviat
+- **Neteja global de referències d'editorials i pàgines de llibre a tots els mons (`motor/dades/angles.js`, `castellano.js`, `catala.js`, `enters.js`, `prehistoria.js`, `socials.js`, `motor/dificultat.json` · `g59`):** simplificats tots els subtítols `font` de les fitxes a només el tema/unitat (sense números de pàgina ni seccions del llibre) i eliminades totes les mencions a editorials (`Barcanova`, `Vicens Vives`, `Marca 1`, `Carmen de Burgos`), pàgines i «del llibre» / «segons el llibre» dels peus i textos dels 11 mons.
+- **Explicació de «Ràtio» a `/admin/` → Control ràpid (`admin/index.html` · `g59`):** afegida una línia d'ajuda dinàmica sota la targeta d'Arkanoid explicant amb un exemple concret què vol dir la ràtio seleccionada (`2:1`, `3:1`, `1:1`) i el topall diari.
+
+## 2.94.2 · 2026-12-03
+
+### Canviat
+- **Fitxes del Món 11 sense referències d'editorial ni pàgines (`motor/dades/historias.js` · `g58`):** simplificat el camp `font` de les 10 fitxes a `"U4"` (mostrant **`Tema X de 10 · U4`** en lloc d'incloure la secció i el número de pàgina del llibre) i eliminades les mencions a l'editorial i a les pàgines del llibre del peu (`ASSIG.peu`) i dels textos de les fitxes.
+
+## 2.94.1 · 2026-12-03
+
+### Canviat
+- **Títol i referències de pàgina del Món 11 (`motor/mons.json`, `motor/dades/historias.js` · `g57`):** actualitzat el títol a **`U4 · Contar historias`** (`curt: "Castellano (U4)"`, `xmon: "Castellano · U4 Contar historias"`) i les 10 referències `font` al format **`U4 · <Sección> · pág. <N>`** (p. ex. `U4 · Gramática · pág. 118`) per distingir clarament la Unitat 4 del llibre del número de fitxa del món (pla `docs/superpowers/specs/2026-12-03-nomenclatura-unitat-llibre-apartats-pla-mestre.md`).
+
+### Corregit
+- **Capçalera de Classificació (`sprites.js`, `index.html` · `g57`):** afegit `"Llengua Catalana"` → **`CATALÀ`** a `BN_MAT`, ampliada la columna d'assignatura a `70 px` i aplicat `overflow: hidden; text-overflow: ellipsis` a `.ht-cap .w-mat-h b` perquè cap etiqueta d'assignatura no se solapi mai amb `★ Total`.
+
+## 2.94.0 · 2026-12-03
+
+### Canviat
+- **Classificació del rànquing escalable a 30+ mons — Híbrid A + B (`index.html` · SDD · `g56`):**
+  - Nova vista per defecte **«📚 Per assignatura»** amb **6 columnes fixes** (*Castellano*, *Socials*, *Mates*, *Bio-Geo*, *Anglès*, *Català*), eliminant el creixement il·limitat de columnes i els truncaments (`LLENGUA CAT…`) a mesura que s'afegeixen mons nous.
+  - Selector de trimestre a la capçalera (`2n T`, `1r T`…, generat dinàmicament des dels trimestres dels mons) per consultar les columnes individuals de cada món del trimestre amb subtotal del trimestre (`★ 2n T` / `★ 1r T`).
+  - **Acordió inline accessible** (`aria-expanded`) en clicar qualsevol fila o cel·la d'assignatura (ressaltant els mons d'aquella matèria), amb resum 3×2 d'assignatures i detall de mons agrupats per trimestre també al mòbil (`≤ 640 px`, substituint la tira `.mw` sense límit).
+  - Especificació SDD arxivada a `docs/superpowers/specs/2026-12-03-ranquing-classificacio-escalable-pla-mestre.md`.
+
+## 2.93.1 · 2026-12-03
+
+### Corregit
+- **Traducció completa de `#app` als mons de Lengua Castellana (`motor/eines/ui-es.js`, `motor/dades/historias.js`, `motor/dades/castellano.js`, `motor/prova-ui-es.js` · `g55`):** completat `UIES` amb totes les cadenes noves del motor dins `#app` (Pla d'estudi d'avui, Vigília i «Mañana tengo examen», Àlbum i segells, Bosses 2.0, Escut de Coneixement, Cop Crític, Rescat d'errors en gel, motius de «¿Pregunta confusa?», «Hacer el test» i missions plegables), actualitzat `curs: "1.º ESO"` als dos mons de castellà (`castellano/historias` i `castellano/t2-t3`) mantenint la capçalera/menú en català i les trampes `b → v` (pla `docs/superpowers/specs/2026-12-03-castellano-immersio-total-pla-mestre.md`).
+
+## 2.93.0 · 2026-12-03
+
+### Afegit
+- **Equilibri de temps d'estudi vs. Arkanoid — «Bossa de Pausa» (SDD · `g53`):**
+  - **SQL (`supabase/bn_control.sql`, `supabase/bn_jocs_activitat.sql`):** ampliada la configuració `arkanoid_inv` amb `ratio_estudi_joc` (`2:1` per defecte), `max_joc_min` (`15 min/dia` per defecte, editable `5..30`) i `vigilia_mode` (`meitat` / `tancat` / `igual`), afegit `motiu_fi = 'temps'` a `bn_priv.jocs_partides` i creada la RPC **`public.bn_joc_saldo(p_nom, p_pin, p_joc, p_vigilia)`** que creua en temps real `public.bn_log` (`temps` d'avui) amb `bn_priv.jocs_partides` (`durada_s` d'avui) i l'horari nocturn.
+  - **Arkanoid (`jocs/arkanoid/index.html`):** comptador visible `#tempsPill` (`⏱ MM:SS`, només descompta en estat `jugant` i pestanya visible), avís suau a `≤ 1 min`, període de cortesia «Últim alè» (`+30 s` màx. o fi de vida/nivell), pantalla amable `#ovTemps` («⏱ Pausa completada!») amb resum Estudi vs. Joc i retorn directe al món, tancament nocturn automàtic i etiqueta `🔧 Mode admin` per a proves il·limitades.
+  - **Mons (`motor/plantilla-estudi-interactiu.html`):** el popup d'invitació `#modalInvArkanoid` mostra els minuts reals guanyats (`min(floor(estudi/ràtio), max_joc_min)`) i respecta `vigilia_mode = 'tancat'`.
+  - **Tauler `/admin/` (`admin/index.html`):** controls de **Ràtio**, **Màx/dia** i **Vigília** amb resum planer en viu a `Control ràpid → 🎮 Arkanoid`, etiqueta `⏱ Temps esgotat` a `Activitat → 🎮 Jocs` i nova targeta a `Nens → Missatges al nen`.
+  - **Proves i especificació:** ampliades `motor/prova-control-sql.js` i `motor/prova-jocs-activitat-sql.js`, i especificada a `docs/superpowers/specs/2026-12-02-equilibri-temps-arkanoid-pla-mestre.md`.
+
+## 2.92.0 · 2026-12-02
+
+### Afegit
+- **Món 11 · Lengua Castellana (2n trimestre): Contar historias (`castellano/historias` · `g54`):**
+  - 10 temes en 4 blocs (*El cómic*, *La narración*, *El adjetivo* i *Palabras y letras*) a [motor/dades/historias.js](motor/dades/historias.js): 100 preguntes de test (20 marcades ⚡ difícils a `motor/dificultat.json`), 12 preguntes obertes i 19 jocs (6 de frases amb buits incloent escolta de narradors i trampes català→castellà `b → v`, 2 de pintar paraules `jocMarca`, 1 figura SVG de la vinyeta del còmic, 3 parelles, 1 d'ordenar el conte, 5 de classificar i «🔍 Encuentra el error» amb 6 trampes d'examen).
+  - Il·lustració animada [motor/ilu/historias.svg](motor/ilu/historias.svg), sprite `bafarada` al rànquing, 3 peces del xat (`76`–`78`: *el cómic*, *el narrador*, *los adjetivos*) i Boss propi **El Borrador de Viñetas** (sprite 16×16 i melodia WebAudio propis, `llapis · taca · goma`).
+
+### Canviat
+- **Interfície en castellà per a «Encuentra el error» (`motor/eines/ui-es.js`, `motor/prova-ui-es.js` · `g54`):** afegides les traduccions al castellà de la mecànica `jocError` (passos, missatges de comprovació i llibreta corregida).
 
 ## 2.91.1 · 2026-12-02
 
