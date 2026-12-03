@@ -3,7 +3,7 @@
 const ASSIG={
  id:"historias",
  llengua:"es",
- nom:"Lengua Castellana", tema:"Contar historias", curs:"1r ESO", ic:"💬",
+ nom:"Lengua Castellana", tema:"Contar historias", curs:"1.º ESO", ic:"💬",
  color:["#064e3b","#047857","#fbbf24"],
  peu:"Bona Nota · Lengua Castellana 1.º ESO (Barcanova) · Contar historias: el cómic, la narración, el narrador, el adjetivo, la sinonimia y el uso de la v",
  blocs:[

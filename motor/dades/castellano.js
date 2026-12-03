@@ -1,6 +1,6 @@
 const ASSIG={
  id:"castellano",
- nom:"Lengua Castellana", tema:"Temas 2 y 3", curs:"1r ESO", ic:"📝",
+ nom:"Lengua Castellana", tema:"Temas 2 y 3", curs:"1.º ESO", ic:"📝",
  color:["#7f1d1d","#dc2626","#f59e0b"],
  peu:"Bona Nota · Lengua Castellana 1.º ESO (Carmen de Burgos, Barcanova) · Temas 2 y 3: el texto, el sustantivo, la noticia, los géneros literarios, los determinantes y la b",
  blocs:[{titol:"📄 Tema 2 · El texto y el sustantivo",n:6},{titol:"📰 Tema 3 · La noticia, la literatura y los determinantes",n:9}],
