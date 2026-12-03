@@ -5,6 +5,12 @@ Com es numeren i com es puja una versió: apartat «Versions» del [README](READ
 
 Les versions fins a la 2.3.0 es van numerar després de publicar-les, a partir de l'historial de commits.
 
+## 2.94.3 · 2026-12-03
+
+### Canviat
+- **Neteja global de referències d'editorials i pàgines de llibre a tots els mons (`motor/dades/angles.js`, `castellano.js`, `catala.js`, `enters.js`, `prehistoria.js`, `socials.js`, `motor/dificultat.json` · `g59`):** simplificats tots els subtítols `font` de les fitxes a només el tema/unitat (sense números de pàgina ni seccions del llibre) i eliminades totes les mencions a editorials (`Barcanova`, `Vicens Vives`, `Marca 1`, `Carmen de Burgos`), pàgines i «del llibre» / «segons el llibre» dels peus i textos dels 11 mons.
+- **Explicació de «Ràtio» a `/admin/` → Control ràpid (`admin/index.html` · `g59`):** afegida una línia d'ajuda dinàmica sota la targeta d'Arkanoid explicant amb un exemple concret què vol dir la ràtio seleccionada (`2:1`, `3:1`, `1:1`) i el topall diari.
+
 ## 2.94.2 · 2026-12-03
 
 ### Canviat
