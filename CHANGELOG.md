@@ -5,6 +5,11 @@ Com es numeren i com es puja una versió: apartat «Versions» del [README](READ
 
 Les versions fins a la 2.3.0 es van numerar després de publicar-les, a partir de l'historial de commits.
 
+## 2.93.1 · 2026-12-03
+
+### Corregit
+- **Traducció completa de `#app` als mons de Lengua Castellana (`motor/eines/ui-es.js`, `motor/dades/historias.js`, `motor/dades/castellano.js`, `motor/prova-ui-es.js` · `g55`):** completat `UIES` amb totes les cadenes noves del motor dins `#app` (Pla d'estudi d'avui, Vigília i «Mañana tengo examen», Àlbum i segells, Bosses 2.0, Escut de Coneixement, Cop Crític, Rescat d'errors en gel, motius de «¿Pregunta confusa?», «Hacer el test» i missions plegables), actualitzat `curs: "1.º ESO"` als dos mons de castellà (`castellano/historias` i `castellano/t2-t3`) mantenint la capçalera/menú en català i les trampes `b → v` (pla `docs/superpowers/specs/2026-12-03-castellano-immersio-total-pla-mestre.md`).
+
 ## 2.93.0 · 2026-12-03
 
 ### Afegit
