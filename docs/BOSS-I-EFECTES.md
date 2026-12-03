@@ -65,6 +65,7 @@ Definits a l'última línia de cada `motor/dades/<mon>.js`:
 | Castellano | `castellano.js` | El Monstruo de las Faltas | `faltas` | `esborra` | `llapis` · `taca` · `goma` | `toreador` (*Toreador*, Bizet) | `¡NI UNA FALTA!` | `✏️ ✨ 📚 🎯` |
 | Anglès | `angles.js` | El Fantasma del Cinema | `fantasma` | `focus` | `llapis` · `ensurt` · `esvaeix` | `estrena` (claqueta + estrena Hollywood) | `THAT'S A WRAP!` | `🎬 🍿 🎥 🌟` |
 | Geosfera | `geosfera.js` | El Gegant de Magma | propi (`pix`: volcà amb cara) | `explosio` amb `ic:"🌋"` | `estrella` · `embat` · `pixels` | pròpia (`notes`, `metall`, 118 bpm) | `MAGMA REFREDAT!` | `💎 🪨 🔥 ✨` |
+| Anglès Grammar | `anglesgrammar.js` | El Rellotge Boig | propi (`pix`: rellotge amb agulles) | `espiral` amb `ic:"⏱️"` | `llapis` · `embat` · `goma` | pròpia (`notes`, `metall`, 136 bpm) | `TIME MASTER!` | `⏱️ 📚 ✨ 🏆` |
 
 ---
 

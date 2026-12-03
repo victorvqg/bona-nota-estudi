@@ -19,6 +19,8 @@ Després, aquí es comprova si se sap de veritat.
 | 7 | Anglès | Tema 2: That's Entertainment | 8 | 85 | 12 | 15 | El Fantasma del Cinema | [obre'l](https://bonanota.net/angles/t2/) |
 | 8 | Biologia i Geologia | Geosfera | 16 | 129 | 16 | 16 | El Gegant de Magma | [obre'l](https://bonanota.net/bio-i-geo/geosfera/) |
 | 9 | Matemàtiques | Tema 3: Els nombres enters | 7 | 62 | 13 | 9 | El Rei Sota Zero | [obre'l](https://bonanota.net/matematiques/enters/) |
+| 10 | Ciències socials | La Prehistòria | 8 | 72 | 13 | 12 | El Mamut d'Atapuerca | [obre'l](https://bonanota.net/sociales/prehistoria/) |
+| 11 | Anglès | Module 2: Grammar & Vocabulary | 12 | 120 | 14 | 19 | El Rellotge Boig | [obre'l](https://bonanota.net/angles/grammar/) |
 
 ---
 
@@ -273,3 +275,24 @@ Matemàtiques de 1r d'ESO (Barcanova), unitat 3, pàgines 66 a 83. Les dades só
 - 👾 Boss: **El Rei Sota Zero** (`gegant` · `blocs` · `chiptune`, icona 🌡️, rètol `SIGNE CORRECTE!`).
 - Dada dubtosa: l'«Ajuda» de l'F25 (pàg. 79) diu «+4 < √20 + 5»; surt a la fitxa com a «pregunta-ho al profe» i no es pregunta.
 - Sense taller de generadors (`MXG`): els generadors actuals són de divisibilitat. Queda pendent afegir-ne d'enters (`docs/MON-MATES.md` §3).
+
+---
+
+## ⏱️ Món 11 · Anglès (2n trimestre): Module 2 — Grammar & Vocabulary
+
+Fet a partir dels 4 PDFs del tema: **esquema visual** de 4 fulls, **resum d'estudi** (12 seccions), **examen** i **full de respostes** (llibre d'anglès de 1r d'ESO, pàg. 34-35, 38-39, 48 i 50 + apunts de l'institut). Les dades són a `motor/dades/anglesgrammar.js`.
+El contingut i les frases són en anglès britànic (amb veu bilingüe `en-GB` / `ca-ES`) i les explicacions, en català.
+
+**12 temes en 4 blocs** (les 4 parts del resum i els 4 fulls de l'esquema):
+
+| Bloc | Temes |
+|---|---|
+| 🔴 Part 1 · Present Continuous | Com es forma · Spelling rules i pronunciació `/ŋ/` · Per a què serveix (`now`, `Look!`, `Listen!`, fotos) |
+| ⏱️ Part 2 · Simple o Continuous? | Present Simple · Simple o Continuous? · Stative verbs (`love, like, prefer, want, know, understand`) · Fer preguntes (`am/is/are` vs `do/does`) |
+| 🎭 Part 3 · Vocabulary: descriure i classificar | Adjectives 1 (aspecte i contraris) · Adjectives 2 (personalitat i parelles amagades) · Film and book genres & Information card |
+| 🎯 Part 4 · Exam skills: reading i speaking | Reading: avisos i missatges curts (`at least 500 = over 499`) · Speaking: descriure fotos (MARC → ZOOM) i demanar aclariments |
+
+- **120 preguntes de test** (20 ⚡ difícils a `motor/dificultat.json`). Els distractors recullen els errors típics de l'examen (`She reading`, `lieing`, `writting`, `He doesn't plays`, `I am understanding now`, `Does she reads?`, `short` vs `thin`, `funny` vs `fun-loving`, `horror` ≠ «horrorós»).
+- **14 preguntes obertes**, incloent-hi els exercicis 9 (Sunday morning), 10 (missatge de la Júlia del Sitges Film Festival), 11, 12 i 13 de l'examen.
+- **19 jocs:** 10 jocs de *✍️ Frases amb buits* (120 frases) · classificació de regles `-ing` i de *Simple / Continuous / Stative* · ordenació de passos (preguntes, reading, speaking) · 3 jocs de parelles (contraris, personalitat, gèneres traïdors) · *🔍 Troba l'error de gramàtica* (6 trampes clàssiques).
+- 👾 Boss: **El Rellotge Boig** (sprite 16×16 i melodia WebAudio propis, rètol `TIME MASTER!`).
