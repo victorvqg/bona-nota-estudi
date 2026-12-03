@@ -86,6 +86,37 @@ const ok = (cond, msg) => { if (cond) console.log("  ✓", msg); else { fallades
   ok(d.alertes.some(a => a.tipus === "exces_dia" && a.k === "marc"), "detecta alerta exces_dia (> 30 min/dia)");
   ok(d.alertes.some(a => a.tipus === "desequilibri" && a.k === "marc"), "detecta alerta desequilibri (joc > estudi)");
 
+  console.log("5) RPC bn_joc_saldo (equilibri Estudi vs. Joc, topall 15 min i motiu_fi='temps')");
+  // Laia: 1800 s estudi (30 min) / 2 = 900 s (15 min = topall) i 0 s jugats -> 900 s disponibles
+  const sLaia = await val("select public.bn_joc_saldo('Laia','1234A','arkanoid',false) r");
+  ok(sLaia && sLaia.ok === true && sLaia.permes === true && sLaia.motiu === "ok" &&
+     sLaia.estudi_s === 1800 && sLaia.topall_s === 900 && sLaia.disponible_s === 900,
+    "bn_joc_saldo calcula 900 s (15 min) disponibles per a Laia amb 30 min d'estudi");
+
+  // Laia en vigília (meitat del topall -> 450 s = 7 min 30 s)
+  const sLaiaVig = await val("select public.bn_joc_saldo('Laia','1234A','arkanoid',true) r");
+  ok(sLaiaVig && sLaiaVig.topall_s === 450 && sLaiaVig.disponible_s === 450 && sLaiaVig.permes === true,
+    "bn_joc_saldo aplica meitat de topall (450 s) en vigília d'examen");
+
+  // Marc: 300 s estudi (< 600 s mínim) i 2100 s jugats -> topall_dia / permes=false
+  const sMarc = await val("select public.bn_joc_saldo('Marc','1234A','arkanoid',false) r");
+  ok(sMarc && sMarc.ok === true && sMarc.permes === false && sMarc.motiu === "topall_dia" && sMarc.disponible_s === 0,
+    "bn_joc_saldo bloqueja Marc quan ja supera el topall diari");
+
+  // Alumne nou amb poc estudi (4 min = 240 s < 10 min) -> falta_estudi
+  await db.exec("insert into bn_priv.perfils(k, nom) values ('pol', 'Pol'); insert into public.bn_log(nom, assig, event, detall) values ('Pol', 'socials', 'temps', '{\"s\":240}'::jsonb);");
+  const sPol = await val("select public.bn_joc_saldo('Pol','1234A','arkanoid',false) r");
+  ok(sPol && sPol.ok === true && sPol.permes === false && sPol.motiu === "falta_estudi" && sPol.disponible_s === 0,
+    "bn_joc_saldo retorna falta_estudi si no arriba als 10 min mínims");
+
+  // PIN erroni
+  const sBadPin = await val("select public.bn_joc_saldo('Laia','9999Z','arkanoid',false) r");
+  ok(sBadPin && sBadPin.ok === false && sBadPin.codi === "pin", "bn_joc_saldo rebutja PIN incorrecte");
+
+  // motiu_fi = 'temps' acceptat a bn_joc_registra
+  const rTemps = await val("select public.bn_joc_registra('Pol','1234A','arkanoid',1200,3,1,300,2,true,'invitacio','temps') r");
+  ok(rTemps && rTemps.ok === true && rTemps.registrada === true, "bn_joc_registra accepta motiu_fi='temps'");
+
   console.log(fallades ? `\n✗ ${fallades} comprovacions han fallat` : "\n✓ Totes les comprovacions SQL d'activitat de jocs superades");
   process.exit(fallades ? 1 : 0);
 })();

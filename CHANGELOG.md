@@ -5,6 +5,16 @@ Com es numeren i com es puja una versió: apartat «Versions» del [README](READ
 
 Les versions fins a la 2.3.0 es van numerar després de publicar-les, a partir de l'historial de commits.
 
+## 2.93.0 · 2026-12-03
+
+### Afegit
+- **Equilibri de temps d'estudi vs. Arkanoid — «Bossa de Pausa» (SDD · `g53`):**
+  - **SQL (`supabase/bn_control.sql`, `supabase/bn_jocs_activitat.sql`):** ampliada la configuració `arkanoid_inv` amb `ratio_estudi_joc` (`2:1` per defecte), `max_joc_min` (`15 min/dia` per defecte, editable `5..30`) i `vigilia_mode` (`meitat` / `tancat` / `igual`), afegit `motiu_fi = 'temps'` a `bn_priv.jocs_partides` i creada la RPC **`public.bn_joc_saldo(p_nom, p_pin, p_joc, p_vigilia)`** que creua en temps real `public.bn_log` (`temps` d'avui) amb `bn_priv.jocs_partides` (`durada_s` d'avui) i l'horari nocturn.
+  - **Arkanoid (`jocs/arkanoid/index.html`):** comptador visible `#tempsPill` (`⏱ MM:SS`, només descompta en estat `jugant` i pestanya visible), avís suau a `≤ 1 min`, període de cortesia «Últim alè» (`+30 s` màx. o fi de vida/nivell), pantalla amable `#ovTemps` («⏱ Pausa completada!») amb resum Estudi vs. Joc i retorn directe al món, tancament nocturn automàtic i etiqueta `🔧 Mode admin` per a proves il·limitades.
+  - **Mons (`motor/plantilla-estudi-interactiu.html`):** el popup d'invitació `#modalInvArkanoid` mostra els minuts reals guanyats (`min(floor(estudi/ràtio), max_joc_min)`) i respecta `vigilia_mode = 'tancat'`.
+  - **Tauler `/admin/` (`admin/index.html`):** controls de **Ràtio**, **Màx/dia** i **Vigília** amb resum planer en viu a `Control ràpid → 🎮 Arkanoid`, etiqueta `⏱ Temps esgotat` a `Activitat → 🎮 Jocs` i nova targeta a `Nens → Missatges al nen`.
+  - **Proves i especificació:** ampliades `motor/prova-control-sql.js` i `motor/prova-jocs-activitat-sql.js`, i especificada a `docs/superpowers/specs/2026-12-02-equilibri-temps-arkanoid-pla-mestre.md`.
+
 ## 2.92.0 · 2026-12-02
 
 ### Afegit

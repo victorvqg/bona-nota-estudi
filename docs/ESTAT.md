@@ -1,9 +1,10 @@
 # Estat actual
 
-Data: 2026-12-02
+Data: 2026-12-03
 
 ## Què funciona
-- **Versió actual: 2.92.0** (historial a `CHANGELOG.md`, regles a l'apartat «Versions» del README). El número surt al peu de la portada i de cada món, i a la capçalera del tauler.
+- **Versió actual: 2.93.0** (historial a `CHANGELOG.md`, regles a l'apartat «Versions» del README). El número surt al peu de la portada i de cada món, i a la capçalera del tauler.
+- **Equilibri de temps d'estudi vs. Arkanoid — «Bossa de Pausa» (`2.93.0`, `g53`):** saldo proporcional (`ratio_estudi_joc = 2:1`, topall màxim diari `15 min`, `vigilia_mode = 'meitat'` i tancament nocturn) a `supabase/bn_control.sql` i `supabase/bn_jocs_activitat.sql` (`bn_joc_saldo`, `motiu_fi = 'temps'`, aplicats a Supabase), HUD `⏱ MM:SS` + cortesia `30 s` + pantalla amable `#ovTemps` a `jocs/arkanoid/index.html`, minuts reals al popup dels 11 mons i controls de Ràtio/Màx/Vigília a `/admin/ → Control ràpid` (pla `docs/superpowers/specs/2026-12-02-equilibri-temps-arkanoid-pla-mestre.md`).
 - **Món 11 · Lengua Castellana (2n trimestre): Contar historias (`2.92.0`, `g54`):** `castellano/historias` (`motor/dades/historias.js`, sense laboratori visual pel criteri temporal): 10 temes en 4 blocs (*El cómic*, *La narración*, *El adjetivo*, *Palabras y letras*), 100 preguntes de test (20 ⚡ difícils), 12 preguntes obertes, 19 jocs (incloent `vinyeta` amb SVG propi, 2 `jocMarca`, 6 `frases`, 6 exercicis de `jocError` amb traducció a `motor/eines/ui-es.js`), il·lustració `motor/ilu/historias.svg`, Boss *El Borrador de Viñetas* i peces del xat `76`–`78`.
 - **Fitxa del nen → Gràfics i format d'hores (`2.91.0`, `g52`):** nova pestanya `Gràfics` (`?v=nens&id=<nen>&tab=grafics`) just al costat de `Resum i estrelles` amb 4 KPIs, filtres locals i 4 gràfics individuals (Activitat, Evolució de notes, Mapa de calor i Orígens d'estrelles), botó directe `📈` des de Constància i format unificat d'hores (`≥ 60 min` → `1 h` / `1 h 15 min`) a tot `/admin/`.
 - **Popup de Novetats i avisos de nous `SUG` a `/admin/` (`2.90.0`, `g50`):** `#novetats` obre `#novetatsDlg` amb el detall de l'activitat recent i els nous suggeriments (`estat = 'nou'`) de la Bústia + badge numèric al menú `Bústia` i accés directe al detall del `SUG`; «🔄 Actualitza la vista» manté el repintat suau (`prova-admin-auto.js`). **Còpies** promoguda al menú principal (`?v=copies`, `2.89.1`, `g49`).
