@@ -1,6 +1,6 @@
 # Com es construeix un món d'Anglès
 
-Guia per fer un món nou d'Anglès (un tema o mòdul del llibre) igual que el del Tema 2 (`motor/dades/angles.js`,
+Guia per fer un món nou d'Anglès (una unitat o tema del currículum) igual que el del Tema 2 (`motor/dades/angles.js`,
 publicat a `angles/t2`). El motor és el mateix de tots els mons: aquí només hi ha el que és propi d'Anglès.
 Els passos comuns (`mons.json`, `tot.py`, proves, versió) són a l'apartat «Afegir o actualitzar un món» del [README](../README.md).
 
@@ -8,8 +8,8 @@ Els passos comuns (`mons.json`, `tot.py`, proves, versió) són a l'apartat «Af
 
 | Peça | Quantitat | On va |
 |---|---|---|
-| Blocs | Els del mòdul del llibre (A, B, C) | `ASSIG.blocs` |
-| Temes | Un per secció del llibre (Vocabulary, Reading, Grammar…) | `T` |
+| Blocs | Els blocs de la unitat (A, B, C) | `ASSIG.blocs` |
+| Temes | Un per secció de la unitat (Vocabulary, Reading, Grammar…), amb `font: "Tema N"` sense pàgines ni editorial | `T` |
 | Preguntes de test | 10 o 11 per tema (mínim 8) | `T[i].q` |
 | Targetes | 6 per tema | `T[i].fc` |
 | Preguntes obertes | 10 a 15, tretes de l'examen i la pràctica | `OB` |

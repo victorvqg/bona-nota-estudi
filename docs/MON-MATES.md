@@ -1,6 +1,6 @@
 # Com es construeix un món de Matemàtiques
 
-Guia per fer un món nou de mates (un tema del llibre) igual que el de Divisibilitat (`motor/dades/divisibilitat.js`,
+Guia per fer un món nou de mates (una unitat o tema del currículum) igual que el de Divisibilitat (`motor/dades/divisibilitat.js`,
 publicat a `matematiques/divisibilitat`). El motor és el mateix de tots els mons: aquí només hi ha el que és propi de mates.
 Els passos comuns (`mons.json`, `tot.py`, proves, versió) són a l'apartat «Afegir o actualitzar un món» del [README](../README.md).
 El pla que va donar forma al taller visual és a `docs/superpowers/specs/2026-11-17-mons-mates-pla-mestre.md`.

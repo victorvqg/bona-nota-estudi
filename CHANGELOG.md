@@ -5,6 +5,11 @@ Com es numeren i com es puja una versió: apartat «Versions» del [README](READ
 
 Les versions fins a la 2.3.0 es van numerar després de publicar-les, a partir de l'historial de commits.
 
+## 2.95.1 · 2026-12-03
+
+### Afegit
+- **Blindatge permanent contra referències d'editorials i pàgines de llibre (`motor/prova-mons.js`, `AGENTS.md`, `docs/CONVENCIONS.md`, `docs/MON-MATES.md`, `docs/MON-ANGLES.md` · `g61`):** afegit l'apartat 6 a `motor/prova-mons.js` que bloqueja automàticament al CI qualsevol menció a editorials, números de pàgina (`p.`, `pàg.`, `pág.`, `pàgina N`, `página N`), `font` amb «llibre/libro» o «del llibre / del libro» a `motor/dades/*.js`; actualitzades les guies de creació de mons nous i netejades les 3 darreres pistes/explicacions detectades a `angles.js`, `castellano.js` i `catala.js` (pla `docs/superpowers/specs/2026-12-03-blindatge-sense-editorials-ni-pagines-pla-mestre.md`).
+
 ## 2.95.0 · 2026-12-03
 
 ### Afegit
