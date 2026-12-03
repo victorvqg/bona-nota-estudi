@@ -36,6 +36,7 @@ function servidor() {
  async function obre(url, respostes, seed = {}) {
   const ctx = await nav.newContext({ viewport: { width: 390, height: 844 } });
   const p = await ctx.newPage(); p.setDefaultTimeout(8000);
+  await p.clock.install({ time: new Date("2026-12-03T12:00:00Z") });
   const crides = [];
   await p.route("**/rest/v1/rpc/**", r => {
    const f = r.request().url().split("/rpc/")[1].split("?")[0];
