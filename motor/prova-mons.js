@@ -65,5 +65,26 @@ for (const m of mons) {
   ok(n > 0, `${m.dades}: té preguntes difícils ⚡ a dificultat.json (${n})`);
 }
 
-console.log(errors ? `\n✗ ${errors} comprovacions han fallat` : "\n✓ prova-mons: mons.json, admin, sprites, xat i dificultat coincideixen");
+console.log("6) motor/dades/*.js · sense referències a editorials ni pàgines de llibre");
+const reglesNeteja = [
+  ["editorial o col·lecció", /\b(Barcanova|Vicens\s+Vives|Santillana|Anaya|Cruïlla|Edebé|Editorial\s+Teide|Casals|McGraw[\s-]?Hill|Burlington|Macmillan|Pearson|Marca\s+1|Carmen\s+de\s+Burgos)\b/i],
+  ["número de pàgina", /(\bpàg\.|\bpág\.|\bp\.\s*\d|\bpàgina\s+\d|\bpágina\s+\d)/i],
+  ["font amb «llibre/libro»", /\bfont\s*:\s*["'][^"']*\b(llibre|libro)\b/i],
+  ["menció «del llibre / del libro»", /\b(del\s+llibre|segons\s+el\s+llibre|al\s+llibre|del\s+libro|según\s+el\s+libro|en\s+el\s+libro)\b/i],
+];
+for (const m of mons) {
+  const fitxer = `motor/dades/${m.dades}.js`;
+  const linies = llegeix(fitxer).split("\n");
+  const trobades = [];
+  linies.forEach((l, idx) => {
+    for (const [nom, re] of reglesNeteja) {
+      if (re.test(l)) trobades.push(`L${idx + 1} (${nom})`);
+    }
+  });
+  ok(trobades.length === 0, trobades.length === 0
+    ? `${m.dades}: net d'editorials i pàgines de llibre`
+    : `${m.dades}: referències prohibides a ${fitxer} → ${trobades.slice(0, 4).join(", ")}`);
+}
+
+console.log(errors ? `\n✗ ${errors} comprovacions han fallat` : "\n✓ prova-mons: mons.json, admin, sprites, xat, dificultat i neteja coincideixen");
 process.exit(errors ? 1 : 0);

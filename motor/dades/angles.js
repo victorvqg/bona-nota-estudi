@@ -265,7 +265,7 @@ const T=[
   compte:"Two millions dollars no existeix: amb una xifra exacta, million va en singular. I story (conte) no és history (l'assignatura).",
   fc:[["On amaga Fenn el tresor?","A l'oest dels EUA (Western USA)."],["On són les pistes (clues)?","En un poema dins del seu llibre."],["Qui troba el tresor i quan?","Jack Stuef, un estudiant de medicina, el juny de 2020."],["Quant dura la cerca?","Deu anys (ten years)."],["Què vol dir eventually?","Finalment, al final."],["«Dos milions de dòlars» i «milers de persones»?","two million dollars · thousands of people"]],
   q:[["Qui és Forrest Fenn?",["Un estudiant de medicina de 32 anys","Un ric col·leccionista d'art i escriptor americà","Un metge de l'oest dels EUA"],1,"Fenn és un ric col·leccionista d'art i escriptor americà. L'estudiant de medicina és Jack Stuef."],
-   ["On amaga Fenn el tresor?",["A l'oest dels EUA","En un museu","Dins del seu llibre"],0,"L'amaga a l'oest dels EUA. Dins del llibre hi ha les pistes, no el tresor."],
+   ["On amaga Fenn el tresor?",["A l'oest dels EUA","En un museu","Dins del seu llibre"],0,"L'amaga a l'oest dels EUA. Dins del seu llibre hi ha les pistes, no el tresor."],
    ["On són les pistes (clues)?",["En un mapa secret","En un còmic de cinc vinyetes","En un poema dins del seu llibre"],2,"Fenn posa les pistes en un poema dins del seu llibre."],
    ["Qui troba el tresor?",["Forrest Fenn, deu anys després","Jack Stuef, un estudiant de medicina","Un col·leccionista d'art"],1,"El juny de 2020 el troba Jack Stuef, un estudiant de medicina de 32 anys."],
    ["Quant de temps dura la cerca del tresor?",["Dos anys","Trenta-dos anys","Deu anys"],2,"Del 2010 al 2020: deu anys. 32 són els anys de Jack Stuef."],

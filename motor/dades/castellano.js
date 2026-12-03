@@ -70,7 +70,7 @@ const ASSIG={
     {f:"Un cuento breve protagonizado por animales que deja una enseñanza es una ___.",r:["fábula"],pista:"Lleva tilde en la primera sílaba.",ex:"La fábula es un relato corto protagonizado por animales."},
     {f:"El ___ tiene dioses y héroes; en cambio, la ___ parte de algo real con elementos mágicos.",ok:["mito","leyenda"],no:["ensayo","comedia"],per:{"ensayo":"El ensayo da opiniones en prosa.","comedia":"La comedia es teatro con final feliz."},clau:["dioses","real"],pista:"El Minotauro frente a Sant Jordi o el Cid.",ex:"Mito = dioses y creencias; leyenda = hecho, personaje o lugar real + fantasía."},
     {f:"La ___ es una narración extensa en prosa dividida en capítulos.",r:["novela"],pista:"Mucho más larga y compleja que el cuento.",ex:"La novela es un relato extenso con varios personajes y dividido en capítulos."},
-    {mots:"Bécquer escribió leyendas y Andersen recopiló cuentos.",no:["tragedias"],pista:"Recuerda los nombres de la página 83.",ex:"Bécquer escribió sus propias leyendas; Grimm, Perrault y Andersen recopilaron cuentos."}
+    {mots:"Bécquer escribió leyendas y Andersen recopiló cuentos.",no:["tragedias"],pista:"Recuerda quién escribió leyendas y quién recopiló cuentos.",ex:"Bécquer escribió sus propias leyendas; Grimm, Perrault y Andersen recopilaron cuentos."}
    ],
    final:"¡Genial! Ya distingues entradilla y cuerpo, fake news y clickbait, y mito y leyenda."},
   {id:"fr-determinantes",grup:"✍️ Frases con huecos",tipus:"frases",ic:"👉",titol:"Artículos, demostrativos y numerales",sub:"El aula, este/ese/aquel, posesivos y cuantificadores",col:"#ede9fe",
