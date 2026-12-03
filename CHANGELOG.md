@@ -5,6 +5,11 @@ Com es numeren i com es puja una versió: apartat «Versions» del [README](READ
 
 Les versions fins a la 2.3.0 es van numerar després de publicar-les, a partir de l'historial de commits.
 
+## 2.94.2 · 2026-12-03
+
+### Canviat
+- **Fitxes del Món 11 sense referències d'editorial ni pàgines (`motor/dades/historias.js` · `g58`):** simplificat el camp `font` de les 10 fitxes a `"U4"` (mostrant **`Tema X de 10 · U4`** en lloc d'incloure la secció i el número de pàgina del llibre) i eliminades les mencions a l'editorial i a les pàgines del llibre del peu (`ASSIG.peu`) i dels textos de les fitxes.
+
 ## 2.94.1 · 2026-12-03
 
 ### Canviat
