@@ -5,6 +5,14 @@ Com es numeren i com es puja una versió: apartat «Versions» del [README](READ
 
 Les versions fins a la 2.3.0 es van numerar després de publicar-les, a partir de l'historial de commits.
 
+## 2.94.1 · 2026-12-03
+
+### Canviat
+- **Títol i referències de pàgina del Món 11 (`motor/mons.json`, `motor/dades/historias.js` · `g57`):** actualitzat el títol a **`U4 · Contar historias`** (`curt: "Castellano (U4)"`, `xmon: "Castellano · U4 Contar historias"`) i les 10 referències `font` al format **`U4 · <Sección> · pág. <N>`** (p. ex. `U4 · Gramática · pág. 118`) per distingir clarament la Unitat 4 del llibre del número de fitxa del món (pla `docs/superpowers/specs/2026-12-03-nomenclatura-unitat-llibre-apartats-pla-mestre.md`).
+
+### Corregit
+- **Capçalera de Classificació (`sprites.js`, `index.html` · `g57`):** afegit `"Llengua Catalana"` → **`CATALÀ`** a `BN_MAT`, ampliada la columna d'assignatura a `70 px` i aplicat `overflow: hidden; text-overflow: ellipsis` a `.ht-cap .w-mat-h b` perquè cap etiqueta d'assignatura no se solapi mai amb `★ Total`.
+
 ## 2.94.0 · 2026-12-03
 
 ### Canviat
