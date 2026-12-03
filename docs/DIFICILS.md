@@ -137,8 +137,8 @@ Llista generada amb `python3 motor/dificultat.py` a partir de `motor/dificultat.
 | `nom/4` | El nom i el sintagma nominal | A «un sobre groguenc», què és «groguenc»? | El complement | Complement o especificador; encert real 56 % (9 respostes) |
 | `nom/7` | El nom i el sintagma nominal | Quin és el nucli de «una pregunta difícil de respondre»? | pregunta | Nucli amb complement llarg que despista |
 | `oral/8` | La literatura oral tradicional | Com eren els primers textos literaris? | Textos no escrits | Distractor «en vers» molt plausible; encert real 50 % |
-| `puntcoma/3` | El punt i coma i els dos punts | «A l'estiu anem a la platja ▢ a l'hivern, a la neu.» Quin signe hi va, com a l'exemple del llibre? | Punt i coma (;) | Punt i coma o dos punts: es confonen |
 | `puntcoma/9` | El punt i coma i els dos punts | Darrere de quin d'aquests signes va minúscula? | Els dos punts que introdueixen una llista | Excepció: minúscula després de dos punts |
+| `puntcoma/10` | El punt i coma i els dos punts | «A l'estiu anem a la platja ▢ a l'hivern, a la neu.» Quin signe hi va? | Punt i coma (;) |  |
 | `punts/7` | El punt, l'interrogant, l'admiració i els punts suspensius | Quina d'aquestes enumeracions està ben escrita? | Porto llapis, gomes, retoladors, etc. | Opcions difereixen en un sol signe (etc.) |
 | `teatre/2` | El teatre, l'assaig i com reconèixer els gèneres | Com acaba un drama? | Amb un desenllaç incert | Drama i tragèdia: desenllaç incert o fatal |
 | `teatre/7` | El teatre, l'assaig i com reconèixer els gèneres | Verdaguer explica en vers les aventures del comte de Mataplana i els dos cavalls. Quin gènere és? | Poesia èpica | Dos passos: és vers i a més narra herois |
@@ -229,7 +229,7 @@ Llista generada amb `python3 motor/dificultat.py` a partir de `motor/dificultat.
 | `quees/7` | Què és la prehistòria? | Quina d'aquestes dates és més antiga? | 8.000 aC |  |
 | `quees/9` | Què és la prehistòria? | Quina afirmació és correcta sobre els dinosaures i la prehistòria humana? | Mai no van conviure |  |
 
-## 💬 Contar historias (`historias`) · 20 de 100
+## 💬 U4 · Contar historias (`historias`) · 20 de 100
 
 | Id | Tema | Pregunta | Resposta correcta | Per què |
 |---|---|---|---|---|
@@ -253,3 +253,28 @@ Llista generada amb `python3 motor/dificultat.py` a partir de `motor/dificultat.
 | `recursos/9` | La forma del globo y los recursos expresivos | ¿Cuál es la diferencia entre una onomatopeya y una figura cinética? | La onomatopeya es palabra sonora y la cinética dibuja movimiento | Confusió clàssica entre onomatopeia (paraula sonora) i figura cinètica (dibuix de moviment) |
 | `sinonimia/1` | La sinonimia | «Los verbos tropezar y encontrarse son sinónimos en cualquier frase.» Esta afirmación es... | falsa, porque solo son sinónimos en algunos contextos | Error típic de l'examen: molts sinònims depenen del context (tropezar/encontrarse) |
 | `sinonimia/5` | La sinonimia | ¿Por qué «rápido» NO es sinónimo de «correr»? | Porque tienen distinta categoría gramatical | Cal recordar la segona condició de la sinonímia: la mateixa categoria gramatical |
+
+## ⏱️ Module 2: Grammar & Vocabulary (`anglesgrammar`) · 20 de 120
+
+| Id | Tema | Pregunta | Resposta correcta | Per què |
+|---|---|---|---|---|
+| `adj1/8` | 8 · Adjectives 1: com és per fora | Short té dos contraris. Quins són? | tall i long | Short té dos contraris segons el context: tall (alçada) i long (cabell) |
+| `adj2/4` | 9 · Adjectives 2: com és per dins | Quina diferència hi ha entre funny i fun-loving? | funny és que fa riure; fun-loving és a qui li agrada divertir-se | Confusió molt habitual entre funny (fa riure) i fun-loving (li agrada divertir-se) |
+| `forma/4` | 1 · Com es forma el Present Continuous | Respon amb resposta curta negativa: Is Mike looking for a costume? | No, he isn't. | A la short answer del Continuous mai no es repeteix el verb amb -ing (No, he isn't) |
+| `forma/6` | 1 · Com es forma el Present Continuous | Quin és l'ordre correcte d'una pregunta amb partícula en Continuous? | What is he doing this week? | Ordre de pregunta amb partícula en Continuous: partícula + is + subjecte + verb-ing |
+| `genres/1` | 10 · Film and book genres & Information card | Què vol dir horror com a gènere? | Una pel·lícula o llibre de terror | Fals amic clàssic: horror vol dir «de terror», no «horrorós» ni «dolent» |
+| `preguntes/4` | 7 · Fer preguntes amb els dos presents | Fes la pregunta: Ms Malo / know / about Maren's secret | Does Ms Malo know about Maren's secret? | Pregunta amb stative verb (know): cal Does + verb sense -s, mai Is knowing |
+| `preguntes/7` | 7 · Fer preguntes amb els dos presents | Fes la pregunta: how many films / Júlia's family / usually / see | How many films does Júlia's family usually see? | Error típic d'examen: oblidar l'auxiliar does en preguntes llargues amb subjecte singular |
+| `reading/1` | 11 · Reading: avisos i missatges curts | Què vol dir at least 500 words en un concurs d'escriptura? | Com a mínim 500 paraules (over 499 words) | Parafraseig d'examen de Reading: «at least 500 words» equival a «over 499 words» |
+| `simple/2` | 4 · El Present Simple: el present de sempre | Quina negativa és correcta per a He plays hockey? | He doesn't play hockey. | A la negativa amb doesn't, la -s salta a l'auxiliar i el verb queda sense -s |
+| `simple/3` | 4 · El Present Simple: el present de sempre | My friends and I often ___ books after school. | discuss | Subjecte compost «My friends and I» (= we): no porta -s en Present Simple |
+| `speaking/3` | 12 · Speaking: descriure fotos i aclariments | Quina frase descriu correctament una acció en una foto? | Some women are dancing in the street. | Descriure accions d'una foto obliga a fer servir Present Continuous complet (to be + -ing) |
+| `spelling/1` | 2 · Spelling rules i pronunciació del -ing | Quina és la forma -ing correcta de lie? | lying | Excepció ortogràfica dels verbs acabats en -ie: lie → lying (no «lieing») |
+| `spelling/2` | 2 · Spelling rules i pronunciació del -ing | Quina és la forma -ing correcta de write? | writing | Trampa ortogràfica: write perd la e però manté una sola t (writing, no «writting») |
+| `spelling/9` | 2 · Spelling rules i pronunciació del -ing | Quina llista té TOTES tres formes -ing ben escrites? | copying, writing, lying | Combina tres regles d'ortografia del -ing alhora: -y (copying), -e (writing) i -ie (lying) |
+| `stative/1` | 6 · Stative verbs: els verbs que no es mouen | Quina frase és correcta? | I understand the book now. | Parany clàssic d'examen: porta «now», però understand és stative i va en Present Simple |
+| `stative/6` | 6 · Stative verbs: els verbs que no es mouen | Corregeix: She is knowing the answer. | She knows the answer. | Corregir un stative verb (know) en tercera persona singular: She knows |
+| `stative/9` | 6 · Stative verbs: els verbs que no es mouen | True or False? «I am understanding the book now.» és anglès correcte. | False (understand és stative verb) | True or False amb parany de «now» + stative verb (understand) |
+| `tria/3` | 5 · Simple o Continuous? Saber triar | My grandmother ___ pancakes in the kitchen right now. | is making | Combina detecció de pista (right now → Continuous) i ortografia de make (making sense e) |
+| `tria/5` | 5 · Simple o Continuous? Saber triar | Most people ___ this item on their floor, but they ___ on it at the moment. | put / are travelling | Dues oracions contrastades en una mateixa frase: hàbit general (Simple) i ara (Continuous) |
+| `usos/4` | 3 · Per a què serveix el Present Continuous | Quina d'aquestes paraules pista indica una acció temporal (d'aquests dies)? | this week | Identificar l'ús temporal del Present Continuous («this week») davant de pistes de rutina |

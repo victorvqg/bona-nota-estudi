@@ -5,6 +5,15 @@ Com es numeren i com es puja una versió: apartat «Versions» del [README](READ
 
 Les versions fins a la 2.3.0 es van numerar després de publicar-les, a partir de l'historial de commits.
 
+## 2.96.0 · 2026-12-03
+
+### Afegit
+- **Nou món 12 · Anglès (2n trimestre): Module 2 — Grammar & Vocabulary (`angles/grammar`, `g55`):**
+  - Fet a partir del resum d'estudi (12 seccions), l'esquema visual de 4 fulls, l'examen i el full de respostes d'Anglès de 1r d'ESO (2n trimestre), sense laboratori visual pel criteri temporal i net d'editorials i números de pàgina (§6 de `prova-mons.js`).
+  - **12 temes en 4 blocs** (*Present Continuous*, *Simple o Continuous?*, *Vocabulary: descriure i classificar*, *Exam skills: reading i speaking*), **120 preguntes de test** (20 ⚡ difícils a `motor/dificultat.json`), **72 targetes**, **14 preguntes obertes** (inclosos els exercicis 9–13 de l'examen i el missatge de la Júlia del Sitges Film Festival) i **19 jocs** (10 jocs de *Frases amb buits* amb 120 frases i veu bilingüe `en-GB`, 2 de classificació, 3 de parelles, 3 d'ordenar passos i un *🔍 Troba l'error de gramàtica* amb 6 trampes clàssiques).
+  - **👾 Boss propi:** *El Rellotge Boig* amb sprite 16×16 (`pix`) i melodia WebAudio a mida (`TIME MASTER!`).
+  - **Caràtula animada SVG** (`motor/ilu/anglesgrammar.svg`), sprite `stopwatch` a `sprites.js`, registre al tauler `/admin/` i peces del xat `79`–`81` (*les spelling rules*, *el Present Simple*, *descriure una foto*) a `supabase/bn_xat.sql`.
+
 ## 2.95.2 · 2026-12-03
 
 ### Canviat

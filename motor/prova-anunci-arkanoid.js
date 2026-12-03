@@ -28,6 +28,7 @@ function servidor() {
  async function obre(url, { estatWeb, seed = {}, horaProva = "17:00", viewport = { width: 1280, height: 900 } } = {}) {
   const ctx = await nav.newContext({ viewport });
   const p = await ctx.newPage(); p.setDefaultTimeout(8000);
+  if (horaProva) await p.clock.install({ time: new Date(`2026-12-03T${horaProva}:00+01:00`) });
   const errors = [];
   p.on("pageerror", e => errors.push(String(e)));
   await p.addInitScript(({ seed, horaProva }) => {
