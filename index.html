@@ -23,7 +23,7 @@ window.BN_ACT={arrel:"./",tornaAuto:true};
 // En tornar a l'app després de més de 10 minuts amagada: a la portada recarrega sola; dins d'un món, com que el nen pot
 // estar a mig test, només surt un avís amb un botó per actualitzar quan vulgui.
 (function(){
- const C=window.BN_ACT||{},ARREL=C.arrel||"./",VER="951cb6a203",KR="bn_act_recarrega",DEU=6e5;
+ const C=window.BN_ACT||{},ARREL=C.arrel||"./",VER="12763b4db9",KR="bn_act_recarrega",DEU=6e5;
  if(location.protocol==="file:"||VER.indexOf("__")===0||!window.fetch)return;
  let fet=0,amagat=0;
  const quan=f=>document.body?f():document.addEventListener("DOMContentLoaded",f);
@@ -347,24 +347,33 @@ h1 span{display:inline-block}
 .hs-vb{cursor:pointer;min-height:32px;padding:4px 11px;border-radius:999px;border:1.5px solid #ffffff26;background:#101538;color:#cbd5e1;font:900 12px/1.2 Nunito,system-ui,sans-serif;transition:border-color .15s,background .15s,color .15s}
 .hs-vb:hover{border-color:#facc1588;color:#fff}
 .hs-vb[aria-pressed="true"]{background:#facc1524;border-color:#facc15;color:#fef08a;box-shadow:0 0 12px #facc1522}
+.hs-vb.buit-tr{opacity:.68}
 .hs-vb small{opacity:.75;font-weight:800}
+.hs-buit-trim{margin:8px 0 4px;padding:24px 16px;border-radius:16px;text-align:center;background:#101538;border:1.5px dashed #ffffff24;color:#cbd5e1;font:800 14px/1.5 Nunito,system-ui,sans-serif}
+.hs-buit-trim b{color:#fef08a;display:block;font-size:15px;margin-bottom:4px}
 .ht-fila{--fbg:#171a38;position:relative;display:grid;grid-template-columns:30px 34px minmax(210px,1fr) repeat(var(--nw),var(--cw)) 58px 66px 28px;align-items:center;gap:6px;padding:9px 10px;border-radius:14px;
  background:var(--fbg);border:1px solid #ffffff14;animation:filaPuja .4s cubic-bezier(.2,1.3,.4,1) both;transition:transform .22s cubic-bezier(.3,1.5,.5,1),border-color .2s,box-shadow .2s}
-.hs-taula.v-trim .ht-fila{grid-template-columns:30px 34px minmax(210px,1fr) repeat(var(--nw),var(--cw)) 54px 58px 66px 28px}
 .ht-fila:not(.ht-cap):not(.ht-mat){cursor:pointer}
 .ht-fila.obert{border-color:#38bdf899;border-bottom-left-radius:6px;border-bottom-right-radius:6px}
 .ht-cap .w-mat-h{display:flex;flex-direction:column;align-items:center;gap:3px;padding-bottom:2px;min-width:0;max-width:100%;overflow:hidden;border-bottom:2.5px solid var(--mc,#64748b)}
 .ht-cap .w-mat-h b{font-family:Nunito,system-ui,sans-serif;font-size:9.5px;font-weight:900;letter-spacing:.03em;color:var(--mt,#e2e8f0);text-transform:uppercase;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
 .ht-cap .w-mat-h .spr-tile{width:22px;height:22px;border-radius:6px}
-.ht-fila .w-mat{cursor:pointer;border-radius:8px;padding:3px 2px;transition:background .15s}
+.ht-fila .w-mat{cursor:pointer;border-radius:8px;padding:3px 2px;transition:background .15s,box-shadow .15s}
 .ht-fila .w-mat:hover{background:#ffffff14}
+.ht-fila .w-mat.act{background:#facc1528;color:#fef08a;box-shadow:inset 0 0 0 1.5px #facc15aa}
 .ht-fila .c-trim{color:#7dd3fc}
 .ht-exp{all:unset;box-sizing:border-box;width:28px;height:28px;border-radius:8px;display:grid;place-items:center;cursor:pointer;color:#94a3b8;font-size:13px;font-weight:900;transition:transform .18s,background .15s,color .15s}
 .ht-exp:hover,.ht-exp:focus-visible{background:#ffffff18;color:#fde68a;outline:none}
 .ht-fila.obert .ht-exp{transform:rotate(180deg);color:#38bdf8;background:#38bdf81c}
 .ht-det{margin:-4px 0 4px;padding:12px 14px;border-radius:0 0 14px 14px;background:#0d1233f2;border:1px solid #38bdf855;border-top:0;display:flex;flex-direction:column;gap:10px}
+.ht-det-cap{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding-bottom:6px;border-bottom:1px solid #ffffff14}
+.ht-det-cap-t{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:900;color:var(--mt,#fef08a)}
+.ht-det-cap-t .spr-tile{width:20px;height:20px;border-radius:6px}
+.ht-det-tots{cursor:pointer;padding:4px 10px;border-radius:999px;border:1px solid #ffffff28;background:#ffffff10;color:#e2e8f0;font:800 11.5px/1.2 Nunito,system-ui,sans-serif;transition:background .15s,border-color .15s}
+.ht-det-tots:hover{background:#ffffff20;border-color:#facc15aa;color:#fef08a}
 .ht-det-mats{display:none;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
-.ht-det-m{display:flex;align-items:center;justify-content:space-between;gap:5px;padding:5px 8px;border-radius:10px;background:#ffffff0c;border:1px solid color-mix(in srgb,var(--mc,#64748b) 45%,transparent);font-size:12px;font-weight:900;color:#e2e8f0}
+.ht-det-m{cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:5px;padding:5px 8px;border-radius:10px;background:#ffffff0c;border:1px solid color-mix(in srgb,var(--mc,#64748b) 45%,transparent);font-size:12px;font-weight:900;color:#e2e8f0;transition:background .15s,border-color .15s}
+.ht-det-m.act{background:#facc1524;border-color:#facc15;color:#fef08a}
 .ht-det-m span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--mt,#cbd5e1);font-size:11px}
 .ht-det-tr{display:flex;flex-direction:column;gap:6px}
 .ht-det-tr-t{font-size:10.5px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;color:#94a3b8}
@@ -1157,7 +1166,7 @@ footer small{display:block;margin-top:12px;font-size:12px;font-weight:600}
  </div>
 </div>
 
-<footer><b>★</b> Bona Nota · el progrés de cada nen es guarda amb el seu nom i PIN <b>★</b><br><a class="pares-lk" href="pares/">👨‍👩‍👧 famílies</a><a class="pares-lk" href="suggeriments/">✉️ suggeriments</a><a class="admin" href="admin/">🔐 admin</a><small class="bn-versio">versió 2.94.3</small></footer>
+<footer><b>★</b> Bona Nota · el progrés de cada nen es guarda amb el seu nom i PIN <b>★</b><br><a class="pares-lk" href="pares/">👨‍👩‍👧 famílies</a><a class="pares-lk" href="suggeriments/">✉️ suggeriments</a><a class="admin" href="admin/">🔐 admin</a><small class="bn-versio">versió 2.95.0</small></footer>
 
 <script src="sprites.js?v=d53a1fb6"></script>
 <script>
@@ -1824,9 +1833,10 @@ const MONS_IC=(()=>{const xs=[...document.querySelectorAll('.as[data-id]')].map(
  return xs.sort((a,b)=>ord.indexOf(a.mat)-ord.indexOf(b.mat)||a.i-b.i).map(x=>[x.id,rajola(x.id,x.ic,x.t,x.mat),x.t,x.mat,x.h,x.trim])})();
 const MONS_GR=MONS_IC.reduce((g,m)=>{const u=g[g.length-1];if(u&&u.mat===m[3]){u.n++;u.ids.push(m[0])}else g.push(Object.assign({mat:m[3],n:1,ic:m[1],ids:[m[0]]},matDe(m[3])));return g},[]);
 const MONS_TRIMS=[...new Set(MONS_IC.map(x=>x[5]))].sort((a,b)=>b-a);
+const RANK_TRIMS=[1,2,3];
 const trimCurt=t=>t===1?"1r T":t===2?"2n T":t===3?"3r T":`${t}r T`;
 const trimLlarg=t=>t===1?"1r Trimestre":t===2?"2n Trimestre":t===3?"3r Trimestre":`${t}r Trimestre`;
-let HS_VISTA="assig",HS_OBERT=null;
+let HS_VISTA="total",HS_OBERT=null;
 const monsHtml=r=>{const m=r.mons||{};const xs=MONS_IC.filter(([id])=>m[id]>0).map(([id,ic])=>`<i>${ic} ${m[id]}</i>`);return xs.join("")};
 const HSCFG={punts:{k:"punts",v:r=>({v:`${r.punts} ${ST()}`,m:monsHtml(r)})},dies:{k:"dies",v:r=>({v:`${r.dies||0} ${r.dies===1?"DIA":"DIES"}`})},nivell:{k:"punts_max",v:r=>{const n=niv(r.punts_max);return {v:`${nivIc(n)} ${n+1}`,s:NIV[n][1]}}},setmana:{k:"setmana",v:r=>({v:`+${r.setmana} ${ST()}`,s:"últims 7 dies"})},remuntada:{k:"apr",v:r=>({v:`${r.apr} ${BR()}`,s:"errors recuperats · 7 dies"})}};
 function carregaHs(){const hs=document.getElementById("hs");
@@ -1875,54 +1885,27 @@ function pintaHs(){
  const pd=(r,pos)=>{if(!r)return `<div class="pd p${pos} lliure"><span class="pd-av" style="--av:#1e1b4b"><span class="av-cl">${spr("ghost")}</span></span><span class="pd-nom">Lliure</span><span class="pd-val"><small>Pot ser teu!</small></span><div class="pd-bloc">${pos}</div></div>`;
   const avP=avatar(r.nom),ttlP=bnTitolHtml(avP.titol,"pd-ttl");
   return `<div class="pd p${pos} ${esJo(r)?"jo":""}" data-rk-nom="${esc(r.nom)}" data-rk-pos="${pos}">${avHtml(r.nom,"pd-av",pos===1?`<span class="corona">${spr("crown")}</span>`:"")}<span class="pd-nom" title="${esc(r.nom)}">${esc(r.nom)}${esJo(r)?`<span class="tu">TU</span>`:""}</span>${ttlP}<span class="pd-val">${vPodi(r)}</span><span class="pd-mv">${movHtml(mov(r,pos))}</span><div class="pd-bloc">${pos}</div></div>`};
- // ---- 2) taula de classificació escalable: 6 assignatures (defecte) + selector de trimestre + acordió de detall ----
+ // ---- 2) taula de classificació per trimestre (1r, 2n, 3r) i Total + 6 assignatures + acordió filtrat ----
  const MED=[spr("medal1"),spr("medal2"),spr("medal3")];
- const esAssig=HS_VISTA==="assig";
- const trNum=!esAssig&&/^t(\d+)$/.test(HS_VISTA)?+RegExp.$1:null;
- const monsV=trNum?MONS_IC.filter(x=>x[5]===trNum):MONS_IC;
- const grV=trNum?monsV.reduce((g,m)=>{const u=g[g.length-1];if(u&&u.mat===m[3])u.n++;else g.push(Object.assign({mat:m[3],n:1},matDe(m[3])));return g},[]):MONS_GR;
- const nw=esAssig?MONS_GR.length:monsV.length;
- const mcv=document.createElement("canvas").getContext("2d");mcv.font="900 8px Nunito,system-ui,sans-serif";
- const fsMat=g=>{const w=mcv.measureText(g.curt).width,lloc=g.n*44+(g.n-1)*6+6;return w<=lloc?"":`;font-size:${Math.max(6,8*lloc/w).toFixed(2)}px`};
- const mats=esAssig?"":`<div class="ht-fila ht-mat" aria-hidden="true"><span class="ht-fix"></span>${grV.map(g=>`<span class="ht-matg" style="grid-column:span ${g.n};--mc:${g.color};--mt:${g.tint}" title="${esc(g.mat)}"><b style="${fsMat(g).slice(1)}">${esc(g.curt)}</b></span>`).join("")}<span class="ht-mat1"></span></div>`;
  const tt=x=>` title="${x}" aria-label="${x}"`;
- const capCols=esAssig
-  ?MONS_GR.map(g=>`<span class="w w-mat-h" style="--mc:${g.color};--mt:${g.tint}"${tt(`${g.mat} (${g.n} ${g.n===1?"món":"mons"})`)}>${g.ic}<b>${esc(g.curt)}</b></span>`).join("")
-  :monsV.map(([id,ic])=>`<span class="w">${ic}</span>`).join("");
- const capTrim=trNum?`<span class="num c-trim"${tt(`Subtotal d'estrelles del ${trimLlarg(trNum)}`)}>${spr("star")} ${trimCurt(trNum)}</span>`:"";
- const cap=`<div class="ht-fila ht-cap" role="row"><span class="ht-fix"><span class="pos">#</span><span class="mv"></span><span class="nom">Nom</span></span>${capCols}${capTrim}<span class="num c-punts"${tt("Estrelles de tots els mons")}>${spr("star")} Total</span>${TB==="dies"?`<span class="num c-x"${tt("Dies d'estudi (últims 120 dies)")}>${spr("hourglass")} Dies</span>`:TB==="remuntada"?`<span class="num c-x"${tt("Errors recuperats al repàs els últims 7 dies (+2 extra quan queda après)")}>${spr("brain")} Repàs</span>`:`<span class="num c-x"${tt("Estrelles dels últims 7 dies")}>${spr("fire")} 7 dies</span>`}<span class="w" aria-hidden="true"></span></div>`;
- const detHtml=(r,hlMat)=>{const m=r.mons||{};
-  const matsM=`<div class="ht-det-mats">${MONS_GR.map(g=>{const s=g.ids.reduce((a,id)=>a+(+m[id]||0),0);return `<div class="ht-det-m" style="--mc:${g.color};--mt:${g.tint}"><span>${esc(g.curt)}</span><b>${s>0?s:"·"}</b></div>`}).join("")}</div>`;
-  const blocs=MONS_TRIMS.map(tr=>{const xs=MONS_IC.filter(x=>x[5]===tr&&(m[x[0]]>0||(hlMat&&x[3]===hlMat)));
+ const monsDelTrim=tr=>tr?MONS_IC.filter(x=>x[5]===tr):MONS_IC;
+ const ptsDeTrim=(r,tr)=>{if(!tr)return r.punts||0;const m=r.mons||{};return monsDelTrim(tr).reduce((a,[id])=>a+(+m[id]||0),0)};
+ const ptsDeMat=(r,mat,tr)=>{const m=r.mons||{};return MONS_IC.filter(x=>x[3]===mat&&(!tr||x[5]===tr)).reduce((a,[id])=>a+(+m[id]||0),0)};
+ const detHtml=(r,hlMat,trNum)=>{const m=r.mons||{};
+  const matsM=`<div class="ht-det-mats">${MONS_GR.map(g=>{const s=ptsDeMat(r,g.mat,trNum),act=hlMat===g.mat;return `<button type="button" class="ht-det-m${act?" act":""}" data-rk-mat="${esc(g.mat)}" style="--mc:${g.color};--mt:${g.tint}"><span>${esc(g.curt)}</span><b>${s>0?s:"·"}</b></button>`}).join("")}</div>`;
+  const trimsVis=trNum?[trNum]:MONS_TRIMS;
+  let capFilt="";
+  if(hlMat){const gF=MONS_GR.find(g=>g.mat===hlMat)||matDe(hlMat),sF=ptsDeMat(r,hlMat,trNum);
+   capFilt=`<div class="ht-det-cap"><span class="ht-det-cap-t" style="--mt:${gF.tint||"#fef08a"}">${gF.ic||""}<span>${esc(hlMat)}${trNum?` · ${trimCurt(trNum)}`:""} · ${sF} ${ST()}</span></span><button type="button" class="ht-det-tots" data-rk-tots="1">Veure totes les assignatures</button></div>`}
+  const blocs=trimsVis.map(tr=>{const xs=MONS_IC.filter(x=>x[5]===tr&&(hlMat?x[3]===hlMat:m[x[0]]>0));
    if(!xs.length)return "";
-   return `<div class="ht-det-tr"><div class="ht-det-tr-t">${trimLlarg(tr)}</div><div class="ht-det-chips">${xs.map(([id,ic,t,mat,h])=>{const v=+m[id]||0,hl=hlMat&&mat===hlMat;return `<span class="ht-det-chip${hl?" hl":""}"${tt(`${t}: ${v} estrelles`)}>${ic}<small>${esc(h)}</small><b>${v>0?v:"·"}</b></span>`}).join("")}</div></div>`}).filter(Boolean).join("");
-  return `<div class="ht-det" role="region" aria-label="Detall de mons de ${esc(r.nom)}">${matsM}${blocs||`<div class="ht-det-buit">Encara no té estrelles registrades per món.</div>`}</div>`};
- const fila=(r,pos,i,extra)=>{const m=r.mons||{},n=niv(r.punts_max||0),sup=Math.floor((r.punts||0)/SUPER),av=avatar(r.nom),rkK=k(r);
-  const obert=!!(HS_OBERT&&HS_OBERT.k===rkK);
-  const detParts=[];
-  if(av.titol)detParts.push(bnTitolHtml(av.titol,"rk-ttl"));
-  if(av.comp&&BN_COMP_META[av.comp])detParts.push(`<span class="rk-cmp">${BN_COMP_META[av.comp][0]} ${esc(BN_COMP_META[av.comp][1])}</span>`);
-  if(av.sk&&BN_SKILL_INFO[av.sk])detParts.push(`<span class="rk-sk">⚔️ ${esc(BN_SKILL_INFO[av.sk].n)} · ${esc(BN_SKILL_ESTILS[av.v])}</span>`);
-  const detH=detParts.length?`<span class="rk-det">${detParts.join("")}</span>`:"";
-  const cols=esAssig
-   ?MONS_GR.map(g=>{const s=g.ids.reduce((a,id)=>a+(+m[id]||0),0);return `<span class="w w-mat${s>0?"":" buit"}" data-rk-mat="${esc(g.mat)}"${tt(`${g.mat}: ${s} estrelles · toca per veure els mons`)}>${s>0?s:"·"}</span>`}).join("")
-   :monsV.map(([id])=>`<span class="w${m[id]>0?"":" buit"}">${m[id]>0?m[id]:"·"}</span>`).join("");
-  const subT=trNum?monsV.reduce((a,[id])=>a+(+m[id]||0),0):0;
-  const colTrim=trNum?`<span class="num c-trim${subT>0?"":" buit"}">${subT>0?subT:"·"}</span>`:"";
-  return `<div class="ht-fila ${pos<=3?"top":""} ${esJo(r)?"jo":""} ${obert?"obert":""} ${extra||""}" role="row" data-rk-nom="${esc(r.nom)}" data-rk-k="${esc(rkK)}" data-rk-pos="${pos}" style="animation-delay:${(.8+i*.06).toFixed(2)}s">
-  <span class="ht-fix"><span class="pos"${pos<=3?tt(`${ordinal(pos)} lloc`):""}>${pos<=3?MED[pos-1]:pos}</span><span class="mv">${movHtml(mov(r,pos))}</span>
-  <span class="nom">${avHtml(r.nom,"av")}<span class="nm">${esc(r.nom)}${esJo(r)?`<span class="tu">TU</span>`:""}</span><span class="tags"><i class="nv"${tt(`Nivell ${n+1}: ${NIV[n][1]}`)}>${nivIc(n)} ${n+1}</i>${sup?`<i class="su"${tt(`Superestrelles (1 cada ${SUPER} ⭐)`)}>${spr("superstar")} ${sup}</i>`:""}</span>${detH}</span></span>
-  ${cols}${colTrim}
-  <span class="num c-punts">${r.punts||0}</span><span class="num c-x">${TB==="dies"?(r.dies>0?r.dies:"·"):TB==="remuntada"?(r.apr>0?r.apr:"·"):(r.setmana>0?"+"+r.setmana:"·")}</span>
-  <button type="button" class="ht-exp" aria-expanded="${obert}" aria-label="${obert?"Plega":"Desplega"} el detall de mons de ${esc(r.nom)}">▾</button></div>${obert?detHtml(r,HS_OBERT.mat):""}`};
- let podi="",taula="";
+   const titT=trNum?"":`<div class="ht-det-tr-t">${trimLlarg(tr)}</div>`;
+   return `<div class="ht-det-tr">${titT}<div class="ht-det-chips">${xs.map(([id,ic,t,mat,h])=>{const v=+m[id]||0,hl=hlMat&&mat===hlMat;return `<span class="ht-det-chip${hl?" hl":""}"${tt(`${t}: ${v} estrelles`)}>${ic}<small>${esc(h)}</small><b>${v>0?v:"·"}</b></span>`}).join("")}</div></div>`}).filter(Boolean).join("");
+  const msgBuit=hlMat?`Cap món de ${esc(hlMat)}${trNum?` al ${trimLlarg(trNum)}`:""}.`:`Encara no té estrelles registrades${trNum?` al ${trimLlarg(trNum)}`:" per món"}.`;
+  return `<div class="ht-det" role="region" aria-label="Detall de mons de ${esc(r.nom)}">${matsM}${capFilt}${blocs||`<div class="ht-det-buit">${msgBuit}</div>`}</div>`};
+ let podi="";
  if(!rows.length)podi=TB==="remuntada"?`<div class="hs-buit">AQUESTA SETMANA ENCARA NINGÚ<br>HA REPASSAT CAP ERROR.<br>REPASSA ELS TEUS ERRORS I SURT AQUÍ! ${spr("brain")}</div>`:`<div class="hs-buit">ENCARA NO HI HA NINGÚ AL PODI<br>JUGA I SERÀS EL PRIMER! ${spr("rocket")}</div>`;
- else{
-  podi=`<div class="podi">${pd(rows[0],1)}${pd(rows[1],2)}${pd(rows[2],3)}</div>`;
-  const ij=rows.findIndex(esJo);
-  const vbar=`<div class="hs-vbar" role="group" aria-label="Vista de la classificació"><button type="button" class="hs-vb" data-hsv="assig" aria-pressed="${esAssig}">📚 Per assignatura</button>${MONS_TRIMS.map(tr=>{const nT=MONS_IC.filter(x=>x[5]===tr).length;return `<button type="button" class="hs-vb" data-hsv="t${tr}" aria-pressed="${HS_VISTA==="t"+tr}">${trimCurt(tr)} <small>(${nT})</small></button>`}).join("")}</div>`;
-  taula=`<div class="hs-sec-bar"><h3 class="hs-sec"><span>${spr("clipboard")} CLASSIFICACIÓ</span> <small>${rows.length>hsTop?`Top ${hsTop} de ${rows.length} jugadors`:`${rows.length} jugador${rows.length===1?"":"s"}`}</small></h3>${vbar}</div><div class="ht-scroll"><div class="hs-taula act-${TB} ${esAssig?"v-assig":"v-trim"}" role="table" style="--nw:${nw}">${mats}${cap}${rows.slice(0,hsTop).map((r,i)=>fila(r,i+1,i)).join("")}${RK_CFG.mostrar_propia&&ij>=hsTop?`<div class="ht-salt">···</div>${fila(rows[ij],ij+1,hsTop,"mes")}`:""}</div></div>`;
- }
+ else podi=`<div class="podi">${pd(rows[0],1)}${pd(rows[1],2)}${pd(rows[2],3)}</div>`;
  // ---- 3) la teva posició ----
  let tu="";const ij=rows.findIndex(esJo);XAT.davant=meu&&ij>0?rows[ij-1]:null; // qui tens just al davant («Digues-li…»; xatEncaixa)
  if(meu){if(ij<0)tu=`<div class="hs-tu"><div class="t">ENCARA NO HI ETS!</div><p>${TB==="remuntada"?`Repassa els teus errors i sortiràs a la remuntada! ${spr("brain")}`:`Fes un test o un joc i entraràs al rànquing. ${spr("rocket")}`}</p></div>`;
@@ -1945,58 +1928,65 @@ function pintaHs(){
  // ---- 6) xat de la colla (n2528): a les pestanyes normals, la targeta a dalt de la columna dreta (només si el xat respon);
  //         a la pestanya Xat, el xat a la dreta i «Com es guanya parlar» sota el podi (els omple xatPintaVista), sense premis ni classificació
  const dre=XV?`<div class="a-xat"></div>`:`${XAT.ok?`<div class="a-peek">${xatPeekHtml()}</div>`:""}${meta?`<div class="a-meta">${meta}</div>`:""}${tu?`<div class="a-tu">${tu}</div>`:""}`;
- document.getElementById("hs").innerHTML=`<div class="hs-cos${dre?"":" sol"}${XV?" xat-on":""}">${XV?"":`<div class="a-podi">${podi}</div>`}${dre?`<div class="hs-col dre">${dre}</div>`:""}${XV?"":`${premis?`<div class="a-premis">${premis}</div>`:""}<div class="a-taula">${taula}</div>`}</div>`;
+ document.getElementById("hs").innerHTML=`<div class="hs-cos${dre?"":" sol"}${XV?" xat-on":""}">${XV?"":`<div class="a-podi">${podi}</div>`}${dre?`<div class="hs-col dre">${dre}</div>`:""}${XV?"":`${premis?`<div class="a-premis">${premis}</div>`:""}<div class="a-taula"></div>`}</div>`;
  xatBafs();xatBadge();if(XV)xatPintaVista();
  if(RK_CFG.mostra_meta&&M.feta)festaMeta();
-  const pintaTaulaBloc=()=>{
-   const esA=HS_VISTA==="assig";
-   const trN=!esA&&/^t(\d+)$/.test(HS_VISTA)?+RegExp.$1:null;
-   const mV=trN?MONS_IC.filter(x=>x[5]===trN):MONS_IC;
-   const gV=trN?mV.reduce((g,m)=>{const u=g[g.length-1];if(u&&u.mat===m[3])u.n++;else g.push(Object.assign({mat:m[3],n:1},matDe(m[3])));return g},[]):MONS_GR;
-   const nW=esA?MONS_GR.length:mV.length;
-   const mH=esA?"":`<div class="ht-fila ht-mat" aria-hidden="true"><span class="ht-fix"></span>${gV.map(g=>`<span class="ht-matg" style="grid-column:span ${g.n};--mc:${g.color};--mt:${g.tint}" title="${esc(g.mat)}"><b style="${fsMat(g).slice(1)}">${esc(g.curt)}</b></span>`).join("")}<span class="ht-mat1"></span></div>`;
-   const cC=esA
-    ?MONS_GR.map(g=>`<span class="w w-mat-h" style="--mc:${g.color};--mt:${g.tint}"${tt(`${g.mat} (${g.n} ${g.n===1?"món":"mons"})`)}>${g.ic}<b>${esc(g.curt)}</b></span>`).join("")
-    :mV.map(([id,ic])=>`<span class="w">${ic}</span>`).join("");
-   const cT=trN?`<span class="num c-trim"${tt(`Subtotal d'estrelles del ${trimLlarg(trN)}`)}>${spr("star")} ${trimCurt(trN)}</span>`:"";
-   const cH=`<div class="ht-fila ht-cap" role="row"><span class="ht-fix"><span class="pos">#</span><span class="mv"></span><span class="nom">Nom</span></span>${cC}${cT}<span class="num c-punts"${tt("Estrelles de tots els mons")}>${spr("star")} Total</span>${TB==="dies"?`<span class="num c-x"${tt("Dies d'estudi (últims 120 dies)")}>${spr("hourglass")} Dies</span>`:TB==="remuntada"?`<span class="num c-x"${tt("Errors recuperats al repàs els últims 7 dies (+2 extra quan queda après)")}>${spr("brain")} Repàs</span>`:`<span class="num c-x"${tt("Estrelles dels últims 7 dies")}>${spr("fire")} 7 dies</span>`}<span class="w" aria-hidden="true"></span></div>`;
-   const fR=(r,pos,i,extra)=>{const m=r.mons||{},n=niv(r.punts_max||0),sup=Math.floor((r.punts||0)/SUPER),av=avatar(r.nom),rkK=k(r);
-    const ob=!!(HS_OBERT&&HS_OBERT.k===rkK);
+  const pintaTaulaBloc=(anim)=>{
+   const box=document.querySelector("#hs .a-taula");if(!box||!rows.length)return;
+   const trN=/^t(\d+)$/.test(HS_VISTA)?+RegExp.$1:null;
+   const nMonsTr=trN?monsDelTrim(trN).length:MONS_IC.length;
+   const vb=`<div class="hs-vbar" role="tablist" aria-label="Període de la classificació"><button type="button" class="hs-vb" role="tab" data-hsv="total" aria-selected="${!trN}" aria-pressed="${!trN}">🌟 Total</button>${RANK_TRIMS.map(tr=>{const nT=monsDelTrim(tr).length,act=trN===tr;return `<button type="button" class="hs-vb${nT?"":" buit-tr"}" role="tab" data-hsv="t${tr}" aria-selected="${act}" aria-pressed="${act}">${trimCurt(tr)}${nT?` <small>(${nT})</small>`:""}</button>`}).join("")}</div>`;
+   const secBar=`<div class="hs-sec-bar"><h3 class="hs-sec"><span>${spr("clipboard")} CLASSIFICACIÓ${trN?` · ${trimCurt(trN).toUpperCase()}`:""}</span> <small>${rows.length>hsTop?`Top ${hsTop} de ${rows.length} jugadors`:`${rows.length} jugador${rows.length===1?"":"s"}`}</small></h3>${vb}</div>`;
+   if(trN&&!nMonsTr){
+    box.innerHTML=`${secBar}<div class="hs-buit-trim"><b>🌱 El ${trimLlarg(trN)} encara no ha començat</b>Quan s'obrin els primers mons del ${trimLlarg(trN)}, apareixerà aquí la classificació del trimestre!</div>`;
+    return;
+   }
+   const rowsT=trN&&TB==="punts"
+    ?[...rows].sort((a,b)=>ptsDeTrim(b,trN)-ptsDeTrim(a,trN)||(b.setmana||0)-(a.setmana||0)||(b.punts||0)-(a.punts||0)||a.nom.localeCompare(b.nom,"ca"))
+    :rows;
+   const ijT=rowsT.findIndex(esJo);
+   const nW=MONS_GR.length;
+   const cC=MONS_GR.map(g=>{const nM=trN?MONS_IC.filter(x=>x[3]===g.mat&&x[5]===trN).length:g.n;return `<span class="w w-mat-h" style="--mc:${g.color};--mt:${g.tint}"${tt(`${g.mat} (${nM} ${nM===1?"món":"mons"}${trN?` · ${trimCurt(trN)}`:""})`)}>${g.ic}<b>${esc(g.curt)}</b></span>`}).join("");
+   const cPuntsLab=trN?`${spr("star")} ${trimCurt(trN)}`:`${spr("star")} Total`;
+   const cPuntsTt=trN?`Estrelles del ${trimLlarg(trN)}`:"Estrelles de tots els mons";
+   const cH=`<div class="ht-fila ht-cap" role="row"><span class="ht-fix"><span class="pos">#</span><span class="mv"></span><span class="nom">Nom</span></span>${cC}<span class="num c-punts"${tt(cPuntsTt)}>${cPuntsLab}</span>${TB==="dies"?`<span class="num c-x"${tt("Dies d'estudi (últims 120 dies)")}>${spr("hourglass")} Dies</span>`:TB==="remuntada"?`<span class="num c-x"${tt("Errors recuperats al repàs els últims 7 dies (+2 extra quan queda après)")}>${spr("brain")} Repàs</span>`:`<span class="num c-x"${tt("Estrelles dels últims 7 dies")}>${spr("fire")} 7 dies</span>`}<span class="w" aria-hidden="true"></span></div>`;
+   const fR=(r,pos,i,extra)=>{const n=niv(r.punts_max||0),sup=Math.floor((r.punts||0)/SUPER),av=avatar(r.nom),rkK=k(r);
+    const valP=ptsDeTrim(r,trN),teMed=pos<=3&&(!trN||valP>0);
+    const ob=!!(HS_OBERT&&HS_OBERT.k===rkK),obMat=ob?HS_OBERT.mat:null;
     const detParts=[];
     if(av.titol)detParts.push(bnTitolHtml(av.titol,"rk-ttl"));
     if(av.comp&&BN_COMP_META[av.comp])detParts.push(`<span class="rk-cmp">${BN_COMP_META[av.comp][0]} ${esc(BN_COMP_META[av.comp][1])}</span>`);
     if(av.sk&&BN_SKILL_INFO[av.sk])detParts.push(`<span class="rk-sk">⚔️ ${esc(BN_SKILL_INFO[av.sk].n)} · ${esc(BN_SKILL_ESTILS[av.v])}</span>`);
     const detH=detParts.length?`<span class="rk-det">${detParts.join("")}</span>`:"";
-    const cols=esA
-     ?MONS_GR.map(g=>{const s=g.ids.reduce((a,id)=>a+(+m[id]||0),0);return `<span class="w w-mat${s>0?"":" buit"}" data-rk-mat="${esc(g.mat)}"${tt(`${g.mat}: ${s} estrelles · toca per veure els mons`)}>${s>0?s:"·"}</span>`}).join("")
-     :mV.map(([id])=>`<span class="w${m[id]>0?"":" buit"}">${m[id]>0?m[id]:"·"}</span>`).join("");
-    const subT=trN?mV.reduce((a,[id])=>a+(+m[id]||0),0):0;
-    const colTrim=trN?`<span class="num c-trim${subT>0?"":" buit"}">${subT>0?subT:"·"}</span>`:"";
-    return `<div class="ht-fila ${pos<=3?"top":""} ${esJo(r)?"jo":""} ${ob?"obert":""} ${extra||""}" role="row" data-rk-nom="${esc(r.nom)}" data-rk-k="${esc(rkK)}" data-rk-pos="${pos}">
-    <span class="ht-fix"><span class="pos"${pos<=3?tt(`${ordinal(pos)} lloc`):""}>${pos<=3?MED[pos-1]:pos}</span><span class="mv">${movHtml(mov(r,pos))}</span>
+    const cols=MONS_GR.map(g=>{const s=ptsDeMat(r,g.mat,trN),act=obMat===g.mat;return `<span class="w w-mat${s>0?"":" buit"}${act?" act":""}" data-rk-mat="${esc(g.mat)}"${tt(`${g.mat}: ${s} estrelles · toca per veure només els mons de ${g.mat}`)}>${s>0?s:"·"}</span>`}).join("");
+    const stAnim=anim?` style="animation-delay:${(.8+i*.06).toFixed(2)}s"`:"";
+    return `<div class="ht-fila ${teMed?"top":""} ${esJo(r)?"jo":""} ${ob?"obert":""} ${extra||""}" role="row" data-rk-nom="${esc(r.nom)}" data-rk-k="${esc(rkK)}" data-rk-pos="${pos}"${stAnim}>
+    <span class="ht-fix"><span class="pos"${teMed?tt(`${ordinal(pos)} lloc`):""}>${teMed?MED[pos-1]:pos}</span><span class="mv">${trN?"":movHtml(mov(r,pos))}</span>
     <span class="nom">${avHtml(r.nom,"av")}<span class="nm">${esc(r.nom)}${esJo(r)?`<span class="tu">TU</span>`:""}</span><span class="tags"><i class="nv"${tt(`Nivell ${n+1}: ${NIV[n][1]}`)}>${nivIc(n)} ${n+1}</i>${sup?`<i class="su"${tt(`Superestrelles (1 cada ${SUPER} ⭐)`)}>${spr("superstar")} ${sup}</i>`:""}</span>${detH}</span></span>
-    ${cols}${colTrim}
-    <span class="num c-punts">${r.punts||0}</span><span class="num c-x">${TB==="dies"?(r.dies>0?r.dies:"·"):TB==="remuntada"?(r.apr>0?r.apr:"·"):(r.setmana>0?"+"+r.setmana:"·")}</span>
-    <button type="button" class="ht-exp" aria-expanded="${ob}" aria-label="${ob?"Plega":"Desplega"} el detall de mons de ${esc(r.nom)}">▾</button></div>${ob?detHtml(r,HS_OBERT.mat):""}`};
-   const vb=`<div class="hs-vbar" role="group" aria-label="Vista de la classificació"><button type="button" class="hs-vb" data-hsv="assig" aria-pressed="${esA}">📚 Per assignatura</button>${MONS_TRIMS.map(tr=>{const nT=MONS_IC.filter(x=>x[5]===tr).length;return `<button type="button" class="hs-vb" data-hsv="t${tr}" aria-pressed="${HS_VISTA==="t"+tr}">${trimCurt(tr)} <small>(${nT})</small></button>`}).join("")}</div>`;
-   const box=document.querySelector("#hs .a-taula");if(!box)return;
-   box.innerHTML=`<div class="hs-sec-bar"><h3 class="hs-sec"><span>${spr("clipboard")} CLASSIFICACIÓ</span> <small>${rows.length>hsTop?`Top ${hsTop} de ${rows.length} jugadors`:`${rows.length} jugador${rows.length===1?"":"s"}`}</small></h3>${vb}</div><div class="ht-scroll"><div class="hs-taula act-${TB} ${esA?"v-assig":"v-trim"}" role="table" style="--nw:${nW}">${mH}${cH}${rows.slice(0,hsTop).map((r,i)=>fR(r,i+1,i)).join("")}${RK_CFG.mostrar_propia&&ij>=hsTop?`<div class="ht-salt">···</div>${fR(rows[ij],ij+1,hsTop,"mes")}`:""}</div></div>`;
+    ${cols}
+    <span class="num c-punts${valP>0?"":" buit"}">${valP>0?valP:"·"}</span><span class="num c-x">${TB==="dies"?(r.dies>0?r.dies:"·"):TB==="remuntada"?(r.apr>0?r.apr:"·"):(r.setmana>0?"+"+r.setmana:"·")}</span>
+    <button type="button" class="ht-exp" aria-expanded="${ob}" aria-label="${ob?"Plega":"Desplega"} el detall de mons de ${esc(r.nom)}">▾</button></div>${ob?detHtml(r,obMat,trN):""}`};
+   box.innerHTML=`${secBar}<div class="ht-scroll"><div class="hs-taula act-${TB} v-assig" role="table" style="--nw:${nW}">${cH}${rowsT.slice(0,hsTop).map((r,i)=>fR(r,i+1,i)).join("")}${RK_CFG.mostrar_propia&&ijT>=hsTop?`<div class="ht-salt">···</div>${fR(rowsT[ijT],ijT+1,hsTop,"mes")}`:""}</div></div>`;
    const sc2=box.querySelector(".ht-scroll");if(sc2)sc2.addEventListener("scroll",()=>sc2.classList.toggle("desp",sc2.scrollLeft>0),{passive:true});
   };
+  pintaTaulaBloc(true);
   const aTaula=document.querySelector("#hs .a-taula");
   if(aTaula){
    aTaula.onclick=ev=>{
     const vb=ev.target.closest(".hs-vb[data-hsv]");
-    if(vb){const nv=vb.dataset.hsv;if(nv&&nv!==HS_VISTA){HS_VISTA=nv;pintaTaulaBloc()}return}
+    if(vb){const nv=vb.dataset.hsv;if(nv&&nv!==HS_VISTA){HS_VISTA=nv;pintaTaulaBloc(false)}return}
+    const btTots=ev.target.closest(".ht-det-tots[data-rk-tots]");
+    if(btTots&&HS_OBERT){HS_OBERT={k:HS_OBERT.k,mat:null};pintaTaulaBloc(false);return}
+    const mMob=ev.target.closest(".ht-det-m[data-rk-mat]");
+    if(mMob&&HS_OBERT){const mt=mMob.dataset.rkMat;HS_OBERT={k:HS_OBERT.k,mat:HS_OBERT.mat===mt?null:mt};pintaTaulaBloc(false);return}
     const row=ev.target.closest(".ht-fila[data-rk-k]");
     if(!row)return;
     const rkK=row.dataset.rkK,matEl=ev.target.closest(".w-mat[data-rk-mat]"),mat=matEl?matEl.dataset.rkMat:null;
-    if(HS_OBERT&&HS_OBERT.k===rkK&&(!mat||HS_OBERT.mat===mat))HS_OBERT=null;
+    if(HS_OBERT&&HS_OBERT.k===rkK&&HS_OBERT.mat===mat)HS_OBERT=null;
     else HS_OBERT={k:rkK,mat};
-    pintaTaulaBloc();
+    pintaTaulaBloc(false);
    };
   }
-  const sc=document.querySelector("#hs .ht-scroll");if(sc)sc.addEventListener("scroll",()=>sc.classList.toggle("desp",sc.scrollLeft>0),{passive:true});
  // ---- rètol de notícies que passa ----
  const nt=[];const r0=rows[0];
  if(r0&&rows[1]&&r0[c.k]>rows[1][c.k])nt.push(`${spr("crown")} <b>${esc(r0.nom)}</b> lidera amb ${fmt(r0[c.k]-rows[1][c.k])}${unit} d'avantatge`);
