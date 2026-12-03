@@ -5,7 +5,7 @@ Com es numeren i com es puja una versió: apartat «Versions» del [README](READ
 
 Les versions fins a la 2.3.0 es van numerar després de publicar-les, a partir de l'historial de commits.
 
-## 2.92.0 · 2026-12-02
+## 2.93.0 · 2026-12-03
 
 ### Afegit
 - **Equilibri de temps d'estudi vs. Arkanoid — «Bossa de Pausa» (SDD · `g53`):**
@@ -14,6 +14,21 @@ Les versions fins a la 2.3.0 es van numerar després de publicar-les, a partir d
   - **Mons (`motor/plantilla-estudi-interactiu.html`):** el popup d'invitació `#modalInvArkanoid` mostra els minuts reals guanyats (`min(floor(estudi/ràtio), max_joc_min)`) i respecta `vigilia_mode = 'tancat'`.
   - **Tauler `/admin/` (`admin/index.html`):** controls de **Ràtio**, **Màx/dia** i **Vigília** amb resum planer en viu a `Control ràpid → 🎮 Arkanoid`, etiqueta `⏱ Temps esgotat` a `Activitat → 🎮 Jocs` i nova targeta a `Nens → Missatges al nen`.
   - **Proves i especificació:** ampliades `motor/prova-control-sql.js` i `motor/prova-jocs-activitat-sql.js`, i especificada a `docs/superpowers/specs/2026-12-02-equilibri-temps-arkanoid-pla-mestre.md`.
+
+## 2.92.0 · 2026-12-02
+
+### Afegit
+- **Món 11 · Lengua Castellana (2n trimestre): Contar historias (`castellano/historias` · `g54`):**
+  - 10 temes en 4 blocs (*El cómic*, *La narración*, *El adjetivo* i *Palabras y letras*) a [motor/dades/historias.js](motor/dades/historias.js): 100 preguntes de test (20 marcades ⚡ difícils a `motor/dificultat.json`), 12 preguntes obertes i 19 jocs (6 de frases amb buits incloent escolta de narradors i trampes català→castellà `b → v`, 2 de pintar paraules `jocMarca`, 1 figura SVG de la vinyeta del còmic, 3 parelles, 1 d'ordenar el conte, 5 de classificar i «🔍 Encuentra el error» amb 6 trampes d'examen).
+  - Il·lustració animada [motor/ilu/historias.svg](motor/ilu/historias.svg), sprite `bafarada` al rànquing, 3 peces del xat (`76`–`78`: *el cómic*, *el narrador*, *los adjetivos*) i Boss propi **El Borrador de Viñetas** (sprite 16×16 i melodia WebAudio propis, `llapis · taca · goma`).
+
+### Canviat
+- **Interfície en castellà per a «Encuentra el error» (`motor/eines/ui-es.js`, `motor/prova-ui-es.js` · `g54`):** afegides les traduccions al castellà de la mecànica `jocError` (passos, missatges de comprovació i llibreta corregida).
+
+## 2.91.1 · 2026-12-02
+
+### Corregit
+- **Alçada igualada de «Repassa» i «Laboratori Visual» als mons (`motor/plantilla-estudi-interactiu.html` · `g53`):** corregit el selector CSS de `.inici-hub` (`.bn-vis-card` en lloc de `.bn-visual-card`, eliminant el `margin-top: 14px` que desquadrava el Laboratori Visual) i aplicat `height: 100%` amb `box-sizing: border-box` perquè Repassa, Laboratori Visual i Boss tinguin sempre exactament la mateixa alçada i alineació a la graella d'inici.
 
 ## 2.91.0 · 2026-12-02
 
