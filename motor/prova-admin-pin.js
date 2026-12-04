@@ -126,7 +126,46 @@ function dadesMock() {
    ok(await p.isChecked("#mpTemp"), "checkbox PIN temporal marcat per defecte");
    await p.click("#mpDesa");
    await p.waitForSelector("#dlg[open] #mpCodi");
-   ok((await txt(p, "#mpCodi")) === pin2 && (await p.$("#mpEml")) !== null && (await p.$("#mpMail")) !== null && (await p.$("#mpCopiaPin")) !== null && (await p.$("#mpCopiaMsg")) !== null && (await p.$("#mpPrevWrap")) !== null, "pantalla de confirmació mostra el PIN, «Correu arcade (.eml)», «Correu text», «Copia correu arcade» i la previsualització");
+   ok((await txt(p, "#mpCodi")) === pin2 && (await p.$("#mpCopiaText")) !== null && (await p.$("#mpEml")) !== null && (await p.$("#mpMail")) !== null && (await p.$("#mpCopiaPin")) !== null && (await p.$("#mpCopiaMsg")) !== null && (await p.$("#mpCopiaSubj")) !== null && (await p.$("#mpPrevTextWrap")) !== null && (await p.$("#mpPrevWrap")) !== null, "pantalla de confirmació mostra els botons de correu normal, correu arcade (.eml i HTML), PIN, assumpte i ambdues previsualitzacions");
+   // Intercepta el porta-retalls per verificar text pla pur vs HTML arcade i feedback dins el modal
+   await p.evaluate(() => {
+    window.__clipCalls = [];
+    Object.defineProperty(navigator, "clipboard", {
+     configurable: true,
+     value: {
+      writeText: async t => { window.__clipCalls.push({ tipus: "text", t }); },
+      write: async items => {
+       const out = {};
+       for (const it of items) {
+        for (const tp of it.types) out[tp] = await (await it.getType(tp)).text();
+       }
+       window.__clipCalls.push({ tipus: "items", out });
+      }
+     }
+    });
+   });
+   await p.click("#mpCopiaText");
+   await p.waitForSelector("#mpEstatCopia:not([hidden])");
+   const clipNorm = await p.evaluate(() => window.__clipCalls.at(-1));
+   const estatNorm = await txt(p, "#mpEstatCopia");
+   ok(clipNorm && clipNorm.tipus === "text" && clipNorm.t.includes(pin2) && clipNorm.t.includes("Hugo") && !clipNorm.t.includes("━━━━") && !clipNorm.t.includes("<table") && estatNorm.includes("text pla"), "«Copia missatge normal» copia només text pla net (sense HTML ni barres arcade) i mostra confirmació visible dins el modal");
+   await p.click("#mpCopiaMsg");
+   await p.waitForTimeout(50);
+   const clipArc = await p.evaluate(() => window.__clipCalls.at(-1));
+   const estatArc = await txt(p, "#mpEstatCopia");
+   ok(clipArc && clipArc.tipus === "items" && clipArc.out["text/html"] && clipArc.out["text/html"].includes("<table") && clipArc.out["text/html"].includes(pin2) && clipArc.out["text/plain"] && estatArc.includes("Targeta arcade"), "«Copia correu arcade» copia text/html + text/plain i mostra confirmació visible dins el modal");
+   // Simula navegador que bloqueja HTML -> avís honest (no menteix dient que ha copiat arcade)
+   await p.evaluate(() => {
+    navigator.clipboard.write = async () => { throw new Error("blocked"); };
+    document.execCommand = () => false;
+   });
+   await p.click("#mpCopiaMsg");
+   await p.waitForTimeout(50);
+   const estatFall = await p.evaluate(() => ({ cls: document.querySelector("#mpEstatCopia").className, txt: document.querySelector("#mpEstatCopia").textContent }));
+   ok(estatFall.cls.includes("avis") && estatFall.txt.includes("bloquejat la còpia HTML"), "si el navegador bloqueja HTML, «Copia correu arcade» degrada a text pla amb avís honest dins el modal");
+   await p.click("#mpPrevTextWrap summary");
+   const prevTextVal = await p.inputValue("#mpPrevText");
+   ok(prevTextVal.includes("Hugo") && prevTextVal.includes(pin2) && !prevTextVal.includes("━━━━"), "la previsualització de text normal conté un textarea readonly amb el missatge net i el PIN");
    await p.click("#mpPrevWrap summary");
    const prevTxt = await txt(p, "#mpPrev");
    ok(prevTxt.includes("CLAU D'ACCÉS DESBLOQUEJADA") && prevTxt.includes("Hugo") && prevTxt.includes("QUÈ HA DE FER") && prevTxt.includes("ENTRAR A BONA NOTA") && prevTxt.includes(pin2), "la previsualització HTML arcade inclou el títol, el nom, els 3 passos en 3a persona, el PIN i el botó d'entrada");
@@ -160,7 +199,8 @@ function dadesMock() {
    await p.click("#mpDesa");
    await p.waitForSelector("#dlg[open] #mpMail");
    const href = await p.getAttribute("#mpMail", "href");
-   ok(href && href.startsWith("mailto:familia.garcia%40exemple.cat") && href.includes(pinGen) && decodeURIComponent(href).includes("CLAU D'ACCÉS DESBLOQUEJADA") && decodeURIComponent(href).includes("Què ha de fer"), "des de Bústia genera el botó mailto preomplert amb el format de joc en 3a persona, el correu i el PIN");
+   ok(href && href.startsWith("mailto:familia.garcia@exemple.cat?") && !href.startsWith("mailto:familia.garcia%40") && href.includes("%0D%0A") && href.includes(pinGen) && decodeURIComponent(href).includes("Què ha de fer:") && !decodeURIComponent(href).includes("━━━━"), "des de Bústia genera un enllaç mailto conforme a RFC 6068 (sense %40, amb CRLF) i missatge normal net");
+   ok((await p.$("#mpCopiaEmail")) !== null, "des de Bústia mostra també el botó per copiar l'adreça de correu de la família");
    const [dl] = await Promise.all([p.waitForEvent("download"), p.click("#mpEml")]);
    const emlPath = await dl.path();
    const emlRaw = emlPath ? fs.readFileSync(emlPath, "utf8") : "";

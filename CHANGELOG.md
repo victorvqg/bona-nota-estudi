@@ -5,6 +5,14 @@ Com es numeren i com es puja una versió: apartat «Versions» del [README](READ
 
 Les versions fins a la 2.3.0 es van numerar després de publicar-les, a partir de l'historial de commits.
 
+## 2.96.1 · 2026-12-04
+
+### Corregit
+- **Recuperació de PIN a `/admin/` — còpia de correu normal, `mailto:` i feedback dins el modal (`admin/index.html`, `motor/prova-admin-pin.js` · `g63`):**
+  - Separats clarament els dos formats al modal de confirmació de PIN: **Correu normal (text pla)** amb nou botó **«📋 Copia missatge normal»** (només `text/plain` net i sobri, mai HTML) + **«✉️ Obre al correu»** (`mailto:` conforme a RFC 6068 sense `%40` a l'adreça i amb `\r\n`), i **Correu arcade (targeta visual HTML)** amb **«🎨 Baixa esborrany (.eml)»** + **«✨ Copia correu arcade»**.
+  - Corregit el fallback `execCommand("copy")` dins de `<dialog>` modal (ara s'insereix dins `dialog[open]`), afegit fallback HTML real via `Range` + avís honest si el navegador bloqueja HTML, i afegit feedback visual immediat dins el propi modal (`#mpEstatCopia` + estat `✓ Copiat!` als botons) sense quedar ocult per la *Top Layer*.
+  - Afegida còpia en 1 clic del destinatari i l'assumpte (ideal per a Gmail web) i previsualització plegable `<textarea readonly>` del missatge normal per poder-lo seleccionar manualment sempre (pla `docs/superpowers/specs/2026-12-04-admin-pin-correu-copia-pla-mestre.md`).
+
 ## 2.96.0 · 2026-12-03
 
 ### Afegit
