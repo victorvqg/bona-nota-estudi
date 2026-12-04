@@ -1,9 +1,10 @@
 # Estat actual
 
-Data: 2026-12-03
+Data: 2026-12-04
 
 ## Què funciona
-- **Versió actual: 2.96.0** (historial a `CHANGELOG.md`, regles a l'apartat «Versions» del README). El número surt al peu de la portada i de cada món, i a la capçalera del tauler.
+- **Versió actual: 2.96.1** (historial a `CHANGELOG.md`, regles a l'apartat «Versions» del README). El número surt al peu de la portada i de cada món, i a la capçalera del tauler.
+- **Recuperació de PIN a `/admin/` — correu normal i còpia fiable (`2.96.1`, `g63`):** modal separat en **Correu normal (text pla)** (`#mpCopiaText` en `text/plain` pur + `mailto:` RFC 6068 sense `%40` + `<textarea readonly>` plegable) i **Correu arcade (visual HTML)** (`.eml` + còpia HTML amb fallback `Range` dins `#dlg` i degradació honesta), feedback inline `#mpEstatCopia` visible sobre la *Top Layer* i còpia en 1 clic d'adreça i assumpte (pla `docs/superpowers/specs/2026-12-04-admin-pin-correu-copia-pla-mestre.md`).
 - **Món 12 · Anglès (2n trimestre): Module 2 — Grammar & Vocabulary (`2.96.0`, `g55`):** nou món `angles/grammar` (`anglesgrammar`, sense laboratori visual pel criteri temporal): 12 temes en 4 blocs, 120 preguntes de test (20 ⚡ difícils), 72 targetes, 14 preguntes obertes, 19 jocs (10 de frases amb buits = 120 frases amb veu bilingüe `en-GB`, classifica, parelles, ordena i *Troba l'error de gramàtica*), caràtula animada `motor/ilu/anglesgrammar.svg`, Boss propi *El Rellotge Boig* i peces `79`–`81` del xat.
 - **Rànquing per Trimestre (`1r T`, `2n T`, `3r T`) i `Total` + acordió filtrat (`2.95.0`, `g60`):** 4 pestanyes de període (`🌟 Total`, `1r T`, `2n T`, `3r T`) amb reordenació real per trimestre, 6 columnes fixes d'assignatura sense desbordament, estat buit amable per a trimestres futurs i acordió filtrat per l'assignatura clicada (escriptori i mòbil) a `index.html` (pla `docs/superpowers/specs/2026-12-03-ranquing-trimestres-i-total-pla-mestre.md`).
 - **Classificació del rànquing escalable (`2.94.0`, `g56`):** vista per defecte **«📚 Per assignatura»** (6 columnes fixes sense truncaments), selector de trimestre (`2n T`, `1r T`…) amb subtotal i **acordió inline** en clicar una fila o assignatura (escriptori i mòbil) a `index.html` (pla `docs/superpowers/specs/2026-12-03-ranquing-classificacio-escalable-pla-mestre.md`).

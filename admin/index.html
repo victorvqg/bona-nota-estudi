@@ -279,10 +279,18 @@ dialog::backdrop{background:rgba(15,23,42,.55)}
 .pin-chk input[type="checkbox"]{width:auto!important;margin-top:2px;flex:none}
 .pin-acc{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .pin-bustia{padding:12px 14px;border-radius:var(--r1);background:var(--card2);border:1px solid var(--border);display:flex;flex-direction:column;gap:8px}
-.pin-prev{margin:10px 0 12px;border:1px solid var(--border);border-radius:var(--r1);background:var(--card2);overflow:hidden}
+.pin-prev{margin:8px 0 10px;border:1px solid var(--border);border-radius:var(--r1);background:var(--card2);overflow:hidden}
 .pin-prev summary{cursor:pointer;padding:9px 12px;font-weight:700;font-size:13px;color:var(--text);list-style:none}
 .pin-prev summary::-webkit-details-marker{display:none}
 .pin-prev-cos{padding:10px;border-top:1px solid var(--border);max-height:360px;overflow:auto;background:#070b24}
+.pin-prev-txt{width:100%;min-height:175px;resize:vertical;border:0;border-top:1px solid var(--border);padding:10px 12px;background:var(--card);color:var(--text);font:12.5px/1.45 ui-monospace,SFMono-Regular,Menlo,monospace;display:block}
+.pin-bloc{padding:10px 12px;border:1px solid var(--border);border-radius:var(--r1);background:var(--card2);margin:0 0 8px}
+.pin-bloc-t{font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;color:var(--muted);margin:0 0 7px}
+.pin-estat{margin:0 0 10px;padding:8px 11px;border-radius:var(--r1);font-size:12.5px;font-weight:600;border:1px solid var(--border);border-left:4px solid var(--ok);background:var(--card2);color:var(--text)}
+.pin-estat.avis{border-left-color:var(--warn)}
+.pin-estat.err{border-left-color:var(--bad)}
+.pin-meta{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin:0 0 6px}
+.pin-meta code{font-size:11.5px;word-break:break-all;color:var(--text);background:var(--card2);padding:2px 6px;border-radius:6px;border:1px solid var(--border)}
 /* fitxa del nen */
 .fitxa-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0 0 12px}
 .fitxa-sel{display:inline-flex;align-items:center;gap:8px;min-width:0;max-width:100%}
@@ -862,7 +870,7 @@ tr.ll-off td:first-child,tr.ll-off .ll-nums{opacity:.55}
 <script>
 // ====================== CONFIGURACIÓ ======================
 const DEMO=/[?&]demo\b/.test(location.search);
-const VERSIO_ADMIN="2.96.0";
+const VERSIO_ADMIN="2.96.1";
 window.addEventListener("error",e=>{const b=document.getElementById("errG");if(b){b.style.display="flex";b.textContent="⚠ Error del tauler (envia-ho a Claude): "+(e.message||e)+(e.lineno?" · línia "+e.lineno:"")}});
 window.addEventListener("unhandledrejection",e=>{const b=document.getElementById("errG");if(b){b.style.display="flex";b.textContent="⚠ Error del tauler (envia-ho a Claude): "+((e.reason&&e.reason.message)||e.reason)}});
 // a localhost, fora el service worker d'abans (si n'hi havia un de vell, podia deixar /admin en blanc)
@@ -2986,6 +2994,26 @@ function generaPinAleatori(){
  for(let i=0;i<20;i++){let p="";for(let j=0;j<4;j++)p+=String(rand(10));p+=PIN_LLETRES[rand(PIN_LLETRES.length)];if(p!==PIN_EX_PROH)return p}
  return "7392K";
 }
+function textMissatgePinNormal(nom,pin,esTemp){
+ return [
+  `Hola!`,
+  ``,
+  `Aquí tens el nou PIN ${esTemp?"temporal ":""}per a ${nom} a Bona Nota (https://bonanota.net).`,
+  `Totes les seves estrelles, el número #ID i el perfil de joc continuen intactes al núvol.`,
+  ``,
+  `${esTemp?"PIN temporal":"Nou PIN"}: ${pin}`,
+  ``,
+  `Què ha de fer:`,
+  `1. Entrar a https://bonanota.net (si ja té la sessió oberta i veu el seu nom a dalt, prémer primer «No ets tu?»).`,
+  `2. Escriure el nom «${nom}» i aquest PIN (${pin}), i prémer «Entra».`,
+  esTemp?`3. Tot seguit li demanarà que s'inventi el seu PIN personal nou (4 números i 1 lletra al final) — apunteu-lo junts.`:`3. Ja entrarà directament amb tot el progrés al núvol. Apunteu el PIN en un lloc segur.`,
+  ``,
+  `Si jugava en un altre mòbil o tauleta, allà també caldrà prémer «No ets tu?» i entrar amb el PIN nou.`,
+  ``,
+  `Una salutació,`,
+  `Bona Nota · https://bonanota.net`
+ ].join("\n");
+}
 function textMissatgePin(nom,pin,esTemp){
  return [
   `★ BONA NOTA · CLAU D'ACCÉS DESBLOQUEJADA ★`,
@@ -3101,23 +3129,53 @@ function emlCorreuPin(opts){
   ""
  ].join("\r\n");
 }
-async function copiaText(txt,okMsg){
- try{if(navigator.clipboard&&navigator.clipboard.writeText){await navigator.clipboard.writeText(txt);toast(okMsg||"Copiat");return true}}catch(e){}
- try{const ta=document.createElement("textarea");ta.value=txt;ta.style.cssText="position:fixed;left:-9999px";document.body.appendChild(ta);ta.select();document.execCommand("copy");ta.remove();toast(okMsg||"Copiat");return true}catch(e){}
- toast("No s'ha pogut copiar automàticament","avis");return false;
+async function copiaText(txt,okMsg,opts){
+ opts=opts||{};
+ const sil=!!opts.silencios;
+ try{if(navigator.clipboard&&navigator.clipboard.writeText){await navigator.clipboard.writeText(txt);if(!sil)toast(okMsg||"Copiat");return true}}catch(e){}
+ try{
+  const host=document.querySelector("dialog[open]")||document.body;
+  const ta=document.createElement("textarea");
+  ta.value=txt;ta.setAttribute("readonly","");
+  ta.style.cssText="position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;pointer-events:none";
+  host.appendChild(ta);ta.focus();ta.select();ta.setSelectionRange(0,ta.value.length);
+  const ok=!!document.execCommand("copy");
+  ta.remove();
+  if(ok){if(!sil)toast(okMsg||"Copiat");return true}
+ }catch(e){}
+ if(!sil)toast("No s'ha pogut copiar automàticament","avis");
+ return false;
 }
-async function copiaCorreuHtml(html,txt,okMsg){
+async function copiaCorreuHtml(html,txtArcade,txtNormal,opts){
+ opts=opts||{};
+ const sil=!!opts.silencios;
  try{
   if(navigator.clipboard&&navigator.clipboard.write&&typeof ClipboardItem!=="undefined"){
    await navigator.clipboard.write([new ClipboardItem({
     "text/html":new Blob([html],{type:"text/html"}),
-    "text/plain":new Blob([txt],{type:"text/plain"})
+    "text/plain":new Blob([txtArcade],{type:"text/plain"})
    })]);
-   toast(okMsg||"Correu arcade copiat! Enganxa'l a Gmail, Mail o WhatsApp");
-   return true;
+   if(!sil)toast("Targeta arcade (HTML) copiada! Enganxa-la a Gmail web o Mail");
+   return {ok:true,mode:"html"};
   }
  }catch(e){}
- return copiaText(txt,okMsg||"Missatge copiat (text pla)");
+ try{
+  const host=document.querySelector("dialog[open]")||document.body;
+  const box=document.createElement("div");
+  box.setAttribute("contenteditable","true");
+  box.style.cssText="position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;overflow:hidden";
+  box.innerHTML=html;
+  host.appendChild(box);
+  const sel=window.getSelection(),rng=document.createRange();
+  rng.selectNodeContents(box);sel.removeAllRanges();sel.addRange(rng);
+  const ok=!!document.execCommand("copy");
+  sel.removeAllRanges();box.remove();
+  if(ok){if(!sil)toast("Targeta arcade (HTML) copiada! Enganxa-la a Gmail web o Mail");return {ok:true,mode:"html"}}
+ }catch(e){}
+ const okTxt=await copiaText(txtNormal||txtArcade,"",{silencios:true});
+ if(okTxt){if(!sil)toast("El navegador ha bloquejat HTML; s'ha copiat el missatge normal","avis");return {ok:true,mode:"text"}}
+ if(!sil)toast("No s'ha pogut copiar automàticament","avis");
+ return {ok:false,mode:"error"};
 }
 async function rpcPins(){
  if(DEMO)return demoPins();
@@ -3193,11 +3251,14 @@ function obreModalPin(nomInicial,opts){
     }
    }
    delete ESTATS[k];NUV=null;
-   const msgFam=textMissatgePin(nom,pin,esTemp);
+   const msgNormal=textMissatgePinNormal(nom,pin,esTemp);
+   const msgArcade=textMissatgePin(nom,pin,esTemp);
    const htmlFam=htmlCorreuPin(nom,pin,esTemp,opts.ref);
-   const mailValid=opts.email&&/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(opts.email);
-   const mailSubj=`🔑 [Bona Nota${opts.ref?` · ${opts.ref}`:""}] Clau d'accés ${esTemp?"temporal ":""}per a ${nom}`;
-   const mailHref=`mailto:${mailValid?encodeURIComponent(opts.email):""}?subject=${encodeURIComponent(mailSubj)}&body=${encodeURIComponent(msgFam)}`;
+   const mailAddr=String(opts.email||"").trim();
+   const mailValid=!!mailAddr&&/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mailAddr);
+   const mailSubjNormal=`[Bona Nota${opts.ref?` · ${opts.ref}`:""}] Nou PIN ${esTemp?"temporal ":""}per a ${nom}`;
+   const mailSubjArcade=`🔑 [Bona Nota${opts.ref?` · ${opts.ref}`:""}] Clau d'accés ${esTemp?"temporal ":""}per a ${nom}`;
+   const mailHref=`mailto:${mailValid?encodeURI(mailAddr):""}?subject=${encodeURIComponent(mailSubjNormal)}&body=${encodeURIComponent(msgNormal.replace(/\r?\n/g,"\r\n"))}`;
    const slugNom=String(nom||"usuari").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")||"usuari";
    const emlNom=`bonanota-pin-${slugNom}.eml`;
    let fetDone=false;
@@ -3208,26 +3269,84 @@ function obreModalPin(nomInicial,opts){
     ${demoNota}
     <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:4px">
      <span class="pill ${esTemp?"warn":"ok"}">${esTemp?"⏳ PIN temporal (haurà de canviar-lo en entrar)":"✓ PIN definitiu"}</span>
+     <button type="button" class="btn sec petit" id="mpCopiaPin" style="margin-left:auto">${ic("copies")}Copia el PIN</button>
     </div>
     <div class="pin-codi" id="mpCodi" aria-label="PIN generat">${esc(pin)}</div>
-    <div class="pin-acc" style="margin-bottom:10px">
-     <button type="button" class="btn petit" id="mpEml">🎨 Correu arcade (.eml)</button>
-     <a class="btn sec petit" id="mpMail" href="${mailHref}">${ic("correu")}Correu text</a>
-     <button type="button" class="btn sec petit" id="mpCopiaMsg" data-html="1">✨ Copia correu arcade</button>
-     <button type="button" class="btn sec petit" id="mpCopiaPin">${ic("copies")}Copia el PIN</button>
+    <div class="pin-bloc">
+     <div class="pin-bloc-t">Correu normal (text pla · Gmail web, Mail o WhatsApp)</div>
+     <div class="pin-acc">
+      <button type="button" class="btn petit" id="mpCopiaText">📋 Copia missatge normal</button>
+      <a class="btn sec petit" id="mpMail" href="${mailHref}">${ic("correu")}Obre al correu</a>
+     </div>
     </div>
-    <p style="font-size:12px;margin:0 0 10px">💡 <b>Consell:</b> <b>«Correu arcade (.eml)»</b> obre un esborrany ja maquetat a Apple Mail o Outlook; <b>«Correu text»</b> obre el format de text pla; <b>«Copia correu arcade»</b> enganxa la targeta a Gmail web o text a WhatsApp.</p>
-    <details class="pin-prev" id="mpPrevWrap"><summary>👀 Previsualitza el correu arcade</summary><div class="pin-prev-cos" id="mpPrev">${htmlFam}</div></details>
+    <div class="pin-bloc">
+     <div class="pin-bloc-t">Correu arcade (targeta visual HTML)</div>
+     <div class="pin-acc">
+      <button type="button" class="btn sec petit" id="mpEml">🎨 Baixa esborrany (.eml)</button>
+      <button type="button" class="btn sec petit" id="mpCopiaMsg" data-html="1">✨ Copia correu arcade</button>
+     </div>
+    </div>
+    <div class="pin-estat" id="mpEstatCopia" role="status" aria-live="polite" hidden></div>
+    ${mailValid?`<div class="pin-meta"><span>Per a:</span><code>${esc(mailAddr)}</code><button type="button" class="btn sec petit" id="mpCopiaEmail">Copia</button></div>`:""}
+    <div class="pin-meta" style="margin-bottom:10px"><span>Assumpte:</span><code>${esc(mailSubjNormal)}</code><button type="button" class="btn sec petit" id="mpCopiaSubj">Copia</button></div>
+    <details class="pin-prev" id="mpPrevTextWrap"><summary>👀 Veure o seleccionar el missatge normal (text pla)</summary><textarea class="pin-prev-txt" id="mpPrevText" readonly aria-label="Missatge normal en text pla">${esc(msgNormal)}</textarea></details>
+    <details class="pin-prev" id="mpPrevWrap"><summary>👀 Previsualitza el correu arcade (HTML)</summary><div class="pin-prev-cos" id="mpPrev">${htmlFam}</div></details>
     ${opts.sugId?`<div style="margin-bottom:10px"><button type="button" class="btn sec petit" id="mpTancaSug">✓ Marca el tiquet ${esc(opts.ref||"")} com a Fet (sense desar el PIN a la nota)</button></div>`:""}
     <p style="font-size:12.5px;margin-bottom:0">🔒 <b>Recordatori:</b> un cop tanquis aquesta finestra, el PIN no es podrà tornar a consultar (queda xifrat amb <code>bcrypt</code>).</p>
    </div><div class="dlg-p"><button type="button" class="btn" id="mpFet">Tanca</button></div>`;
-   d.querySelector("#mpEml").onclick=()=>{
-    const eml=emlCorreuPin({email:mailValid?opts.email:"",subject:mailSubj,text:msgFam,html:htmlFam});
-    baixaFitxer(emlNom,eml,"message/rfc822;charset=utf-8");
-    toast(`Esborrany ${emlNom} descarregat — obre'l amb Apple Mail o Outlook per enviar-lo`);
+   const estBox=d.querySelector("#mpEstatCopia");
+   const mostraEstat=(txt,tipus)=>{
+    estBox.hidden=false;
+    estBox.className="pin-estat"+(tipus==="avis"?" avis":tipus==="err"?" err":"");
+    estBox.textContent=txt;
    };
-   d.querySelector("#mpCopiaPin").onclick=()=>copiaText(pin,`PIN ${pin} copiat al porta-retalls`);
-   d.querySelector("#mpCopiaMsg").onclick=()=>copiaCorreuHtml(htmlFam,msgFam,"✨ Correu arcade copiat! Enganxa'l a Gmail, Mail o WhatsApp");
+   const marcaBoto=(btn,okTxt)=>{
+    if(!btn)return;
+    if(!btn.dataset.h0)btn.dataset.h0=btn.innerHTML;
+    if(btn._tCop)clearTimeout(btn._tCop);
+    btn.textContent=okTxt||"✓ Copiat!";
+    btn._tCop=setTimeout(()=>{btn.innerHTML=btn.dataset.h0;btn._tCop=null},1800);
+   };
+   d.querySelector("#mpCopiaPin").onclick=async ev=>{
+    const ok=await copiaText(pin,"",{silencios:true});
+    if(ok){marcaBoto(ev.currentTarget,"✓ PIN copiat!");mostraEstat(`✓ PIN ${pin} copiat al porta-retalls.`)}
+    else mostraEstat("No s'ha pogut copiar el PIN automàticament. Selecciona'l del requadre superior.","avis");
+   };
+   d.querySelector("#mpCopiaText").onclick=async ev=>{
+    const ok=await copiaText(msgNormal,"",{silencios:true});
+    if(ok){marcaBoto(ev.currentTarget,"✓ Copiat (text pla)!");mostraEstat("✓ Missatge normal copiat (només text pla, sense format HTML). Enganxa'l a Gmail, Mail o WhatsApp.")}
+    else mostraEstat("No s'ha pogut copiar automàticament. Desplega «Veure o seleccionar el missatge normal» per copiar-lo a mà.","avis");
+   };
+   d.querySelector("#mpMail").onclick=()=>{
+    mostraEstat("✉️ Obrint el client de correu… Si fas servir Gmail web i no s'obre res, prem «Copia missatge normal».","avis");
+   };
+   d.querySelector("#mpEml").onclick=ev=>{
+    const eml=emlCorreuPin({email:mailValid?mailAddr:"",subject:mailSubjArcade,text:msgArcade,html:htmlFam});
+    baixaFitxer(emlNom,eml,"message/rfc822;charset=utf-8");
+    marcaBoto(ev.currentTarget,"✓ Descarregat!");
+    mostraEstat(`🎨 Esborrany ${emlNom} descarregat — obre'l amb Apple Mail o Outlook per enviar-lo.`);
+   };
+   d.querySelector("#mpCopiaMsg").onclick=async ev=>{
+    const res=await copiaCorreuHtml(htmlFam,msgArcade,msgNormal,{silencios:true});
+    if(res.ok&&res.mode==="html"){
+     marcaBoto(ev.currentTarget,"✓ Arcade copiat!");
+     mostraEstat("✨ Targeta arcade (HTML) copiada! Enganxa-la a Gmail web, Apple Mail o Outlook.");
+    }else if(res.ok&&res.mode==="text"){
+     marcaBoto(ev.currentTarget,"⚠️ Copiat en text");
+     mostraEstat("⚠️ El navegador ha bloquejat la còpia HTML; s'ha copiat el missatge normal. Per enviar la targeta visual, baixa l'esborrany (.eml).","avis");
+    }else{
+     mostraEstat("No s'ha pogut copiar automàticament. Baixa l'esborrany (.eml) o copia el missatge normal a mà.","err");
+    }
+   };
+   const bEmail=d.querySelector("#mpCopiaEmail");
+   if(bEmail)bEmail.onclick=async ev=>{
+    const ok=await copiaText(mailAddr,"",{silencios:true});
+    if(ok){marcaBoto(ev.currentTarget,"✓ Copiat");mostraEstat(`✓ Adreça ${mailAddr} copiada.`)}
+   };
+   d.querySelector("#mpCopiaSubj").onclick=async ev=>{
+    const ok=await copiaText(mailSubjNormal,"",{silencios:true});
+    if(ok){marcaBoto(ev.currentTarget,"✓ Copiat");mostraEstat("✓ Assumpte del correu copiat.")}
+   };
    const btSug=d.querySelector("#mpTancaSug");
    if(btSug)btSug.onclick=async()=>{
     btSug.disabled=true;btSug.textContent="Actualitzant tiquet…";
