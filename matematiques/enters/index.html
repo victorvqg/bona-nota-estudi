@@ -22,7 +22,7 @@ window.BN_ACT={arrel:"../../"};
 // En tornar a l'app després de més de 10 minuts amagada: a la portada recarrega sola; dins d'un món, com que el nen pot
 // estar a mig test, només surt un avís amb un botó per actualitzar quan vulgui.
 (function(){
- const C=window.BN_ACT||{},ARREL=C.arrel||"./",VER="d97be1f374",KR="bn_act_recarrega",DEU=6e5;
+ const C=window.BN_ACT||{},ARREL=C.arrel||"./",VER="2a973c4df1",KR="bn_act_recarrega",DEU=6e5;
  if(location.protocol==="file:"||VER.indexOf("__")===0||!window.fetch)return;
  let fet=0,amagat=0;
  const quan=f=>document.body?f():document.addEventListener("DOMContentLoaded",f);
@@ -848,10 +848,10 @@ body.suau svg .fgL{animation:none!important;stroke-dashoffset:0}
 </header>
 <div id="avisNitWrap" class="avis-global-wrap"></div>
 <main id="app"></main>
-<div class="peu-pag"><a id="lkSugMon" href="../../suggeriments/?tipus=error" style="color:var(--gris);text-decoration:none;font-weight:700;font-size:12.5px;margin-right:10px">🐛 Has trobat un error?</a><small class="bn-versio">versió 2.96.1</small></div>
+<div class="peu-pag"><a id="lkSugMon" href="../../suggeriments/?tipus=error" style="color:var(--gris);text-decoration:none;font-weight:700;font-size:12.5px;margin-right:10px">🐛 Has trobat un error?</a><small class="bn-versio">versió 2.97.0</small></div>
 
 <script src="../../sprites.js?v=9545648d"></script>
-<script src="../../assets/bonanota-visuals.js?v=0b523622"></script>
+<script src="../../assets/bonanota-visuals.js?v=2ca45950"></script>
 <script>
 const ASSIG={
  id:"enters",
@@ -1749,7 +1749,7 @@ function albumSegells(){
   {id:"exp",ic:"📖",nom:"Explorador",sub:`${fitxes}/${nT} fitxes`,fet:nT>0&&fitxes>=nT,acc:"vista('temes')"},
   {id:"dom",ic:"🎯",nom:"Domini",sub:`${aprov}/${nT} temes`,fet:nT>0&&aprov>=nT,acc:"vista('temes')"},
   {id:"mem",ic:"🧠",nom:"Memòria neta",sub:testsFets?repP?`${repP} pendents`:"0 pendents":"Fes 1 test",fet:testsFets>0&&repP===0,acc:repP?"repas()":"vista('temes')"},
-  ASSIG.visual?{id:"lab",ic:"🧪",nom:"Científic",sub:visOk?"Completat":"Lab visual",fet:visOk,acc:"window.BonaNotaVisuals&&BonaNotaVisuals.obre?BonaNotaVisuals.obre():vista('jocs')"}
+  ASSIG.visual&&(!window.BonaNotaVisuals||!BonaNotaVisuals.esActiu||BonaNotaVisuals.esActiu())?{id:"lab",ic:"🧪",nom:"Científic",sub:visOk?"Completat":"Lab visual",fet:visOk,acc:"window.BonaNotaVisuals&&BonaNotaVisuals.obre?BonaNotaVisuals.obre():vista('jocs')"}
    :{id:"joc",ic:"🎮",nom:"Jugador",sub:`${Math.min(2,jocsFets)}/2 jocs`,fet:jocsFets>=2,acc:"vista('jocs')"},
   {id:"bos",ic:"👾",nom:"Caçabosses",sub:bossV?`Vençut ×${bossV}`:"Pendent",fet:bossV>0,acc:"boss()"},
   {id:"ex",ic:"🏆",nom:"Nota de 10",sub:exam90?"≥ 90% ✓":"Examen ≥ 90%",fet:exam90,acc:"joc('examreal')"}
@@ -4123,6 +4123,7 @@ function demoRescatVista(){
 (function(){const usp=new URLSearchParams(location.search),jP=usp.get("joc"),tP=usp.get("tema"),vP=usp.get("vista"),dbP=usp.get("demoBoss"),dcP=usp.get("demoCombat"),drP=usp.get("demoRescat"),tastP=usp.get("tast")==="1",directe=MODE_DEMO||jP||tP!==null||vP||dbP||dcP||drP;
  if(!SENSE_NUVOL()){
   try{const mem=JSON.parse(localStorage.getItem("bn_mons_tancats")||"[]");if(Array.isArray(mem)&&mem.includes(ASSIG.id))MON_TANCAT_MANUAL=true}catch(e){}
+  try{const memL=JSON.parse(localStorage.getItem("bn_labs_tancats")||"[]");if(Array.isArray(memL)&&memL.includes(ASSIG.id)&&window.BonaNotaVisuals&&BonaNotaVisuals.setActiu)BonaNotaVisuals.setActiu(false)}catch(e){}
   MON_TANCAT_NIT=esMonsTancatsNit();MON_TANCAT=MON_TANCAT_MANUAL||MON_TANCAT_NIT;
   const sincronitzaEstatWeb=()=>{
    if(SENSE_NUVOL())return;ULT_ESTAT_WEB=Date.now();
@@ -4137,6 +4138,10 @@ function demoRescatVista(){
     if(Array.isArray(r.mons_tancats)){
      if(!MODE_TAST&&!tastP)try{localStorage.setItem("bn_mons_tancats",JSON.stringify(r.mons_tancats))}catch(e){}
      MON_TANCAT_MANUAL=r.mons_tancats.includes(ASSIG.id);
+    }
+    if(Array.isArray(r.labs_tancats)){
+     if(!MODE_TAST&&!tastP)try{localStorage.setItem("bn_labs_tancats",JSON.stringify(r.labs_tancats))}catch(e){}
+     if(window.BonaNotaVisuals&&BonaNotaVisuals.setActiu)BonaNotaVisuals.setActiu(!r.labs_tancats.includes(ASSIG.id));
     }
     if(actualitzaTancamentMon()||MON_TANCAT)return;
     aplicaSuau();comprovaAvisNit();

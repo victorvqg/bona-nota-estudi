@@ -46,7 +46,8 @@ function dadesAdmin() {
   xat_obert_ara: true,
   xat_en_horari_tancat: false,
   horari: { actiu: true, tanca_min: 1290, obre_min: 420 },
-  mons_tancats: []
+  mons_tancats: [],
+  labs_tancats: []
  };
  return { logs, fitxa, altes, ctrl };
 }
@@ -91,6 +92,7 @@ function dadesAdmin() {
      if (typeof cos.p_cfg.tanca_min === "number") d.ctrl.horari.tanca_min = cos.p_cfg.tanca_min;
      if (typeof cos.p_cfg.obre_min === "number") d.ctrl.horari.obre_min = cos.p_cfg.obre_min;
      if (Array.isArray(cos.p_cfg.mons_tancats)) d.ctrl.mons_tancats = cos.p_cfg.mons_tancats.slice();
+     if (Array.isArray(cos.p_cfg.labs_tancats)) d.ctrl.labs_tancats = cos.p_cfg.labs_tancats.slice();
      if (cos.p_cfg.llindars && typeof cos.p_cfg.llindars === "object") d.ctrl.llindars = JSON.parse(JSON.stringify(cos.p_cfg.llindars));
      if (cos.p_cfg.reset_llindars) delete d.ctrl.llindars;
      if (cos.p_cfg.ranquing && typeof cos.p_cfg.ranquing === "object") d.ctrl.ranquing = JSON.parse(JSON.stringify(cos.p_cfg.ranquing));
@@ -368,6 +370,32 @@ function dadesAdmin() {
   await cr.p.waitForFunction(() => document.querySelector('#tMons [data-mon-sw="socials"]')?.getAttribute("aria-checked") === "false");
   const cMon = cr.crides.filter(x => x.f === "bn_admin_control" && x.cos.p_cfg && Array.isArray(x.cos.p_cfg.mons_tancats)).pop();
   ok(cMon && cMon.cos.p_cfg.mons_tancats.includes("socials"), "l'interruptor directe de Mons → Llista tanca 'socials' via bn_admin_control");
+
+  // Filtre de trimestres a Mons → Llista + interruptor ON/OFF a Control de laboratoris visuals (g64)
+  await cr.p.waitForSelector('[data-mons-trim="2"]');
+  const nMonsTots = (await cr.p.$$("#tMons tbody tr[data-mon]")).length;
+  await cr.p.click('[data-mons-trim="2"]');
+  const nMons2T = (await cr.p.$$("#tMons tbody tr[data-mon]")).length;
+  const nLabs2T = (await cr.p.$$("#tMonsLabs tbody tr")).length;
+  ok(nMons2T > 0 && nMons2T < nMonsTots && nLabs2T === 1, `el filtre «2n T» a Mons → Llista redueix mons (${nMons2T}/${nMonsTots}) i laboratoris (${nLabs2T})`);
+  await cr.p.click('[data-mons-trim="0"]');
+  await cr.p.waitForSelector('#tMonsLabs [data-lab-sw="geosfera"]');
+  await cr.p.click('#tMonsLabs [data-lab-sw="geosfera"]');
+  await cr.p.waitForFunction(() => document.querySelector('#tMonsLabs [data-lab-sw="geosfera"]')?.getAttribute("aria-checked") === "false");
+  const cLab = cr.crides.filter(x => x.f === "bn_admin_control" && x.cos.p_cfg && Array.isArray(x.cos.p_cfg.labs_tancats)).pop();
+  const labPillTxt = await cr.txt('#tMons [data-lab-pill="geosfera"]');
+  ok(cLab && cLab.cos.p_cfg.labs_tancats.includes("geosfera") && labPillTxt.includes("OFF") && !cr.p.url().includes("id=geosfera"),
+   "l'interruptor ON/OFF de Control de laboratoris visuals desactiva 'geosfera' via bn_admin_control sense obrir la fitxa del món");
+
+  // Filtre de trimestres a Control ràpid → Mons a la web
+  await cr.p.goto(BASE + "/admin/?v=control");
+  await cr.p.waitForSelector('[data-ctrl-trim="2"]');
+  const nCtrlTots = (await cr.p.$$(".ctrl-mon")).length;
+  await cr.p.click('[data-ctrl-trim="2"]');
+  const nCtrl2T = (await cr.p.$$(".ctrl-mon")).length;
+  const btTanca2T = await cr.txt("#ctrlMonsTanca");
+  ok(nCtrl2T > 0 && nCtrl2T < nCtrlTots && btTanca2T.includes("2n T"),
+   `el filtre «2n T» a Control ràpid filtra Mons a la web (${nCtrl2T}/${nCtrlTots}) i adapta el botó massiu (${btTanca2T})`);
 
   await cr.p.click("#btConfig");
   await cr.p.waitForSelector("#xcTancaH");
