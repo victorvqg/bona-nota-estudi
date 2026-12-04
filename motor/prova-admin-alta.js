@@ -442,10 +442,20 @@ function dadesAdmin() {
   ok(!!cRst && (await cr.p.inputValue('[data-ll-al-grav="encallat"]')) === "3",
    "Restaura per defecte demana confirmació (#dlg), envia { reset_llindars: true } a bn_admin_control i recupera els valors inicials");
 
-  // Configuració del Rànquing des de Rànquing → Classificació (#btRkAjusta → ?v=config&tab=ranquing) (g22)
+  // Configuració del Rànquing des de Rànquing → Classificació (#btRkAjusta → ?v=config&tab=ranquing) (g22) + filtre de trimestres (g65)
   await cr.p.goto(BASE + "/admin/?v=ranquing");
   await cr.p.waitForSelector("#btRkAjusta");
   ok((await cr.txt("#rkTopPill")) === "Top 10", "Rànquing → Classificació mostra la pastilla activa «Top 10»");
+  await cr.p.waitForSelector('#rkTrim [data-rkt="2"]');
+  await cr.p.click('#rkTrim [data-rkt="1"]');
+  ok((await cr.txt("#tRk")).includes("Pau") && (await cr.txt("#tRk")).includes("160"), "el filtre «1r T» al Rànquing mostra en Pau amb les 160 ⭐ del 1r trimestre");
+  await cr.p.click('#rkTrim [data-rkt="2"]');
+  ok((await cr.txt("#rkCard")).includes("2n T") && (await cr.p.$("#tRk")) === null, "el filtre «2n T» al Rànquing exclou alumnes sense estrelles al 2n trimestre");
+  await cr.p.click('#rkVista [data-rkv="mon"]');
+  const opc2T = await cr.p.$$eval("#rkMon option", os => os.map(o => o.value));
+  ok(opc2T.length === 3 && opc2T.includes("prehistoria") && !opc2T.includes("socials"), `«Per món» amb «2n T» filtra el selector de mons al 2n trimestre (${opc2T.join(",")})`);
+  await cr.p.click('#rkTrim [data-rkt="0"]');
+  await cr.p.click('#rkVista [data-rkv="total"]');
   await cr.p.click("#btRkAjusta");
   await cr.p.waitForSelector("#cfgRanquingVis");
   ok(cr.p.url().includes("v=config") && cr.p.url().includes("tab=ranquing"),
