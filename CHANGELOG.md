@@ -5,6 +5,11 @@ Com es numeren i com es puja una versió: apartat «Versions» del [README](READ
 
 Les versions fins a la 2.3.0 es van numerar després de publicar-les, a partir de l'historial de commits.
 
+## 2.97.1 · 2026-12-04
+
+### Afegit
+- **Filtre de trimestres al Rànquing de `/admin/` (`admin/index.html`, `motor/prova-admin-alta.js` · `g65`):** afegit el selector **`Tots · 1r T · 2n T · 3r T`** (`#rkTrim`) a **`Rànquing → Classificació pública`**, que recalcula posicions, estrelles, nivell i exportació CSV pel trimestre triat a **Total** i filtra el desplegable de mons a **Per món**.
+
 ## 2.97.0 · 2026-12-04
 
 ### Afegit

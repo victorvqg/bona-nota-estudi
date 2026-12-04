@@ -870,7 +870,7 @@ tr.ll-off td:first-child,tr.ll-off .ll-nums{opacity:.55}
 <script>
 // ====================== CONFIGURACIÓ ======================
 const DEMO=/[?&]demo\b/.test(location.search);
-const VERSIO_ADMIN="2.97.0";
+const VERSIO_ADMIN="2.97.1";
 window.addEventListener("error",e=>{const b=document.getElementById("errG");if(b){b.style.display="flex";b.textContent="⚠ Error del tauler (envia-ho a Claude): "+(e.message||e)+(e.lineno?" · línia "+e.lineno:"")}});
 window.addEventListener("unhandledrejection",e=>{const b=document.getElementById("errG");if(b){b.style.display="flex";b.textContent="⚠ Error del tauler (envia-ho a Claude): "+((e.reason&&e.reason.message)||e.reason)}});
 // a localhost, fora el service worker d'abans (si n'hi havia un de vell, podia deixar /admin en blanc)
@@ -1120,7 +1120,7 @@ async function carregaIds(){
   (await ri.json()).forEach(x=>{if(!x||!x.k)return;if(x.id!=null)ids[x.k]=x.id;if(x.nom&&x.k!=="_alta")noms[x.k]=String(x.nom).trim()});
   IDS=ids;NOMS_TOTS=noms}catch(e){}
 }
-let FAPR=null,ALTES_CURS=null,DIF_MON_D=null,DIF_MON_A=null,AUTO_CURS=false,AUTO_TIMER=null,RK_VISTA="total",RK_MON="socials";
+let FAPR=null,ALTES_CURS=null,DIF_MON_D=null,DIF_MON_A=null,AUTO_CURS=false,AUTO_TIMER=null,RK_VISTA="total",RK_MON="socials",RK_TRIM=0;
 const AUTO_MS=60000;let NOV_BASE=null,NOV_ULT=0,NOV_CURS=false;
 // Capa de cache unificada amb TTL i deduplicació de peticions en vol (Onada 2)
 const CACHE=(()=>{const d=new Map(),inf=new Map();return {
@@ -4852,36 +4852,53 @@ async function vistaClassificacio(cos,tk){
  const ex=ctrl?estatXatCtrl(ctrl):null,xPill=ex?`<span class="muted">${ex.obertAra?"Xat obert":"Xat tancat"}</span>`:"";
  const pintaTot=()=>{
   if(!$("#rkCos")||VISTA!=="ranquing"||TAB!=="classificacio")return;
-  if(!ASSIGS[RK_MON])RK_MON=Object.keys(ASSIGS)[0]||"socials";
+  const monsOpc=Object.keys(ASSIGS).filter(a=>!RK_TRIM||trimDeMon(a)===RK_TRIM);
+  if(monsOpc.length&&!monsOpc.includes(RK_MON))RK_MON=monsOpc[0];
+  else if(!ASSIGS[RK_MON])RK_MON=Object.keys(ASSIGS)[0]||"socials";
   const kpis=`<div id="rkKpis">${filaKpis([
    {t:"Nens visibles",v:rk.length},
    {t:"Nens amagats",v:amagats.length,cls:amagats.length>0?"avis":""},
    {t:"Estrelles del període",v:totEstPer==null?"—":totEstPer},
    {t:"Missatges avui",v:xRes&&xRes.frases!=null?Math.round(+xRes.frases||0):"—",p:ex?`${pillEstat(ex.obertAra?"be":"avis")} ${xPill}`:""}
   ],4)}</div>`;
-  const base=rk.map(r=>{const nom=String(r.nom||"?").trim(),k=nom.toLowerCase(),mons=oB(r.mons),punts=+r.punts||0,max=+r.punts_max||0,setm=+r.setmana||0,temps=+r.temps_s||0,estMon=+mons[RK_MON]||0;
-   const est=RK_VISTA==="setmana"?setm:RK_VISTA==="mon"?estMon:punts,nivMax=RK_VISTA==="mon"?estMon:max;
+  const teMonTrim=RK_VISTA!=="mon"||monsOpc.length>0;
+  const base=rk.map(r=>{const nom=String(r.nom||"?").trim(),k=nom.toLowerCase(),mons=oB(r.mons),punts=+r.punts||0,max=+r.punts_max||0,setm=+r.setmana||0,temps=+r.temps_s||0;
+   const estMon=teMonTrim?(+mons[RK_MON]||0):0;
+   let puntsTrim=punts,maxTrim=max;
+   if(RK_TRIM&&RK_VISTA==="total"){
+    puntsTrim=0;maxTrim=0;
+    Object.entries(mons).forEach(([id,v])=>{if(trimDeMon(id)===RK_TRIM){const n=+v||0;puntsTrim+=n;if(n>maxTrim)maxTrim=n}});
+   }
+   const est=RK_VISTA==="setmana"?setm:RK_VISTA==="mon"?estMon:RK_TRIM?puntsTrim:punts;
+   const nivMax=RK_VISTA==="mon"?estMon:RK_TRIM&&RK_VISTA==="total"?maxTrim:max;
    return {nom,k,punts,max,setm,temps,mons,est,nivMax}});
-  const fil=(RK_VISTA==="setmana"?base.filter(r=>r.setm>0):RK_VISTA==="mon"?base.filter(r=>r.est>0):base)
+  const fil=(!teMonTrim?[]:RK_VISTA==="setmana"?base.filter(r=>r.setm>0):RK_VISTA==="mon"||RK_TRIM?base.filter(r=>r.est>0):base)
    .sort((a,b)=>b.est-a.est||b.punts-a.punts||b.temps-a.temps||a.nom.localeCompare(b.nom,"ca"))
    .map((r,i)=>Object.assign({pos:i+1},r));
   // 5 columnes (§4.5: s'omet Ratxa perquè bn_ranking_mons no retorna cap camp ratxa)
   const cols=[
    {k:"pos",t:"Posició",num:true,h:r=>r.pos<=3?`<b>#${r.pos}</b>`:`#${r.pos}`},
    {k:"nom",t:"Nen",cls:"nw",v:r=>r.nom,h:r=>`<span class="nen-c"><button type="button" class="nen-b" data-obre-nen="${esc(r.k)}">${avatar(r.nom,"p")}<span>${esc(r.nom)}</span></button>${idDe(r.k)}</span>`},
-   {k:"est",t:"Estrelles",num:true,v:r=>r.est,csv:r=>r.est,h:r=>RK_VISTA==="setmana"?`<b>+${r.est}</b> ⭐ <span class="muted">(${r.punts})</span>`:RK_VISTA==="mon"?`<b>${r.est}</b> ⭐ <span class="muted">de ${r.punts}</span>`:`<b>${r.est}</b> ⭐${r.setm>0?` <span class="muted">(+${r.setm} 7d)</span>`:""}`},
+   {k:"est",t:"Estrelles",num:true,v:r=>r.est,csv:r=>r.est,h:r=>RK_VISTA==="setmana"?`<b>+${r.est}</b> ⭐ <span class="muted">(${r.punts})</span>`:RK_VISTA==="mon"||RK_TRIM?`<b>${r.est}</b> ⭐ <span class="muted">de ${r.punts}</span>`:`<b>${r.est}</b> ⭐${r.setm>0?` <span class="muted">(+${r.setm} 7d)</span>`:""}`},
    {k:"niv",t:"Nivell",cls:"nw",v:r=>r.nivMax,h:r=>pillNivell(r.nivMax)},
    {k:"vis",t:"Visible",ord:false,cls:"nw",csv:()=>"Sí",h:r=>`<button class="sw" type="button" role="switch" data-rk-vis="${esc(r.k)}" data-rk-nom="${esc(r.nom)}" aria-checked="true" aria-label="Visible al rànquing: ${esc(r.nom)}"${nd}><i></i><span>Visible</span></button>`}
   ];
+  const trimSeg=RK_VISTA!=="setmana"?`<div class="seg" id="rkTrim" role="group" aria-label="Filtra el rànquing per trimestre">${[[0,"Tots"],[1,"1r T"],[2,"2n T"],[3,"3r T"]].map(([v,tit])=>`<button type="button" data-rkt="${v}" aria-pressed="${RK_TRIM===v}">${tit}</button>`).join("")}</div>`:"";
   const eines=`<div class="eines-t"><div class="seg" id="rkVista" role="group" aria-label="Vista de la classificació">
    <button type="button" data-rkv="total" aria-pressed="${RK_VISTA==="total"}">Total</button>
    <button type="button" data-rkv="mon" aria-pressed="${RK_VISTA==="mon"}">Per món</button>
    <button type="button" data-rkv="setmana" aria-pressed="${RK_VISTA==="setmana"}">Setmana</button>
-  </div>${RK_VISTA==="mon"?`<label class="sr" for="rkMon">Món</label><select id="rkMon" aria-label="Món de la classificació">${Object.keys(ASSIGS).map(a=>`<option value="${esc(a)}"${RK_MON===a?" selected":""}>${esc(nomAssig(a))}</option>`).join("")}</select>`:""}</div>`;
-  const prev=TAULES.tRk,resetOrd=prev&&prev._v!==RK_VISTA+":"+RK_MON;
-  const taulaH=fil.length?taula("tRk",cols,fil,{k:!prev||resetOrd?"pos":prev.k,desc:!prev||resetOrd?false:prev.desc,manteQ:!resetOrd,etiqueta:"Classificació pública",csvNom:`bona-nota-ranquing-${RK_VISTA}`,fila:r=>` class="clic" data-nen="${esc(r.k)}" tabindex="0"`})
-   :buit("trofeu",RK_VISTA==="setmana"?"Cap nen ha sumat estrelles noves en els últims 7 dies.":RK_VISTA==="mon"?`Encara no hi ha cap nen amb estrelles a ${nomAssig(RK_MON)}.`:"Encara no hi ha cap nen al rànquing.");
-  if(TAULES.tRk)TAULES.tRk._v=RK_VISTA+":"+RK_MON;
+  </div>${trimSeg}${RK_VISTA==="mon"&&monsOpc.length?`<label class="sr" for="rkMon">Món</label><select id="rkMon" aria-label="Món de la classificació">${monsOpc.map(a=>`<option value="${esc(a)}"${RK_MON===a?" selected":""}>${esc(nomAssig(a))}</option>`).join("")}</select>`:""}</div>`;
+  const rkKey=`${RK_VISTA}:${RK_TRIM}:${RK_MON}`;
+  const prev=TAULES.tRk,resetOrd=prev&&prev._v!==rkKey;
+  const buitTxt=RK_VISTA==="setmana"?"Cap nen ha sumat estrelles noves en els últims 7 dies."
+   :!teMonTrim?`Encara no hi ha cap món publicat al ${etTrim(RK_TRIM)}.`
+   :RK_VISTA==="mon"?`Encara no hi ha cap nen amb estrelles a ${nomAssig(RK_MON)}.`
+   :RK_TRIM?`Encara no hi ha cap nen amb estrelles al ${etTrim(RK_TRIM)}.`
+   :"Encara no hi ha cap nen al rànquing.";
+  const taulaH=fil.length?taula("tRk",cols,fil,{k:!prev||resetOrd?"pos":prev.k,desc:!prev||resetOrd?false:prev.desc,manteQ:!resetOrd,etiqueta:"Classificació pública",csvNom:`bona-nota-ranquing-${RK_VISTA}${RK_TRIM&&RK_VISTA!=="setmana"?`-t${RK_TRIM}`:""}`,fila:r=>` class="clic" data-nen="${esc(r.k)}" tabindex="0"`})
+   :buit("trofeu",buitTxt);
+  if(TAULES.tRk)TAULES.tRk._v=rkKey;
   const amH=amagats.length?`<div class="rk-am-l" id="rkAmagats">${amagats.map(a=>`<div class="rk-am" data-amagat="${esc(a.k)}"><span class="nen-c"><button type="button" class="nen-b" data-obre-nen="${esc(a.k)}">${avatar(a.nom,"p")}<span>${esc(a.nom)}</span></button>${idDe(a.k)}${a.punts!=null?`<span class="muted" style="font-size:12px">· ${a.punts} ⭐</span>`:""}</span><button class="sw" type="button" role="switch" data-rk-mostra="${esc(a.k)}" data-rk-nom="${esc(a.nom)}" aria-checked="false" aria-label="Torna a fer visible ${esc(a.nom)}"${nd}><i></i><span>Amagat</span></button></div>`).join("")}</div>`
    :`<p class="muted" id="rkAmagats" style="margin:0;font-size:13px">Cap nen amagat del rànquing ara mateix.</p>`;
   const rkCfg=rkCfgNorm(ctrl&&ctrl.ranquing||(CTRL_D&&CTRL_D.ranquing));
@@ -4891,6 +4908,7 @@ async function vistaClassificacio(cos,tk){
    ${card("rkAmagatsCard","c-12","ullno","Nens amagats del rànquing","No surten a la classificació pública ni al xat de la portada, però conserven el progrés i el registre d'admin. Activa l'interruptor per tornar-los a mostrar.",amH)}
   </div>`;
   const seg=$("#rkVista");if(seg)seg.onclick=e=>{const b=e.target.closest("button[data-rkv]");if(!b||b.dataset.rkv===RK_VISTA)return;RK_VISTA=b.dataset.rkv;pintaTot();xFocus(`#rkVista [data-rkv="${RK_VISTA}"]`)};
+  const segT=$("#rkTrim");if(segT)segT.onclick=e=>{const b=e.target.closest("button[data-rkt]");if(!b)return;const v=+b.dataset.rkt||0;if(v===RK_TRIM)return;RK_TRIM=v;pintaTot();xFocus(`#rkTrim [data-rkt="${RK_TRIM}"]`)};
   const selM=$("#rkMon");if(selM)selM.onchange=e=>{RK_MON=e.target.value;pintaTot();xFocus("#rkMon")};
   cos.querySelectorAll("button[data-rk-vis],button[data-rk-mostra]").forEach(b=>b.onclick=async()=>{
    if(DEMO){toast("No disponible en demo","avis");return}
