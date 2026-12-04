@@ -66,16 +66,16 @@ const ADM = ["admin@prova.cat", "contrasenya-de-prova"], DOLENTA = [ADM[0], "dol
   console.log("3) valors per defecte i actualització de xat, horari i mons_tancats");
   {
     const d0 = await ctrl(null);
-    ok(d0.xat_actiu === true && d0.xat_obert_ara === true && d0.horari.actiu === false && Array.isArray(d0.mons_tancats) && d0.mons_tancats.length === 0,
-      "per defecte: xat obert, horari desactivat (21:30–07:00) i cap món tancat");
+    ok(d0.xat_actiu === true && d0.xat_obert_ara === true && d0.horari.actiu === false && Array.isArray(d0.mons_tancats) && d0.mons_tancats.length === 0 && Array.isArray(d0.labs_tancats) && d0.labs_tancats.length === 0,
+      "per defecte: xat obert, horari desactivat (21:30–07:00), cap món tancat i cap lab tancat");
 
-    const d1 = await ctrl({ mons_tancats: ["socials", "divisibilitat", "socials"] });
-    ok(JSON.stringify(d1.mons_tancats) === JSON.stringify(["divisibilitat", "socials"]),
-      "mons_tancats desa sense duplicats i ordenats");
+    const d1 = await ctrl({ mons_tancats: ["socials", "divisibilitat", "socials"], labs_tancats: ["geosfera", "enters", "geosfera"] });
+    ok(JSON.stringify(d1.mons_tancats) === JSON.stringify(["divisibilitat", "socials"]) && JSON.stringify(d1.labs_tancats) === JSON.stringify(["enters", "geosfera"]),
+      "mons_tancats i labs_tancats desen sense duplicats i ordenats");
 
     const web1 = await val("select public.bn_estat_web()");
-    ok(JSON.stringify(web1.mons_tancats) === JSON.stringify(["divisibilitat", "socials"]) && web1.xat_obert_ara === true,
-      "bn_estat_web reflecteix de seguida els mons tancats i l'estat del xat");
+    ok(JSON.stringify(web1.mons_tancats) === JSON.stringify(["divisibilitat", "socials"]) && JSON.stringify(web1.labs_tancats) === JSON.stringify(["enters", "geosfera"]) && web1.xat_obert_ara === true,
+      "bn_estat_web reflecteix de seguida els mons tancats, labs_tancats i l'estat del xat");
   }
 
   console.log("4) validació d'entrades a bn_admin_control");
@@ -90,7 +90,12 @@ const ADM = ["admin@prova.cat", "contrasenya-de-prova"], DOLENTA = [ADM[0], "dol
     ok(eMonSol && /mon no valid/i.test(eMonSol), "un món mal format a mon/mon_actiu és rebutjat");
     const dSol = await ctrl({ mon: "mon-nou_9", mon_actiu: true }).catch(e => ({ error: String(e) }));
     ok(dSol && Array.isArray(dSol.mons_tancats) && !dSol.mons_tancats.includes("mon-nou_9"), "un id de món nou ben format s'accepta a mon/mon_actiu");
-    await ctrl({ mons_tancats: [] });
+    const eLab = await falla("select public.bn_admin_control($1, $2, '{\"labs_tancats\":[\"Lab Dolent!\"]}'::jsonb)", ADM);
+    ok(eLab && /lab no valid/i.test(eLab), "un lab mal format a labs_tancats és rebutjat");
+    const dLabOff = await ctrl({ lab: "geosfera", lab_actiu: false });
+    const dLabOn = await ctrl({ lab: "geosfera", lab_actiu: true });
+    ok(dLabOff.labs_tancats.includes("geosfera") && !dLabOn.labs_tancats.includes("geosfera"), "lab/lab_actiu commuta un laboratori visual individual");
+    await ctrl({ mons_tancats: [], labs_tancats: [] });
   }
 
   console.log("5) horari automàtic del xat i bloqueig d'enviament i vots quan està tancat per horari");
@@ -144,7 +149,8 @@ const ADM = ["admin@prova.cat", "contrasenya-de-prova"], DOLENTA = [ADM[0], "dol
     const ePriv2 = await falla("select bn_priv.xat_obert_ara()");
     const ePriv3 = await falla("select bn_priv.llindars_cfg()");
     const ePriv4 = await falla("select bn_priv.ranquing_cfg()");
-    ok(ePriv1 !== null && ePriv2 !== null && ePriv3 !== null && ePriv4 !== null, "anon no pot cridar bn_priv.mons_tancats(), bn_priv.xat_obert_ara(), bn_priv.llindars_cfg() ni bn_priv.ranquing_cfg()");
+    const ePriv5 = await falla("select bn_priv.labs_tancats()");
+    ok(ePriv1 !== null && ePriv2 !== null && ePriv3 !== null && ePriv4 !== null && ePriv5 !== null, "anon no pot cridar bn_priv.mons_tancats(), bn_priv.labs_tancats(), bn_priv.xat_obert_ara(), bn_priv.llindars_cfg() ni bn_priv.ranquing_cfg()");
     await db.exec("reset role;");
   }
 

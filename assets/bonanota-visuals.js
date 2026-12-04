@@ -22,6 +22,7 @@
 
   let CFG = null;
   let initialized = false;
+  let enabled = true;
   let listenersBound = false;
   let currentModalUrl = '';
   let prevBodyOverflow = '';
@@ -667,7 +668,7 @@
   }
 
   function obre(fitxaNum) {
-    if (!CFG) return;
+    if (!CFG || !enabled) return;
     ensureModal();
     const m = document.getElementById('bnVisualModal');
     const f = document.getElementById('bnVisualFrame');
@@ -899,8 +900,25 @@
     return BonaNotaVisuals;
   }
 
+  function setActiu(flag) {
+    const next = flag !== false;
+    if (enabled === next) return enabled;
+    enabled = next;
+    if (!enabled) tanca();
+    if (typeof document !== 'undefined') {
+      document.querySelectorAll('#bnVisualBtn, .bn-vis-inline, .bn-vis-joc-bar').forEach(function (el) {
+        el.hidden = !enabled;
+      });
+    }
+    return enabled;
+  }
+
+  function esActiu() {
+    return enabled;
+  }
+
   function cartaInici() {
-    if (!CFG) return '';
+    if (!CFG || !enabled) return '';
     const st = readState();
     return (
       '<button type="button" class="bn-vis-card" id="bnVisualBtn" onclick="BonaNotaVisuals.obre()" aria-haspopup="dialog">' +
@@ -917,7 +935,7 @@
   }
 
   function inlineTemaHtml(tema) {
-    if (!CFG || !tema) return '';
+    if (!CFG || !enabled || !tema) return '';
     const id = typeof tema === 'string' ? tema : tema.id;
     const titol = typeof tema === 'string' ? 'Fitxa ' + CFG.temes[id] : (tema.titol || 'Visual interactiu');
     const n = CFG.temes && CFG.temes[id];
@@ -933,7 +951,7 @@
   }
 
   function insertaBotoJoc(jocId, container) {
-    if (!CFG || !CFG.jocs) return;
+    if (!CFG || !enabled || !CFG.jocs) return;
     const n = CFG.jocs[jocId];
     if (!n) return;
     const target = container || document.getElementById('app');
@@ -949,6 +967,8 @@
 
   const BonaNotaVisuals = {
     init: init,
+    setActiu: setActiu,
+    esActiu: esActiu,
     cartaInici: cartaInici,
     inlineTemaHtml: inlineTemaHtml,
     insertaBotoJoc: insertaBotoJoc,

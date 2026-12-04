@@ -18,6 +18,7 @@ insert into bn_priv.config(clau, valor)
 values
   ('xat_horari', '{"actiu":false,"tanca_mons":false,"tanca_h":"21:30","obre_h":"07:00","mons_tanca_h":"22:00","mons_obre_h":"08:00","mons_cap_actiu":false,"mons_cap_tanca_h":"23:00","mons_cap_obre_h":"09:00"}'),
   ('mons', '{"tancats":[]}'),
+  ('labs', '{"tancats":[]}'),
   ('arkanoid_inv', '{"obert":true,"actiu":true,"anunci":true,"min_min":10,"min_pts":25,"ratio_estudi_joc":2,"max_joc_min":15,"vigilia_mode":"meitat"}')
 on conflict (clau) do nothing;
 
@@ -145,10 +146,33 @@ begin
   return coalesce(arr, '[]'::jsonb);
 end $$;
 
+-- 4a. Llista de laboratoris visuals desactivats (clau 'labs' a bn_priv.config)
+create or replace function bn_priv.labs_tancats() returns jsonb
+language plpgsql stable set search_path = '' as $$
+declare
+  t text;
+  j jsonb;
+  arr jsonb;
+begin
+  select c.valor into t from bn_priv.config c where c.clau = 'labs';
+  begin j := t::jsonb; exception when others then j := null; end;
+  if jsonb_typeof(j) is distinct from 'object' then j := '{}'::jsonb; end if;
+  if jsonb_typeof(j->'tancats') = 'array' then
+    select coalesce(jsonb_agg(distinct v order by v), '[]'::jsonb)
+      into arr
+      from jsonb_array_elements_text(j->'tancats') as x(v)
+     where v ~ '^[a-z0-9_-]{1,40}$';
+  else
+    arr := '[]'::jsonb;
+  end if;
+  return coalesce(arr, '[]'::jsonb);
+end $$;
+
 revoke all on function bn_priv.xat_horari_cfg() from public, anon, authenticated;
 revoke all on function bn_priv.xat_en_horari_tancat(boolean, text, text, timestamptz) from public, anon, authenticated;
 revoke all on function bn_priv.xat_obert_ara(jsonb, timestamptz) from public, anon, authenticated;
 revoke all on function bn_priv.mons_tancats() from public, anon, authenticated;
+revoke all on function bn_priv.labs_tancats() from public, anon, authenticated;
 
 -- 4b. Configuració de llindars d'Alertes d'Inici i de Benestar (clau 'llindars' a bn_priv.config)
 create or replace function bn_priv.ll_int(p_v jsonb, p_def int, p_min int, p_max int, p_estricte boolean default false)
@@ -537,6 +561,7 @@ begin
       'obre_h',        h->>'obre_h'
     ),
     'mons_tancats', bn_priv.mons_tancats(),
+    'labs_tancats', bn_priv.labs_tancats(),
     'ranquing', bn_priv.ranquing_cfg(),
     'examens', bn_priv.examens_propers(),
     'arkanoid_inv', bn_priv.arkanoid_inv_cfg()
@@ -557,6 +582,7 @@ declare
   c jsonb;
   h jsonb;
   tancats jsonb;
+  labs_tancats jsonb;
   ll jsonb;
   ll_in jsonb;
   ll_al jsonb;
@@ -570,6 +596,8 @@ declare
   m int;
   mon_id text;
   mon_actiu boolean;
+  lab_id text;
+  lab_actiu boolean;
   en_horari boolean;
   en_horari_mons boolean;
   obert boolean;
@@ -579,6 +607,7 @@ begin
   c := bn_priv.xat_cfg();
   h := bn_priv.xat_horari_cfg();
   tancats := bn_priv.mons_tancats();
+  labs_tancats := bn_priv.labs_tancats();
   ll := bn_priv.llindars_cfg();
   rk := bn_priv.ranquing_cfg();
   ark := bn_priv.arkanoid_inv_cfg();
@@ -783,6 +812,57 @@ begin
       on conflict (clau) do update set valor = excluded.valor;
     end if;
 
+    -- D2) Substituir la llista sencera de labs_tancats
+    if p_cfg ? 'labs_tancats' then
+      if jsonb_typeof(p_cfg->'labs_tancats') <> 'array' then
+        raise exception 'labs_tancats ha de ser una llista' using errcode = '22023';
+      end if;
+      if exists (
+        select 1 from jsonb_array_elements_text(p_cfg->'labs_tancats') as x(v)
+        where v !~ '^[a-z0-9_-]{1,40}$'
+      ) then
+        raise exception 'lab no valid' using errcode = '22023';
+      end if;
+      select coalesce(jsonb_agg(distinct v order by v), '[]'::jsonb)
+        into labs_tancats
+        from jsonb_array_elements_text(p_cfg->'labs_tancats') as x(v);
+      labs_tancats := coalesce(labs_tancats, '[]'::jsonb);
+      insert into bn_priv.config(clau, valor)
+      values ('labs', jsonb_build_object('tancats', labs_tancats)::text)
+      on conflict (clau) do update set valor = excluded.valor;
+    end if;
+
+    -- D3) Activar o desactivar un laboratori visual individual (lab + lab_actiu)
+    if (p_cfg ? 'lab') or (p_cfg ? 'lab_actiu') then
+      lab_id := lower(trim(coalesce(p_cfg->>'lab', '')));
+      if lab_id !~ '^[a-z0-9_-]{1,40}$' then
+        raise exception 'lab no valid' using errcode = '22023';
+      end if;
+      t := p_cfg->>'lab_actiu';
+      if t is null or t not in ('true', 'false') then
+        raise exception 'lab_actiu ha de ser true o false' using errcode = '22023';
+      end if;
+      lab_actiu := t::boolean;
+      if lab_actiu then
+        select coalesce(jsonb_agg(v order by v), '[]'::jsonb)
+          into labs_tancats
+          from jsonb_array_elements_text(labs_tancats) as x(v)
+         where v <> lab_id;
+      else
+        select coalesce(jsonb_agg(distinct v order by v), '[]'::jsonb)
+          into labs_tancats
+          from (
+            select v from jsonb_array_elements_text(labs_tancats) as x(v)
+            union all
+            select lab_id
+          ) s;
+      end if;
+      labs_tancats := coalesce(labs_tancats, '[]'::jsonb);
+      insert into bn_priv.config(clau, valor)
+      values ('labs', jsonb_build_object('tancats', labs_tancats)::text)
+      on conflict (clau) do update set valor = excluded.valor;
+    end if;
+
     -- E) Restaurar els llindars d'Alertes i Benestar als valors inicials
     if p_cfg ? 'reset_llindars' then
       t := p_cfg->>'reset_llindars';
@@ -943,6 +1023,7 @@ begin
       'espera_s',      (c->>'espera_s')::int
     ),
     'mons_tancats', tancats,
+    'labs_tancats', labs_tancats,
     'llindars', ll,
     'ranquing', rk,
     'arkanoid_inv', ark

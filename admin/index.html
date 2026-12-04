@@ -870,7 +870,7 @@ tr.ll-off td:first-child,tr.ll-off .ll-nums{opacity:.55}
 <script>
 // ====================== CONFIGURACIÓ ======================
 const DEMO=/[?&]demo\b/.test(location.search);
-const VERSIO_ADMIN="2.96.1";
+const VERSIO_ADMIN="2.97.0";
 window.addEventListener("error",e=>{const b=document.getElementById("errG");if(b){b.style.display="flex";b.textContent="⚠ Error del tauler (envia-ho a Claude): "+(e.message||e)+(e.lineno?" · línia "+e.lineno:"")}});
 window.addEventListener("unhandledrejection",e=>{const b=document.getElementById("errG");if(b){b.style.display="flex";b.textContent="⚠ Error del tauler (envia-ho a Claude): "+((e.reason&&e.reason.message)||e.reason)}});
 // a localhost, fora el service worker d'abans (si n'hi havia un de vell, podia deixar /admin en blanc)
@@ -1677,8 +1677,9 @@ document.addEventListener("keydown",e=>{if(e.key!=="Enter")return;const tr=e.tar
 document.addEventListener("click",e=>{const b=e.target.closest("[data-obre-nen]");if(b){e.preventDefault();obreFitxaNen(b.dataset.obreNen)}});
 document.addEventListener("click",e=>{const tr=e.target.closest("tr.clic[data-mon]");if(tr&&!e.target.closest("button,a,input,select"))obreFitxaMon(tr.dataset.mon)});
 document.addEventListener("keydown",e=>{if(e.key!=="Enter")return;const tr=e.target.closest&&e.target.closest("tr.clic[data-mon]");if(tr&&e.target===tr)obreFitxaMon(tr.dataset.mon)});
-document.addEventListener("click",e=>{const b=e.target.closest("[data-obre-mon]");if(b){e.preventDefault();obreFitxaMon(b.dataset.obreMon,b.dataset.obreTab||undefined)}});
-document.addEventListener("click",e=>{const sw=e.target.closest("[data-mon-sw]");if(sw){e.preventDefault();toggleMonCtrl(sw.dataset.monSw)}});
+document.addEventListener("click",e=>{const b=e.target.closest("[data-obre-mon]");if(b&&!e.target.closest("[data-mon-sw],[data-lab-sw]")&&!(b.tagName==="TR"&&e.target.closest("button,a,input,select"))){e.preventDefault();obreFitxaMon(b.dataset.obreMon,b.dataset.obreTab||undefined)}});
+document.addEventListener("click",e=>{const sw=e.target.closest("[data-mon-sw]");if(sw){e.preventDefault();e.stopPropagation();toggleMonCtrl(sw.dataset.monSw)}});
+document.addEventListener("click",e=>{const sw=e.target.closest("[data-lab-sw]");if(sw){e.preventDefault();e.stopPropagation();toggleLabCtrl(sw.dataset.labSw)}});
 document.addEventListener("click",e=>{const b=e.target.closest("[data-go-cfg]");if(b){e.preventDefault();if(b.dataset.goCfg==="copies")navega("copies");else navega("config",{tab:b.dataset.goCfg})}});
 document.addEventListener("click",e=>{const b=e.target.closest("[data-go-msgs]");if(b){e.preventDefault();navega("nens",{tab:"missatges"})}});
 const mini=(v,max,cls,et)=>`<span class="mini"><span>${et??v}</span><span class="b"><i class="${cls||""}" style="width:${Math.max(2,Math.min(100,Math.round(100*(+v||0)/Math.max(1,max))))}%"></i></span></span>`;
@@ -3596,7 +3597,7 @@ async function rpcCtrl(cfg){if(DEMO)return demoControlRpc(cfg);
  const r=await fetch(API.replace("bn_admin_logs","bn_admin_control"),{method:"POST",cache:"no-store",headers:{apikey:KEY,"Content-Type":"application/json"},body:JSON.stringify({p_email:CRED.e,p_pass:CRED.p,p_cfg:cfg||null})});
  if(r.status===404)throw "falta";if(!r.ok)throw r.status;return r.json()}
 function ctrlDe(){if(!CTRL){CTRL=rpcCtrl(null).then(d=>{CTRL_NOMES_XAT=false;return CTRL_D=d}).catch(e=>{
-  if(e==="falta"){CTRL_NOMES_XAT=true;const act=X&&X.cfg?X.cfg.actiu!==false:true;return CTRL_D={xat_actiu:act,xat_obert_ara:act,xat_en_horari_tancat:false,mons_tancats_nit:false,horari:{actiu:false,tanca_mons:false,mons_cap_actiu:false,tanca_min:1290,obre_min:420,mons_tanca_min:1320,mons_obre_min:480,mons_tanca_h:"22:00",mons_obre_h:"08:00",mons_cap_tanca_min:1380,mons_cap_obre_min:540,mons_cap_tanca_h:"23:00",mons_cap_obre_h:"09:00"},mons_tancats:[],llindars:llindarsNorm(null),ranquing:rkCfgNorm(null)}}
+  if(e==="falta"){CTRL_NOMES_XAT=true;const act=X&&X.cfg?X.cfg.actiu!==false:true;return CTRL_D={xat_actiu:act,xat_obert_ara:act,xat_en_horari_tancat:false,mons_tancats_nit:false,horari:{actiu:false,tanca_mons:false,mons_cap_actiu:false,tanca_min:1290,obre_min:420,mons_tanca_min:1320,mons_obre_min:480,mons_tanca_h:"22:00",mons_obre_h:"08:00",mons_cap_tanca_min:1380,mons_cap_obre_min:540,mons_cap_tanca_h:"23:00",mons_cap_obre_h:"09:00"},mons_tancats:[],labs_tancats:[],llindars:llindarsNorm(null),ranquing:rkCfgNorm(null)}}
   throw e})}return CTRL}
 function estatXatCtrl(d){d=oB(d);const xatAct=d.xat_actiu!==false,hor=oB(d.horari),hAct=hor.actiu===true,tancaMons=hor.tanca_mons===true,tancaM=nN(hor.tanca_min)??horaAMin(hor.tanca_h)??1290,obreM=nN(hor.obre_min)??horaAMin(hor.obre_h)??420;
  const {efTM:monsTancaM,efOM:monsObreM,capActiu:monsCapActiu,enCap:monsEnCap}=monsHorariEfectiu(hor);
@@ -3608,11 +3609,23 @@ async function tControl(){const el=$("#tCtrl");if(!el)return;const tok=TOK;
  let d;try{d=await ctrlDe();await monsLlista()}catch(e){CTRL=null;if(tok!==TOK||!$("#tCtrl"))return;
   $("#tCtrl").removeAttribute("aria-busy");$("#tCtrl").innerHTML=avisErr(`No s'ha pogut carregar el control (${e&&e.message||e}).`);return}
  if(tok!==TOK||!$("#tCtrl"))return;pintaControl(d)}
+let CTRL_TRIM=0,MONS_TRIM=0;
+function trimDeMon(id){return (typeof TRIM_MON!=="undefined"&&TRIM_MON[id])||1}
+function etTrim(tr){return tr===2?"2n T":tr===3?"3r T":"1r T"}
+function barraTrimHtml(actiu,llista,attr){
+ const c=[llista.length,0,0,0];
+ llista.forEach(m=>{const t=trimDeMon(m.id);if(t>=1&&t<=3)c[t]++});
+ return `<div class="pin-acc" role="group" aria-label="Filtra per trimestre" style="gap:6px">${[[0,"Tots"],[1,"1r T"],[2,"2n T"],[3,"3r T"]].map(([v,tit])=>`<button type="button" class="btn ${actiu===v?"":"sec "}petit" ${attr}="${v}" aria-pressed="${actiu===v}">${tit} (${c[v]})</button>`).join("")}</div>`;
+}
 function pintaControl(d){const el=$("#tCtrl");if(!el)return;el.removeAttribute("aria-busy");d=oB(d);CTRL_D=d;
  const nd=DEMO?` disabled aria-disabled="true" title="No disponible en demo"`:"";
  const {xatAct,hAct,tancaMons,monsNit,monsEnCap,tancaM,obreM,monsTancaM,monsObreM,tancatH}=estatXatCtrl(d);
  const tancats=new Set(aR(d.mons_tancats).map(x=>String(x).trim().toLowerCase()));
- const ms=(MONSL&&MONSL.length?MONSL:Object.entries(ASSIGS).map(([id,nom])=>({id,nom}))),nOb=ms.filter(m=>!tancats.has(m.id)).length;
+ const ms=(MONSL&&MONSL.length?MONSL:Object.entries(ASSIGS).map(([id,nom])=>({id,nom})));
+ const msVis=CTRL_TRIM?ms.filter(m=>trimDeMon(m.id)===CTRL_TRIM):ms;
+ const nObVis=msVis.filter(m=>!tancats.has(m.id)).length;
+ const nTancVis=msVis.length-nObVis;
+ const etqLot=CTRL_TRIM?etTrim(CTRL_TRIM):"tots";
  const pillX=!xatAct?`<span class="pill bad" id="ctrlXatEstat">malament · Tancat manualment</span>`:tancatH?`<span class="pill warn" id="ctrlXatEstat">avís · Tancat per horari (${minAHora(tancaM)}–${minAHora(obreM)})</span>`:`<span class="pill ok" id="ctrlXatEstat">bé · Obert ara${hAct?` (${minAHora(tancaM)})`:""}</span>`;
  const ark=oB(d.arkanoid_inv),arkOb=ark.obert!==false,arkAct=ark.actiu!==false,arkAn=ark.anunci!==false,arkMin=Math.max(1,Math.min(60,+(ark.min_min||10)||10)),arkPts=Math.max(1,Math.min(500,+(ark.min_pts||25)||25)),arkRatio=Math.max(1,Math.min(4,+(ark.ratio_estudi_joc||2)||2)),arkMax=Math.max(5,Math.min(30,+(ark.max_joc_min||15)||15)),arkVig=(ark.vigilia_mode==="tancat"||ark.vigilia_mode==="igual")?ark.vigilia_mode:"meitat";
  const arkPausaEx=Math.max(1,Math.min(arkMax,Math.floor(arkMin/arkRatio)));
@@ -3652,12 +3665,13 @@ function pintaControl(d){const el=$("#tCtrl");if(!el)return;el.removeAttribute("
   </div>
   <div class="ctrl-box ctrl-mons-box">
    <div class="ctrl-cap"><h3>${ic("llibre")}Mons a la web</h3>
-    <div style="display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap">${monsNit?`<span class="pill warn">🌙 Tancats de nit (${minAHora(monsTancaM)}–${minAHora(monsObreM)}${capEt})</span>`:tancaMons?`<span class="pill info">🌙 Nit: ${minAHora(monsTancaM)}–${minAHora(monsObreM)}${capEt}</span>`:""}<span class="pill ${nOb===ms.length?"ok":nOb===0?"bad":"warn"}" id="ctrlMonsEstat">${nOb} de ${ms.length} oberts</span>
-     <button class="btn sec petit" type="button" id="ctrlMonsObre"${nd||tancats.size===0?" disabled":""}>Activa'ls tots</button>
-     <button class="btn sec petit" type="button" id="ctrlMonsTanca"${nd||tancats.size===ms.length?" disabled":""}>Tanca'ls tots</button></div></div>
-   <div class="ctrl-mons">${ms.map(m=>{const ob=!tancats.has(m.id),tr=(typeof TRIM_MON!=="undefined"&&TRIM_MON[m.id])||1,trL=tr===2?"2n T":tr===3?"3r T":"1r T";return `<div class="ctrl-mon${ob?"":" tancat"}" style="--mc:${colAssig(m.id)}">
+    <div style="display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap">${monsNit?`<span class="pill warn">🌙 Tancats de nit (${minAHora(monsTancaM)}–${minAHora(monsObreM)}${capEt})</span>`:tancaMons?`<span class="pill info">🌙 Nit: ${minAHora(monsTancaM)}–${minAHora(monsObreM)}${capEt}</span>`:""}<span class="pill ${msVis.length&&nObVis===msVis.length?"ok":msVis.length&&nObVis===0?"bad":msVis.length?"warn":"neutre"}" id="ctrlMonsEstat">${nObVis} de ${msVis.length} oberts</span>
+     <button class="btn sec petit" type="button" id="ctrlMonsObre"${nd||!msVis.length||nTancVis===0?" disabled":""}>${CTRL_TRIM?`Activa ${etqLot}`:"Activa'ls tots"}</button>
+     <button class="btn sec petit" type="button" id="ctrlMonsTanca"${nd||!msVis.length||nObVis===0?" disabled":""}>${CTRL_TRIM?`Tanca ${etqLot}`:"Tanca'ls tots"}</button></div></div>
+   <div style="margin:0 0 10px">${barraTrimHtml(CTRL_TRIM,ms,"data-ctrl-trim")}</div>
+   ${msVis.length?`<div class="ctrl-mons">${msVis.map(m=>{const ob=!tancats.has(m.id),tr=trimDeMon(m.id),trL=etTrim(tr);return `<div class="ctrl-mon${ob?"":" tancat"}" style="--mc:${colAssig(m.id)}">
     <div class="ctrl-mon-t"><b title="${esc(m.nom)}">${esc(nomAssig(m.id))}</b><small>${ob?"Obert":"🔒 Tancat"} · ${trL}</small></div>
-    <button class="sw" type="button" role="switch" data-ctrl-mon="${esc(m.id)}" aria-label="${esc(nomAssig(m.id))}" aria-checked="${ob}"${nd}><i></i><span>${ob?"Obert":"Tancat"}</span></button></div>`}).join("")}</div>
+    <button class="sw" type="button" role="switch" data-ctrl-mon="${esc(m.id)}" aria-label="${esc(nomAssig(m.id))}" aria-checked="${ob}"${nd}><i></i><span>${ob?"Obert":"Tancat"}</span></button></div>`}).join("")}</div>`:`<p class="muted" style="margin:4px 0 0;font-size:13px">Encara no hi ha cap món publicat al ${esc(etqLot)}.</p>`}
   </div>
  </div>`;
  $("#ctrlXatSw").onclick=()=>ctrlCanvia({xat_actiu:!xatAct},xatAct?"Xat tancat":"Xat obert");
@@ -3705,8 +3719,9 @@ function pintaControl(d){const el=$("#tCtrl");if(!el)return;el.removeAttribute("
  $("#ctrlArkSw").onclick=()=>{const v=llegeixArk(false);ctrlCanvia({arkanoid_inv:arkPayload(v,{actiu:!arkAct})},arkAct?"Invitació a Arkanoid desactivada":"Invitació a Arkanoid activada ✓")};
  $("#ctrlArkAnunciSw").onclick=()=>{const v=llegeixArk(false);ctrlCanvia({arkanoid_inv:arkPayload(v,{anunci:!arkAn})},arkAn?"Anunci inicial del joc amagat desactivat":"Anunci inicial del joc amagat activat ✓")};
  const btArkAct=$("#ctrlArkAct");if(btArkAct)btArkAct.onclick=()=>navega("sessions",{tab:"jocs"});
- $("#ctrlMonsObre").onclick=()=>ctrlCanvia({mons_tancats:[]},"Tots els mons activats");
- $("#ctrlMonsTanca").onclick=async()=>{if(await dialeg({titol:"Tancar tots els mons?",ok:"Sí, tanca'ls tots",icona:"llibre",cos:`<p>Tots els mons sortiran amb <b>🔒 TANCAT</b> a la portada i els nens no hi podran entrar fins que en tornis a activar algun.</p><p>Les estrelles del rànquing es mantenen intactes.</p>`}))ctrlCanvia({mons_tancats:ms.map(m=>m.id)},"Tots els mons tancats")};
+ el.querySelectorAll("[data-ctrl-trim]").forEach(b=>b.onclick=()=>{CTRL_TRIM=+b.dataset.ctrlTrim||0;pintaControl(d)});
+ $("#ctrlMonsObre").onclick=()=>{const nou=new Set(tancats);msVis.forEach(m=>nou.delete(m.id));ctrlCanvia({mons_tancats:[...nou]},CTRL_TRIM?`Mons del ${etqLot} activats`:"Tots els mons activats")};
+ $("#ctrlMonsTanca").onclick=async()=>{const tit=CTRL_TRIM?`Tancar els mons del ${etqLot}?`:"Tancar tots els mons?";if(await dialeg({titol:tit,ok:CTRL_TRIM?`Sí, tanca ${etqLot}`:"Sí, tanca'ls tots",icona:"llibre",cos:`<p>${CTRL_TRIM?`Els ${msVis.length} mons del <b>${esc(etqLot)}</b>`:`Tots els mons`} sortiran amb <b>🔒 TANCAT</b> a la portada i els nens no hi podran entrar fins que en tornis a activar algun.</p><p>Les estrelles del rànquing es mantenen intactes.</p>`})){const nou=new Set(tancats);msVis.forEach(m=>nou.add(m.id));ctrlCanvia({mons_tancats:[...nou]},CTRL_TRIM?`Mons del ${etqLot} tancats`:"Tots els mons tancats")}};
  el.querySelectorAll("[data-ctrl-mon]").forEach(b=>b.onclick=()=>{const id=b.dataset.ctrlMon,nou=new Set(tancats);if(nou.has(id))nou.delete(id);else nou.add(id);
   ctrlCanvia({mons_tancats:[...nou]},`${nomAssig(id)}: ${nou.has(id)?"tancat 🔒":"obert ✓"}`)})}
 async function toggleMonCtrl(id){if(!id)return;if(DEMO){toast("No disponible en demo","avis");return}
@@ -3714,6 +3729,11 @@ async function toggleMonCtrl(id){if(!id)return;if(DEMO){toast("No disponible en 
  const k=normMonId(id),nou=new Set(aR(oB(d).mons_tancats).map(x=>String(x).trim().toLowerCase()));
  if(nou.has(k))nou.delete(k);else nou.add(k);
  await ctrlCanvia({mons_tancats:[...nou]},`${nomAssig(k)}: ${nou.has(k)?"tancat 🔒":"obert ✓"}`)}
+async function toggleLabCtrl(id){if(!id)return;if(DEMO){toast("No disponible en demo","avis");return}
+ let d=CTRL_D;if(!d){try{d=await ctrlDe()}catch(e){toast(e==="falta"?"Cal executar supabase/bn_control.sql al SQL Editor de Supabase":`No s'ha pogut carregar el control (${e})`,"err");return}}
+ const k=normMonId(id),nou=new Set(aR(oB(d).labs_tancats).map(x=>String(x).trim().toLowerCase()));
+ if(nou.has(k))nou.delete(k);else nou.add(k);
+ await ctrlCanvia({labs_tancats:[...nou]},`Laboratori ${nomAssig(k)}: ${nou.has(k)?"OFF (desactivat)":"ON (actiu) ✓"}`)}
 async function ctrlCanvia(patch,msgOk){if(DEMO){toast("No disponible en demo","avis");return}
  try{let r;
   if(CTRL_NOMES_XAT&&"xat_actiu" in patch){const xc=Object.assign({},XCFG0,(CTRL_D&&CTRL_D.xc)||{},X&&X.cfg||{},{actiu:!!patch.xat_actiu});
@@ -3725,8 +3745,12 @@ async function ctrlCanvia(patch,msgOk){if(DEMO){toast("No disponible en demo","a
   if($("#xatTopSw")){const ex=estatXatCtrl(r);$("#xatTopSw").setAttribute("aria-checked",String(ex.xatAct));$("#xatTopSw span").textContent=ex.xatAct?"Obert":"Tancat"}
   if($("#kpiXatPill")){const ex=estatXatCtrl(r);$("#kpiXatPill").innerHTML=ex.obertAra?pillEstat("be","Xat obert ara"):ex.xatAct?pillEstat("avis","Tancat per horari"):pillEstat("malament","Tancat manualment")}
   const tancats=new Set(aR(oB(r).mons_tancats).map(x=>String(x).trim().toLowerCase()));
-  if(TAULES.tMons)TAULES.tMons.rows.forEach(rw=>{rw.obert=!tancats.has(rw.id)});
+  const labsTancats=new Set(aR(oB(r).labs_tancats).map(x=>String(x).trim().toLowerCase()));
+  if(TAULES.tMons)TAULES.tMons.rows.forEach(rw=>{rw.obert=!tancats.has(rw.id);rw.labActiu=!labsTancats.has(rw.id)});
+  if(TAULES.tMonsLabs)TAULES.tMonsLabs.rows.forEach(rw=>{rw.actiu=!labsTancats.has(rw.id)});
   $$("[data-mon-sw]").forEach(sw=>{const ob=!tancats.has(normMonId(sw.dataset.monSw));sw.setAttribute("aria-checked",String(ob));const sp=sw.querySelector("span");if(sp)sp.textContent=ob?"Obert":"Tancat"});
+  $$("[data-lab-sw]").forEach(sw=>{const act=!labsTancats.has(normMonId(sw.dataset.labSw));sw.setAttribute("aria-checked",String(act));const sp=sw.querySelector("span");if(sp)sp.textContent=act?"ON":"OFF"});
+  $$("[data-lab-pill]").forEach(pl=>{const k=normMonId(pl.dataset.labPill),act=!labsTancats.has(k);pl.classList.toggle("ok",act);pl.classList.toggle("neutre",!act);if(pl.dataset.labOn&&pl.dataset.labOff)pl.textContent=act?pl.dataset.labOn:pl.dataset.labOff});
   const pMon=$("#fitxaMonEstat");if(pMon&&ELEM){const ob=!tancats.has(normMonId(ELEM));pMon.innerHTML=ob?pillEstat("be","Obert a la portada"):pillEstat("malament","Tancat a la portada")}
   toast(msgOk||"Desat")}
  catch(e){toast(e==="falta"?"Cal executar supabase/bn_control.sql al SQL Editor de Supabase":`No s'ha pogut desar (${e})`,"err")}}
@@ -4176,6 +4200,7 @@ async function vistaMonsLlista(cos,tk){
  catch(e){if(tk!==TOK||!$("#monsCos"))return;cos.innerHTML=avisErr(`No s'han pogut carregar els mons (${e}).`);return}
  if(tk!==TOK||VISTA!=="mons"||ELEM||!$("#monsCos"))return;
  const tancats=new Set(aR(oB(ctrl).mons_tancats).map(x=>String(x).trim().toLowerCase()));
+ const labsTancats=new Set(aR(oB(ctrl).labs_tancats).map(x=>String(x).trim().toLowerCase()));
  const pendMap=new Map(),avuiMap=new Map();
  if(pendOk){const L=Array.isArray(rep)?rep:aR(oB(rep).temes);
   L.forEach(r=>{if(!r||typeof r!=="object"||r.assig==null)return;const a=String(r.assig);pendMap.set(a,(pendMap.get(a)||0)+(nN(r.n)||0));avuiMap.set(a,(avuiMap.get(a)||0)+(nN(r.avui)||0))})}
@@ -4191,11 +4216,16 @@ async function vistaMonsLlista(cos,tk){
   const encert=qTot?Math.round(qOk*100/qTot):null;
   const temps=ls.filter(l=>l.event==="temps").reduce((s,l)=>s+(+((l.detall||{}).s)||0),0);
   const li=labInfo(m.id),vs=visPerMon.get(m.id);
-  const labN=li?li.total:0,labDone=vs?vs.completats:0,labProg=vs?vs.enCurs:0;
-  return {id:m.id,nom:nomAssig(m.id),titol:m.titol||"",obert:!tancats.has(m.id),nens:nensAct,nota,tests:te.length,encert,respostes:qTot,temps,pendents:pendOk?(pendMap.get(m.id)||0):null,avui:pendOk?(avuiMap.get(m.id)||0):0,labN,labDone,labProg};
+  const labN=li?li.total:0,labDone=vs?vs.completats:0,labProg=vs?vs.enCurs:0,labActiu=!labsTancats.has(m.id);
+  const trim=trimDeMon(m.id);
+  return {id:m.id,nom:nomAssig(m.id),titol:m.titol||"",trim,obert:!tancats.has(m.id),nens:nensAct,nota,tests:te.length,encert,respostes:qTot,temps,pendents:pendOk?(pendMap.get(m.id)||0):null,avui:pendOk?(avuiMap.get(m.id)||0):0,labN,labDone,labProg,labActiu};
  });
  const cols=[
-  {k:"nom",t:"Món",cls:"nw",q:r=>`${r.nom} ${r.titol} ${r.id}${r.labN?" lab visual":""}`,h:r=>`<button type="button" class="nen-b" data-obre-mon="${esc(r.id)}">${pillMon(r.id)}</button>${r.labN?` <button type="button" class="pill ok" style="cursor:pointer;border:0" data-obre-mon="${esc(r.id)}" data-obre-tab="lab" title="Obre el control del laboratori visual (${r.labN} fitxes) · ${r.labDone} completats · ${r.labProg} en curs">🧪 Lab (${r.labN})${r.labDone||r.labProg?` · ${r.labDone} ✅${r.labProg?` · ${r.labProg} ⏳`:""}`:""}</button>`:""}`},
+  {k:"nom",t:"Món",cls:"nw",q:r=>`${r.nom} ${r.titol} ${r.id} ${etTrim(r.trim)}${r.labN?" lab visual":""}`,h:r=>{
+   const txtOn=`🧪 Lab (${r.labN})${r.labDone||r.labProg?` · ${r.labDone} ✅${r.labProg?` · ${r.labProg} ⏳`:""}`:""}`;
+   const txtOff=`🧪 Lab OFF`;
+   return `<button type="button" class="nen-b" data-obre-mon="${esc(r.id)}">${pillMon(r.id)}</button> <span class="xip">${etTrim(r.trim)}</span>${r.labN?` <button type="button" class="pill ${r.labActiu?"ok":"neutre"}" style="cursor:pointer;border:0" data-obre-mon="${esc(r.id)}" data-obre-tab="lab" data-lab-pill="${esc(r.id)}" data-lab-on="${esc(txtOn)}" data-lab-off="${esc(txtOff)}" title="Obre el control del laboratori visual (${r.labN} fitxes) · ${r.labDone} completats · ${r.labProg} en curs">${r.labActiu?txtOn:txtOff}</button>`:""}`;
+  }},
   {k:"obert",t:"Estat",cls:"nw",v:r=>r.obert?1:0,csv:r=>r.obert?"Obert":"Tancat",h:r=>`<button class="sw" type="button" role="switch" data-mon-sw="${esc(r.id)}" aria-label="Estat de ${esc(r.nom)}" aria-checked="${r.obert}"${nd}><i></i><span>${r.obert?"Obert":"Tancat"}</span></button>`},
   {k:"nens",t:"Nens actius",num:true},
   {k:"nota",t:"Nota mitjana",num:true,h:r=>r.nota==null?`<span class="muted">—</span>`:`${cpc(r.nota)} <span class="muted">(${r.tests})</span>`},
@@ -4203,21 +4233,30 @@ async function vistaMonsLlista(cos,tk){
   {k:"temps",t:"Temps",num:true,h:r=>r.temps?fmtT(r.temps):`<span class="muted">0 min</span>`},
   {k:"pendents",t:"Errors pendents",num:true,v:r=>r.pendents,h:r=>r.pendents==null?`<span class="muted">—</span>`:r.pendents?`<b>${r.pendents}</b>${r.avui?` <span class="pill warn" title="Toquen avui">${r.avui} avui</span>`:""}`:`<span class="muted">0</span>`}
  ];
- const prev=TAULES.tMons;
  const labResumRows=[...visPerMon.values()].map(v=>{
   const pct=v.tot?Math.round(v.completats*100/v.tot):0;
-  return {id:v.info.assig,nom:nomAssig(v.info.assig),total:v.info.total,completats:v.completats,enCurs:v.enCurs,pendents:v.pendents,premis:v.premis,tot:v.tot,pct};
+  return {id:v.info.assig,nom:nomAssig(v.info.assig),trim:trimDeMon(v.info.assig),actiu:!labsTancats.has(v.info.assig),total:v.info.total,completats:v.completats,enCurs:v.enCurs,pendents:v.pendents,premis:v.premis,tot:v.tot,pct};
  });
  const labResumCols=[
-  {k:"nom",t:"Laboratori",cls:"nw",h:r=>`<button type="button" class="nen-b" data-obre-mon="${esc(r.id)}" data-obre-tab="lab">${pillMon(r.id)}</button> <span class="muted" style="font-size:12px">${r.total} fitxes</span>`},
+  {k:"nom",t:"Laboratori",cls:"nw",h:r=>`<button type="button" class="nen-b" data-obre-mon="${esc(r.id)}" data-obre-tab="lab">${pillMon(r.id)}</button> <span class="xip">${etTrim(r.trim)}</span> <span class="muted" style="font-size:12px">${r.total} fitxes</span>`},
+  {k:"actiu",t:"Estat",cls:"nw",v:r=>r.actiu?1:0,csv:r=>r.actiu?"ON":"OFF",h:r=>`<button class="sw" type="button" role="switch" data-lab-sw="${esc(r.id)}" aria-label="Laboratori visual de ${esc(r.nom)}" aria-checked="${r.actiu}"${nd}><i></i><span>${r.actiu?"ON":"OFF"}</span></button>`},
   {k:"completats",t:"Completats",num:true,h:r=>`<span class="pill ok">${r.completats} ✅</span>`},
   {k:"enCurs",t:"En curs",num:true,h:r=>r.enCurs?`<span class="pill neutre">${r.enCurs} ⏳</span>`:`<span class="muted">0</span>`},
   {k:"pendents",t:"Pendents",num:true,h:r=>`<span class="muted">${r.pendents}</span>`},
   {k:"pct",t:"Adopció",num:true,h:r=>mini(r.pct,100,"ok",`${r.pct}%`)},
   {k:"acc",t:"",cls:"nw",ord:false,csv:()=>"",h:r=>`<button type="button" class="btn sec petit" data-obre-mon="${esc(r.id)}" data-obre-tab="lab">Veure alumnes →</button>`}
  ];
- const labCard=labResumRows.length?card("monsLabs","c-12","diana","🧪 Control de laboratoris visuals",visRaw?"Dades acumulades reals (premis oficials, progrés al núvol i registre d'activitat). Clica un laboratori per veure el detall alumne per alumne.":"Mostrant dades del registre del període (activa supabase/bn_admin_visuals.sql per veure l'estat acumulat complet).",taula("tMonsLabs",labResumCols,labResumRows,{k:"completats",desc:true,eines:false,etiqueta:"Resum de laboratoris visuals",csvNom:"bona-nota-labs-resum",fila:r=>` class="clic" data-obre-mon="${esc(r.id)}" data-obre-tab="lab" tabindex="0"`})):"";
- cos.innerHTML=`<div class="pila"><div class="targeta">${taula("tMons",cols,rows,{k:prev?prev.k:"nens",desc:prev?prev.desc:true,manteQ:true,etiqueta:"Llista de mons",csvNom:"bona-nota-mons",fila:r=>` class="clic" data-mon="${esc(r.id)}" tabindex="0"`})}</div>${labCard}</div>`;
+ const pintaLlista=()=>{
+  const prev=TAULES.tMons;
+  const rowsVis=MONS_TRIM?rows.filter(r=>r.trim===MONS_TRIM):rows;
+  const labsVis=MONS_TRIM?labResumRows.filter(r=>r.trim===MONS_TRIM):labResumRows;
+  const barraTrim=`<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px">${barraTrimHtml(MONS_TRIM,rows,"data-mons-trim")}</div>`;
+  const taulaMonsHtml=rowsVis.length?taula("tMons",cols,rowsVis,{k:prev?prev.k:"nens",desc:prev?prev.desc:true,manteQ:true,etiqueta:"Llista de mons",csvNom:"bona-nota-mons",fila:r=>` class="clic" data-mon="${esc(r.id)}" tabindex="0"`}):buit("llibre",`Encara no hi ha cap món publicat al ${etTrim(MONS_TRIM)}.`);
+  const labCard=labsVis.length?card("monsLabs","c-12","diana","🧪 Control de laboratoris visuals",visRaw?"Activa o desactiva cada laboratori visual amb l'interruptor ON/OFF. Clica una fila per veure el detall alumne per alumne.":"Mostrant dades del registre del període (activa supabase/bn_admin_visuals.sql per veure l'estat acumulat complet).",taula("tMonsLabs",labResumCols,labsVis,{k:"completats",desc:true,eines:false,etiqueta:"Resum de laboratoris visuals",csvNom:"bona-nota-labs-resum",fila:r=>` class="clic" data-obre-mon="${esc(r.id)}" data-obre-tab="lab" tabindex="0"`})):"";
+  cos.innerHTML=`<div class="pila"><div class="targeta">${barraTrim}${taulaMonsHtml}</div>${labCard}</div>`;
+  cos.querySelectorAll("[data-mons-trim]").forEach(b=>b.onclick=()=>{MONS_TRIM=+b.dataset.monsTrim||0;pintaLlista()});
+ };
+ pintaLlista();
 }
 async function detallMon(c,monId0){
  const tok=++TOK,monId=normMonId(monId0);
@@ -4284,11 +4323,13 @@ async function pintaMonLab(monId,tok){
  const tp=$("#mtp-lab");if(!tp||tp.dataset.estat)return;
  tp.dataset.estat="carrega";
  tp.innerHTML=`<div class="pila"><div id="monLabKpis">${esqKpis(4)}</div>${card("monLabCard","c-12","diana",`🧪 Alumnes al laboratori · ${nomAssig(monId)}`,"Control acumulat de qui ha iniciat, està fent o ha completat el laboratori visual d'aquest món. Clica una fila per veure'n les dates exactes al segon.",`<div id="monLabCos" aria-busy="true"><div class="esq esq-f"></div><div class="esq esq-f"></div></div>`)}</div>`;
- let raw=null,errSql=null;
- try{await asseguraLogs();raw=await visualsDe()}
+ let raw=null,errSql=null,ctrl=CTRL_D;
+ try{await asseguraLogs();[raw,ctrl]=await Promise.all([visualsDe(),ctrl?Promise.resolve(ctrl):ctrlDe().catch(()=>null)])}
  catch(e){errSql=e}
  if(tok!==TOK||ELEM!==monId||!$("#monLabCos"))return;
  tp.dataset.estat="fet";
+ const nd=DEMO?` disabled aria-disabled="true" title="No disponible en demo"`:"";
+ const labAct=!new Set(aR(oB(ctrl).labs_tancats).map(x=>String(x).trim().toLowerCase())).has(monId);
  const files=construeixFilesVisuals(raw,monId);
  const nComp=files.filter(x=>x.estat==="completat").length,nCurs=files.filter(x=>x.estat==="en_curs").length,nPend=files.filter(x=>x.estat==="pendent").length,nPrem=files.filter(x=>x.premi).length;
  const pcComp=files.length?Math.round(nComp*100/files.length):0;
@@ -4304,7 +4345,7 @@ async function pintaMonLab(monId,tok){
  const pintaTaula=()=>{
   const sub=filtre==="tots"?files:files.filter(x=>x.estat===filtre);
   const fBtn=(id,tit,n)=>`<button type="button" class="btn ${filtre===id?"":"sec "}petit" data-lab-f="${id}">${tit} (${n})</button>`;
-  const barra=`<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px">${fBtn("tots","Tots",files.length)}${fBtn("completat","Completats ✅",nComp)}${fBtn("en_curs","En curs ⏳",nCurs)}${fBtn("pendent","Pendents",nPend)}</div>`;
+  const barra=`<div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:10px">${fBtn("tots","Tots",files.length)}${fBtn("completat","Completats ✅",nComp)}${fBtn("en_curs","En curs ⏳",nCurs)}${fBtn("pendent","Pendents",nPend)}<span style="margin-left:auto;display:inline-flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700"><span>Laboratori:</span><button class="sw" type="button" role="switch" data-lab-sw="${esc(monId)}" aria-label="Laboratori visual de ${esc(nomAssig(monId))}" aria-checked="${labAct}"${nd}><i></i><span>${labAct?"ON":"OFF"}</span></button></span></div>`;
   const cols=[
    {k:"nom",t:"Nen",cls:"nw",h:r=>`<span class="nen-c"><button type="button" class="nen-b" data-obre-nen="${esc(r.k)}" title="Obre la fitxa de ${esc(r.nom)}">${avatar(r.nom,"p")}<span>${esc(r.nom)}</span></button>${r.id!=null?`<span class="xip">#${r.id}</span>`:""}</span>`},
    {k:"ordE",t:"Estat",cls:"nw",csv:r=>r.estat==="completat"?"Completat":r.estat==="en_curs"?"En curs":"Pendent",h:r=>r.estat==="completat"?`<span class="pill ok">Completat ✅</span>`:r.estat==="en_curs"?`<span class="pill neutre">En curs ⏳</span>`:`<span class="pill warn">Pendent</span>`},
@@ -6503,7 +6544,7 @@ function demoMon(k,a){const L=DEMO_L.filter(l=>clauNen(l)===k&&l.assig===a),net=
  return {assig:a,mod:ts,ts,reinici:null,punts,temps,dies:dies.size,dia_ult:[...dies].sort().pop()||null,ultim:null,temes,rep,rep_n:rep.length,rep_avui:rep.filter(r=>r.prox<=av).length,
   ob,examens:examens.slice(-20),boss:boss.v?boss:null,apresos,jocs,fonts,ftema,fjoc,est:null}}
 let DEMO_CTRL=null;
-function demoControlRpc(cfg){if(!DEMO_CTRL)DEMO_CTRL={xat_actiu:true,horari:{actiu:true,tanca_mons:false,mons_cap_actiu:false,tanca_min:1290,obre_min:420,mons_tanca_min:1320,mons_obre_min:480,mons_tanca_h:"22:00",mons_obre_h:"08:00",mons_cap_tanca_min:1380,mons_cap_obre_min:540,mons_cap_tanca_h:"23:00",mons_cap_obre_h:"09:00"},mons_tancats:[],llindars:llindarsNorm(null),ranquing:rkCfgNorm(null),arkanoid_inv:{obert:true,actiu:true,anunci:true,min_min:10,min_pts:25,ratio_estudi_joc:2,max_joc_min:15,vigilia_mode:"meitat"}};
+function demoControlRpc(cfg){if(!DEMO_CTRL)DEMO_CTRL={xat_actiu:true,horari:{actiu:true,tanca_mons:false,mons_cap_actiu:false,tanca_min:1290,obre_min:420,mons_tanca_min:1320,mons_obre_min:480,mons_tanca_h:"22:00",mons_obre_h:"08:00",mons_cap_tanca_min:1380,mons_cap_obre_min:540,mons_cap_tanca_h:"23:00",mons_cap_obre_h:"09:00"},mons_tancats:[],labs_tancats:[],llindars:llindarsNorm(null),ranquing:rkCfgNorm(null),arkanoid_inv:{obert:true,actiu:true,anunci:true,min_min:10,min_pts:25,ratio_estudi_joc:2,max_joc_min:15,vigilia_mode:"meitat"}};
  if(cfg&&typeof cfg==="object"){if(typeof cfg.xat_actiu==="boolean")DEMO_CTRL.xat_actiu=cfg.xat_actiu;
   if(typeof cfg.horari_actiu==="boolean")DEMO_CTRL.horari.actiu=cfg.horari_actiu;
   if(typeof cfg.horari_tanca_mons==="boolean")DEMO_CTRL.horari.tanca_mons=cfg.horari_tanca_mons;
@@ -6515,6 +6556,7 @@ function demoControlRpc(cfg){if(!DEMO_CTRL)DEMO_CTRL={xat_actiu:true,horari:{act
   if(typeof cfg.mons_cap_tanca_min==="number"){DEMO_CTRL.horari.mons_cap_tanca_min=cfg.mons_cap_tanca_min;DEMO_CTRL.horari.mons_cap_tanca_h=minAHora(cfg.mons_cap_tanca_min)}
   if(typeof cfg.mons_cap_obre_min==="number"){DEMO_CTRL.horari.mons_cap_obre_min=cfg.mons_cap_obre_min;DEMO_CTRL.horari.mons_cap_obre_h=minAHora(cfg.mons_cap_obre_min)}
   if(Array.isArray(cfg.mons_tancats))DEMO_CTRL.mons_tancats=cfg.mons_tancats.slice();
+  if(Array.isArray(cfg.labs_tancats))DEMO_CTRL.labs_tancats=cfg.labs_tancats.slice();
   if(cfg.reset_llindars===true)DEMO_CTRL.llindars=llindarsNorm(null);
   if(cfg.llindars&&typeof cfg.llindars==="object")DEMO_CTRL.llindars=llindarsNorm(cfg.llindars);
   if(cfg.reset_ranquing===true)DEMO_CTRL.ranquing=rkCfgNorm(null);

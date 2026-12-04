@@ -5,6 +5,14 @@ Com es numeren i com es puja una versió: apartat «Versions» del [README](READ
 
 Les versions fins a la 2.3.0 es van numerar després de publicar-les, a partir de l'historial de commits.
 
+## 2.97.0 · 2026-12-04
+
+### Afegit
+- **Filtre de trimestres als Mons i interruptor ON/OFF dels Laboratoris Visuals (`supabase/bn_control.sql`, `admin/index.html`, `assets/bonanota-visuals.js`, `motor/plantilla-estudi-interactiu.html`, `motor/prova-control-sql.js`, `motor/prova-admin-alta.js` · `g64`):**
+  - Afegida barra de filtre per trimestre (**`Tots` · `1r T` · `2n T` · `3r T`**) a **`/admin/ → Mons → Llista`** (filtra tant la taula de mons com la targeta de laboratoris visuals) i a **`Control ràpid → Mons a la web`** (amb botons massius adaptats al trimestre filtrat: `Activa 2n T` / `Tanca 2n T`).
+  - Afegit **`labs_tancats`** a `supabase/bn_control.sql` (`bn_priv.labs_tancats()`, `bn_estat_web()` i `bn_admin_control()`) i nou interruptor **`ON / OFF`** per a cada laboratori visual a **«🧪 Control de laboratoris visuals»** i a **`Fitxa del món → 🧪 Lab visual`**.
+  - Quan un laboratori es posa en **`OFF`**, `BonaNotaVisuals.setActiu(false)` n'amaga els punts d'entrada al món (inici, fitxes inline, jocs i segell d'àlbum) conservant intactes les estrelles i el progrés (pla `docs/superpowers/specs/2026-12-04-admin-mons-trimestres-labs-onoff-pla-mestre.md`).
+
 ## 2.96.1 · 2026-12-04
 
 ### Corregit
