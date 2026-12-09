@@ -5,6 +5,13 @@ Com es numeren i com es puja una versió: apartat «Versions» del [README](READ
 
 Les versions fins a la 2.3.0 es van numerar després de publicar-les, a partir de l'historial de commits.
 
+## 3.5.2 · 2026-12-09
+
+### Afegit
+- **Botó «✨ Corregeix amb IA» en 1 clic a `/admin/?v=examens` (`CORR-03`):**
+  - El panell lateral de qualsevol intent digital incorpora el botó **«✨ Corregeix amb IA»** que crida l'Edge Function `bn-corregeix-examen` (`mode: "admin"`), emplena automàticament la rúbrica (puntuacions parcials, criteris, errors **A–E** i comentaris breus sense revelar el solucionari), desa el resultat a Supabase i permet retocar qualsevol criteri manualment després.
+  - Insígnia **`✨ IA`** a la taula d'intents i al panell lateral per distingir els exàmens corregits automàticament, amb simulació completa en mode `?demo=1`.
+
 ## 3.5.1 · 2026-12-09
 
 ### Afegit
