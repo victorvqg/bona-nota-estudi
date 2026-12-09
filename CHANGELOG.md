@@ -5,6 +5,12 @@ Com es numeren i com es puja una versió: apartat «Versions» del [README](READ
 
 Les versions fins a la 2.3.0 es van numerar després de publicar-les, a partir de l'historial de commits.
 
+## 2.100.0 · 2026-12-09
+
+### Afegit
+- **Pla Mestre SDD del sistema d'Exàmens Reals (`docs/SDD-MENU-EXAMEN.md` · v5):** especificació completa 100% *opt-in* per a mons nous (zero canvis als 12 mons existents) amb 11 arquetips de pregunta, impressió A4, rúbrica de solucionari amb diagnòstic A–E i nova secció de control `Exàmens` a `/admin/`.
+- **Suport *opt-in* d'Exàmens Reals i Lobby d'Examen (`FASE-01`):** `motor/build.py` detecta automàticament `motor/examens/<mon>.json` (`const EXAMENS`); quan és present en un món nou, la barra substitueix `Obertes` per `Examen` (mantenint `Jocs` intacte) i mostra el Lobby amb targetes de Versió A/B, *Mapa de l'examen + Semàfor* interactiu, guies ràpides (*Parelles que es confonen* i *Com es contesta*), simulacre ràpid i entrenament de preguntes obertes, amb traducció completa al castellà (`motor/eines/ui-es.js`).
+
 ## 2.99.0 · 2026-12-09
 
 ### Afegit
