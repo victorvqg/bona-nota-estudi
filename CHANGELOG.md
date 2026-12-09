@@ -5,6 +5,14 @@ Com es numeren i com es puja una versió: apartat «Versions» del [README](READ
 
 Les versions fins a la 2.3.0 es van numerar després de publicar-les, a partir de l'historial de commits.
 
+## 3.5.1 · 2026-12-09
+
+### Afegit
+- **Motor servidor de correcció automàtica d'exàmens (`CORR-02`):**
+  - Nova Edge Function [`supabase/functions/bn-corregeix-examen/index.ts`](supabase/functions/bn-corregeix-examen/index.ts) que llegeix l'intent i el solucionari privat directament al servidor (`service_role`), avalua amb Claude (`ANTHROPIC_API_KEY`) respectant els criteris `/10`, classifica errors **A–E**, redacta pistes breus sense revelar el solucionari i desa el resultat a `bn_priv.examens_intents`.
+  - Nou SQL [`supabase/bn_examens_ia.sql`](supabase/bn_examens_ia.sql) (idempotent, exclusivament `service_role`) amb límits diaris anti-abús (`4/alumne/dia`, `60/dia` globals) i retorn automàtic de crèdit si Claude falla.
+  - Nova prova automàtica [`motor/prova-correccio-examens.js`](motor/prova-correccio-examens.js) en PGlite (11 comprovacions de seguretat, límits i permisos).
+
 ## 3.5.0 · 2026-12-09
 
 ### Afegit
