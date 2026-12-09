@@ -1,0 +1,502 @@
+/* ==========================================================================
+   Bona Nota · Motor d'Execució d'Exàmens Reals (FASE-02 · assets/bonanota-examens.js)
+   Carregat només en mons nous amb motor/examens/<mon>.json (100% opt-in).
+   SEGURETAT: Aquest mòdul NO conté ni rep mai cap solucionari (model, criteris
+   ni errorTipic). El solucionari viu exclusivament al backend (/admin/).
+   ========================================================================== */
+(function(){
+"use strict";
+
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmtP=p=>{const n=Number(p);return Number.isFinite(n)?String(n).replace(".",","):""};
+const fmtTime=s=>{const m=Math.max(0,Math.floor(s/60)),r=Math.max(0,s%60);return `${String(m).padStart(2,"0")}:${String(r).padStart(2,"0")}`};
+
+const L_CA={
+ tornar:"← Torna als exàmens",
+ briefingTit:"Abans de començar l'examen",
+ reglesTit:"Normes de la prova",
+ predTit:"Quina nota creus que trauràs?",
+ predSub:"Tria obligatòriament la teva predicció sobre 10 abans de començar. Al final la compararem amb la nota real.",
+ predTria:"Tria una nota de 0 a 10",
+ comenca:"Comença l'examen ▶",
+ imprimeix:"🖨️ Imprimeix en A4",
+ veureText:"📄 Veure text",
+ tancaText:"Tanca el text ✕",
+ amagaCrono:"Amaga crono",
+ mostraCrono:"Mostra crono",
+ entregar:"Revisar i entregar ▶",
+ respostes:"respostes",
+ desaAuto:"Desat automàticament",
+ tempsAcabat:"S'ha acabat el temps! Revisa el checklist i entrega l'examen.",
+ gateTit:"✎ Abans d'entregar",
+ gateSub:"Marca totes les caselles per confirmar que has revisat l'examen.",
+ gateBuides:n=>`Atenció: tens ${n} pregunta${n===1?"":"es"} sense completar.`,
+ gateSalta:"Ves-hi",
+ gateSegueix:"← Seguir revisant",
+ gateConfirma:"Entregar examen ✓",
+ entregatTit:"Examen entregat!",
+ entregatSub:"Les teves respostes s'han guardat correctament. La correcció oficial i el diagnòstic A–E els revisarà el pare/mare o professor des del panell d'administració.",
+ prediccioLbl:"La teva predicció",
+ tempsLbl:"Temps utilitzat",
+ contestadesLbl:"Preguntes contestades",
+ estatLbl:"Estat",
+ pendentCorr:"Pendent de correcció",
+ tornaLobby:"← Tornar al Lobby d'Exàmens",
+ imprRespostes:"🖨️ Imprimeix les meves respostes (A4)",
+ a4Nom:"Nom:",
+ a4Data:"Data:",
+ a4Nota:"Nota:",
+ a4Pred:"Quina nota creus que trauràs?",
+ si:"Sí",
+ no:"No",
+ perQue:"Per què?",
+ reescriu:"Escriu la frase correcta:",
+ errorDetectat:"Quin és l'error?",
+ terminacions:"Terminacions",
+ term1:"1 terminació",
+ term2:"2 terminacions",
+ formaConc:"Forma concordada",
+ reglaMotiu:"Regla / motiu",
+ traduccio:"Traducció",
+ escriuResp:"Escriu la teva resposta aquí…",
+ fraseSi:"Frase on SÍ són sinònims:",
+ fraseNo:"Frase on NO són sinònims:"
+};
+
+const L_ES={
+ tornar:"← Volver a los exámenes",
+ briefingTit:"Antes de empezar el examen",
+ reglesTit:"Normas de la prueba",
+ predTit:"¿Qué nota crees que sacarás?",
+ predSub:"Elige obligatoriamente tu predicción sobre 10 antes de empezar. Al final la compararemos con la nota real.",
+ predTria:"Elige una nota de 0 a 10",
+ comenca:"Empezar el examen ▶",
+ imprimeix:"🖨️ Imprimir en A4",
+ veureText:"📄 Ver texto",
+ tancaText:"Cerrar texto ✕",
+ amagaCrono:"Ocultar crono",
+ mostraCrono:"Mostrar crono",
+ entregar:"Revisar y entregar ▶",
+ respostes:"respondidas",
+ desaAuto:"Guardado automático",
+ tempsAcabat:"¡Se acabó el tiempo! Revisa el checklist y entrega el examen.",
+ gateTit:"✎ Antes de entregar",
+ gateSub:"Marca todas las casillas para confirmar que has revisado el examen.",
+ gateBuides:n=>`Atención: tienes ${n} pregunta${n===1?"":"s"} sin completar.`,
+ gateSalta:"Ir",
+ gateSegueix:"← Seguir revisando",
+ gateConfirma:"Entregar examen ✓",
+ entregatTit:"¡Examen entregado!",
+ entregatSub:"Tus respuestas se han guardado correctamente. La corrección oficial y el diagnóstico A–E los revisará el padre/madre o profesor desde el panel de administración.",
+ prediccioLbl:"Tu predicción",
+ tempsLbl:"Tiempo utilizado",
+ contestadesLbl:"Preguntas contestadas",
+ estatLbl:"Estado",
+ pendentCorr:"Pendiente de corrección",
+ tornaLobby:"← Volver al Lobby de Exámenes",
+ imprRespostes:"🖨️ Imprimir mis respuestas (A4)",
+ a4Nom:"Nombre:",
+ a4Data:"Fecha:",
+ a4Nota:"Nota:",
+ a4Pred:"¿Qué nota crees que sacarás?",
+ si:"Sí",
+ no:"No",
+ perQue:"¿Por qué?",
+ reescriu:"Escribe la frase correcta:",
+ errorDetectat:"¿Cuál es el error?",
+ terminacions:"Terminaciones",
+ term1:"1 terminación",
+ term2:"2 terminaciones",
+ formaConc:"Forma concordada",
+ reglaMotiu:"Regla / motivo",
+ traduccio:"Traducción",
+ escriuResp:"Escribe tu respuesta aquí…",
+ fraseSi:"Frase donde SÍ son sinónimos:",
+ fraseNo:"Frase donde NO son sinónimos:"
+};
+
+let ST=null; // estat actiu de la sessió d'examen
+
+function L(){return (typeof EXAMENS!=="undefined"&&EXAMENS&&EXAMENS.llengua==="es")?L_ES:L_CA}
+function clauSessio(verId){const mon=(typeof ASSIG!=="undefined"&&ASSIG&&ASSIG.id)||"mon";return `bn_exv2_draft_${mon}_${verId}`}
+function aturaCrono(){if(ST&&ST.timer){clearInterval(ST.timer);ST.timer=null}}
+function desaDraft(){if(!ST)return;try{sessionStorage.setItem(clauSessio(ST.ver.id),JSON.stringify({pred:ST.pred,res:ST.res,elapsed:ST.elapsed,startedAt:ST.startedAt}))}catch(e){}}
+function carregaDraft(verId){try{return JSON.parse(sessionStorage.getItem(clauSessio(verId))||"null")}catch(e){return null}}
+function netejaDraft(verId){try{sessionStorage.removeItem(clauSessio(verId))}catch(e){}}
+
+function getVal(k){return (ST&&ST.res&&ST.res[k]!=null)?String(ST.res[k]):""}
+function setVal(k,v){if(!ST)return;ST.res[k]=v;desaDraft();actualitzaProgres()}
+
+function preguntaContestada(p){
+ const pre=`p${p.num}_`;
+ const keys=Object.keys(ST.res).filter(k=>k===`p${p.num}`||k.startsWith(pre));
+ return keys.some(k=>String(ST.res[k]||"").trim().length>0);
+}
+function comptaContestades(){
+ if(!ST)return {fetes:0,total:0,buides:[]};
+ const ps=ST.ver.preguntes||[],buides=[];
+ let fetes=0;
+ ps.forEach(p=>{if(preguntaContestada(p))fetes++;else buides.push(p.num)});
+ return {fetes,total:ps.length,buides};
+}
+function actualitzaProgres(){
+ const el=document.getElementById("exv2Prog");
+ if(!el||!ST)return;
+ const c=comptaContestades(),t=L();
+ el.textContent=`${c.fetes}/${c.total} ${t.respostes}`;
+}
+
+function trobaVersio(verId){
+ if(typeof EXAMENS==="undefined"||!EXAMENS||!Array.isArray(EXAMENS.versions))return null;
+ return EXAMENS.versions.find(v=>v.id===verId)||EXAMENS.versions[0]||null;
+}
+
+// ====================== 1. BRIEFING + PREDICCIÓ ======================
+function renderBriefing(ver){
+ aturaCrono();
+ const t=L(),draft=carregaDraft(ver.id);
+ ST={ver,pred:draft&&draft.pred!=null?Number(draft.pred):null,res:(draft&&draft.res)||{},elapsed:(draft&&draft.elapsed)||0,startedAt:Date.now(),cronoOcult:false,timer:null};
+ const app=document.getElementById("app");
+ const notes=[];for(let n=0;n<=10;n+=0.5)notes.push(n);
+ app.innerHTML=`<div class="exv2-wrap">
+  <div class="exv2-top-back"><button class="btn sec" type="button" onclick="BonaNotaExamens.surt()">${esc(t.tornar)}</button></div>
+  <div class="exv2-brief">
+   <div class="exv2-brief-col">
+    <span class="ex-ver">${esc(ver.versio?`Versió ${ver.versio}`:"Examen")}</span>
+    <h2>${esc(ver.titol||"Examen")}</h2>
+    <p class="exv2-meta">${ver.duradaMin||50} min · ${fmtP(ver.puntuacioTotal||10)} p. · ${(ver.preguntes||[]).length} preguntes</p>
+    <div class="exv2-rules"><b>${esc(t.reglesTit)}</b><p>${esc(ver.avís||"Sense apunts. Quan una pregunta demana dues coses, contesta les dues.")}</p></div>
+   </div>
+   <div class="exv2-pred-box">
+    <h3>${esc(t.predTit)}</h3>
+    <p>${esc(t.predSub)}</p>
+    <div class="exv2-pred-val" id="exv2PredVal">${ST.pred!=null?`${fmtP(ST.pred)} / 10`:esc(t.predTria)}</div>
+    <div class="exv2-pred-grid" role="radiogroup" aria-label="${esc(t.predTit)}">
+     ${notes.map(n=>`<button type="button" class="exv2-pbtn" data-pred="${n}" aria-pressed="${ST.pred===n}" onclick="BonaNotaExamens.triaPred(${n})">${fmtP(n)}</button>`).join("")}
+    </div>
+   </div>
+  </div>
+  <div class="exv2-brief-acc">
+   <button class="btn" id="exv2BtStart" type="button" ${ST.pred==null?"disabled":""} onclick="BonaNotaExamens.comenca()">${esc(t.comenca)}</button>
+   <button class="btn sec" type="button" onclick="BonaNotaExamens.imprimeix('${esc(ver.id)}',false)">${esc(t.imprimeix)}</button>
+  </div>
+ </div>`;
+}
+
+function triaPred(n){
+ if(!ST)return;
+ ST.pred=Number(n);desaDraft();
+ const v=document.getElementById("exv2PredVal");if(v)v.textContent=`${fmtP(ST.pred)} / 10`;
+ document.querySelectorAll(".exv2-pbtn").forEach(b=>b.setAttribute("aria-pressed",String(Number(b.dataset.pred)===ST.pred)));
+ const bt=document.getElementById("exv2BtStart");if(bt)bt.disabled=false;
+}
+
+// ====================== 2. RENDER DELS 11 ARQUETIPS ======================
+function renderPregunta(p){
+ const t=L(),k=`p${p.num}`,tip=p.tipus||"oberta";
+ let cos="";
+
+ if(tip==="relaciona_i_dedueix"){
+  const cols=p.caselles||[],ops=p.opcions||[];
+  cos+=`<div class="exv2-match">
+   ${ops.length?`<div class="exv2-ops">${ops.map(o=>`<span class="exv2-op-chip">${esc(o)}</span>`).join("")}</div>`:""}
+   <div class="exv2-match-rows">${cols.map((c,i)=>{
+    const fk=`${k}_m${i}`;
+    return `<label class="exv2-match-row"><input class="exv2-mini-in" type="text" maxlength="4" value="${esc(getVal(fk))}" oninput="BonaNotaExamens.set('${fk}',this.value)" aria-label="${esc(c.txt||c)}"><span>${esc(c.txt||c)}</span></label>`;
+   }).join("")}</div>
+   ${p.deduccio?`<div class="exv2-sub"><label>${esc(p.deduccio)}<textarea class="exv2-ta" rows="2" placeholder="${esc(t.escriuResp)}" oninput="BonaNotaExamens.set('${k}_ded',this.value)">${esc(getVal(`${k}_ded`))}</textarea></label></div>`:""}
+  </div>`;
+ }
+ else if(tip==="afirmacio_trampa"){
+  const sn=getVal(`${k}_sn`);
+  cos+=`${p.afirmacio?`<blockquote class="exv2-quote">${esc(p.afirmacio)}</blockquote>`:""}
+  <div class="exv2-sn" role="group" aria-label="${esc(t.si)} / ${esc(t.no)}">
+   <button type="button" class="exv2-sn-btn" aria-pressed="${sn==="si"}" onclick="BonaNotaExamens.setToggle('${k}_sn','si',this)">${esc(t.si)}</button>
+   <button type="button" class="exv2-sn-btn" aria-pressed="${sn==="no"}" onclick="BonaNotaExamens.setToggle('${k}_sn','no',this)">${esc(t.no)}</button>
+  </div>
+  <div class="exv2-sub"><label>${esc(p.preguntaPerQue||t.perQue)}<textarea class="exv2-ta" rows="${p.liniesA4||3}" placeholder="${esc(t.escriuResp)}" oninput="BonaNotaExamens.set('${k}_pq',this.value)">${esc(getVal(`${k}_pq`))}</textarea></label></div>`;
+ }
+ else if(tip==="escena_vinyeta"){
+  const subs=p.subparts||[];
+  cos+=`${p.escena?`<div class="exv2-vinyeta">${esc(p.escena)}</div>`:""}`;
+  if(subs.length){
+   cos+=subs.map((s,i)=>{const fk=`${k}_s${i}`;return `<div class="exv2-sub"><label><b>${esc(s.etq||String.fromCharCode(97+i)+")")}</b> ${esc(s.enunciat||s)}<textarea class="exv2-ta" rows="${s.linies||2}" placeholder="${esc(t.escriuResp)}" oninput="BonaNotaExamens.set('${fk}',this.value)">${esc(getVal(fk))}</textarea></label></div>`}).join("");
+  }else{
+   cos+=`<textarea class="exv2-ta" rows="${p.liniesA4||5}" placeholder="${esc(t.escriuResp)}" oninput="BonaNotaExamens.set('${k}',this.value)">${esc(getVal(k))}</textarea>`;
+  }
+ }
+ else if(tip==="concorda_classifica"){
+  const items=p.items||[];
+  cos+=`<div class="exv2-conc">${items.map((it,i)=>{
+   const fkF=`${k}_f${i}`,fkT=`${k}_t${i}`,tv=getVal(fkT);
+   return `<div class="exv2-conc-row">
+    <span class="exv2-conc-lbl">${esc(it.frase||it)}</span>
+    <input class="exv2-in" type="text" placeholder="${esc(t.formaConc)}" value="${esc(getVal(fkF))}" oninput="BonaNotaExamens.set('${fkF}',this.value)">
+    <div class="exv2-sn" role="group" aria-label="${esc(t.terminacions)}">
+     <button type="button" class="exv2-sn-btn" aria-pressed="${tv==="1"}" onclick="BonaNotaExamens.setToggle('${fkT}','1',this)">${esc(t.term1)}</button>
+     <button type="button" class="exv2-sn-btn" aria-pressed="${tv==="2"}" onclick="BonaNotaExamens.setToggle('${fkT}','2',this)">${esc(t.term2)}</button>
+    </div>
+   </div>`;
+  }).join("")}</div>`;
+ }
+ else if(tip==="error_reescriptura"){
+  const frases=p.frases||[];
+  cos+=`<div class="exv2-err-list">${frases.map((f,i)=>{
+   const lletra=String.fromCharCode(97+i)+")";
+   return `<div class="exv2-err-card">
+    <div class="exv2-err-frase"><b>${lletra}</b> ${esc(f.frase||f)}</div>
+    <label>${esc(t.errorDetectat)} <input class="exv2-in" type="text" value="${esc(getVal(`${k}_e${i}`))}" oninput="BonaNotaExamens.set('${k}_e${i}',this.value)"></label>
+    <label>${esc(t.perQue)} <input class="exv2-in" type="text" value="${esc(getVal(`${k}_p${i}`))}" oninput="BonaNotaExamens.set('${k}_p${i}',this.value)"></label>
+    <label>${esc(t.reescriu)} <input class="exv2-in" type="text" value="${esc(getVal(`${k}_r${i}`))}" oninput="BonaNotaExamens.set('${k}_r${i}',this.value)"></label>
+   </div>`;
+  }).join("")}</div>`;
+ }
+ else if(tip==="analisi_frase"){
+  const camps=p.camps||[];
+  cos+=`${p.frase?`<div class="exv2-quote">${esc(p.frase)}</div>`:""}`;
+  if(camps.length){
+   cos+=`<div class="exv2-camps">${camps.map((c,i)=>`<label class="exv2-sub"><span>${esc(c)}</span><input class="exv2-in" type="text" value="${esc(getVal(`${k}_c${i}`))}" oninput="BonaNotaExamens.set('${k}_c${i}',this.value)"></label>`).join("")}</div>`;
+  }
+  if(p.justificacio){
+   cos+=`<div class="exv2-sub"><label>${esc(p.justificacio)}<textarea class="exv2-ta" rows="2" placeholder="${esc(t.escriuResp)}" oninput="BonaNotaExamens.set('${k}_j',this.value)">${esc(getVal(`${k}_j`))}</textarea></label></div>`;
+  }
+ }
+ else if(tip==="sinonims_context"){
+  cos+=`<div class="exv2-sub"><label>${esc(p.labelSi||t.fraseSi)}<input class="exv2-in" type="text" value="${esc(getVal(`${k}_si`))}" oninput="BonaNotaExamens.set('${k}_si',this.value)"></label></div>
+  <div class="exv2-sub"><label>${esc(p.labelNo||t.fraseNo)}<input class="exv2-in" type="text" value="${esc(getVal(`${k}_no`))}" oninput="BonaNotaExamens.set('${k}_no',this.value)"></label></div>
+  <div class="exv2-sub"><label>${esc(p.preguntaPerQue||t.perQue)}<textarea class="exv2-ta" rows="2" placeholder="${esc(t.escriuResp)}" oninput="BonaNotaExamens.set('${k}_pq',this.value)">${esc(getVal(`${k}_pq`))}</textarea></label></div>`;
+ }
+ else if(tip==="ortografia_regla"){
+  const paraules=p.paraules||[];
+  cos+=`<div class="exv2-orto">${paraules.map((w,i)=>{
+   const reqRegla=typeof w==="object"?!!w.regla:i<4;
+   const txt=typeof w==="object"?w.mot:w;
+   return `<div class="exv2-orto-row">
+    <span class="exv2-orto-w">${esc(txt)}</span>
+    <input class="exv2-mini-in" type="text" maxlength="4" placeholder="_" value="${esc(getVal(`${k}_l${i}`))}" oninput="BonaNotaExamens.set('${k}_l${i}',this.value)" aria-label="${esc(txt)}">
+    ${reqRegla?`<input class="exv2-in" type="text" placeholder="${esc(t.reglaMotiu)}" value="${esc(getVal(`${k}_r${i}`))}" oninput="BonaNotaExamens.set('${k}_r${i}',this.value)">`:`<span class="exv2-orto-no"></span>`}
+   </div>`;
+  }).join("")}</div>`;
+ }
+ else if(tip==="trampa_bilingue"){
+  const paraules=p.paraules||[];
+  cos+=`<div class="exv2-trampes">${paraules.map((w,i)=>`<label class="exv2-trampa-row"><b>${esc(w.cat||w)}</b> → <input class="exv2-in" type="text" placeholder="${esc(t.traduccio)}" value="${esc(getVal(`${k}_t${i}`))}" oninput="BonaNotaExamens.set('${k}_t${i}',this.value)"></label>`).join("")}</div>
+  <div class="exv2-sub"><label>${esc(p.preguntaPerQue||t.perQue)}<textarea class="exv2-ta" rows="2" placeholder="${esc(t.escriuResp)}" oninput="BonaNotaExamens.set('${k}_pq',this.value)">${esc(getVal(`${k}_pq`))}</textarea></label></div>`;
+ }
+ else{
+  // lectura_narrador, lectura_estructura, multipart o oberta genèrica
+  const subs=p.subparts||[];
+  if(subs.length){
+   cos+=subs.map((s,i)=>{const fk=`${k}_s${i}`;return `<div class="exv2-sub"><label><b>${esc(s.etq||String.fromCharCode(97+i)+")")}</b> ${esc(s.enunciat||s)}<textarea class="exv2-ta" rows="${s.linies||2}" placeholder="${esc(t.escriuResp)}" oninput="BonaNotaExamens.set('${fk}',this.value)">${esc(getVal(fk))}</textarea></label></div>`}).join("");
+  }else{
+   cos+=`<textarea class="exv2-ta" rows="${p.liniesA4||4}" placeholder="${esc(t.escriuResp)}" oninput="BonaNotaExamens.set('${k}',this.value)">${esc(getVal(k))}</textarea>`;
+  }
+ }
+
+ return `<article class="exv2-q" id="exv2-q-${p.num}">
+  <header class="exv2-q-cap">
+   <span class="exv2-q-num">${p.num}.</span>
+   <div class="exv2-q-en">${esc(p.enunciat||"")}</div>
+   <span class="exv2-q-pts">(${fmtP(p.punts)} p.)</span>
+  </header>
+  <div class="exv2-q-cos">${cos}</div>
+ </article>`;
+}
+
+// ====================== 3. EXECUCIÓ EN MODE FOCUS ======================
+function comenca(){
+ if(!ST||ST.pred==null)return;
+ const ver=ST.ver,t=L(),teText=!!(ver.textBase&&ver.textBase.cos);
+ const totalSec=(ver.duradaMin||50)*60;
+ const app=document.getElementById("app");
+ const textHtml=teText?`<div class="exv2-text-card"><span class="exv2-text-badge">${esc(ver.textBase.etiqueta||"Text base")}</span><h3>${esc(ver.textBase.titol||"")}</h3><div class="exv2-text-cos">${esc(ver.textBase.cos).replace(/\n/g,"<br>")}</div></div>`:"";
+
+ app.innerHTML=`<div class="exv2-run">
+  <div class="exv2-bar">
+   <div class="exv2-bar-l">
+    <strong class="exv2-bar-tit">${esc(ver.titol||"Examen")}</strong>
+    <span class="exv2-prog" id="exv2Prog"></span>
+   </div>
+   <div class="exv2-bar-r">
+    ${teText?`<button class="btn sec exv2-btn-txt" type="button" onclick="BonaNotaExamens.obreText()">${esc(t.veureText)}</button>`:""}
+    <button class="exv2-crono" id="exv2Crono" type="button" onclick="BonaNotaExamens.toggleCrono()" aria-label="${esc(t.amagaCrono)}">⏱ ${fmtTime(Math.max(0,totalSec-ST.elapsed))}</button>
+    <button class="btn verd" type="button" onclick="BonaNotaExamens.obreGate()">${esc(t.entregar)}</button>
+   </div>
+  </div>
+  <div class="exv2-body${teText?" exv2-split":""}">
+   ${teText?`<aside class="exv2-aside" aria-label="Text de lectura">${textHtml}</aside>`:""}
+   <div class="exv2-qs">
+    ${(ver.preguntes||[]).map(renderPregunta).join("")}
+    ${ver.peu?`<p class="exv2-peu">💡 ${esc(ver.peu)}</p>`:""}
+    <div class="exv2-fi-acc">
+     <button class="btn verd" type="button" onclick="BonaNotaExamens.obreGate()">${esc(t.entregar)}</button>
+    </div>
+   </div>
+  </div>
+ </div>
+ ${teText?`<div class="exv2-drawer-wrap" id="exv2Drawer" hidden onclick="if(event.target===this)BonaNotaExamens.tancaText()"><div class="exv2-drawer" role="dialog" aria-modal="true" aria-label="${esc(ver.textBase.titol||"Text")}"><div class="exv2-drawer-cap"><b>${esc(ver.textBase.titol||"Text")}</b><button class="btn sec" type="button" onclick="BonaNotaExamens.tancaText()">${esc(t.tancaText)}</button></div><div class="exv2-drawer-cos">${textHtml}</div></div></div>`:""}
+ <div id="exv2GateHost"></div>`;
+
+ actualitzaProgres();
+ aturaCrono();
+ ST.timer=setInterval(()=>{
+  if(!ST)return;
+  ST.elapsed++;
+  if(ST.elapsed%15===0)desaDraft();
+  const rest=Math.max(0,totalSec-ST.elapsed);
+  const el=document.getElementById("exv2Crono");
+  if(el){
+   el.classList.toggle("warn",rest<=600&&rest>0);
+   el.classList.toggle("end",rest===0);
+   el.textContent=ST.cronoOcult?"⏱ ••••":`⏱ ${fmtTime(rest)}`;
+  }
+  if(rest===0){aturaCrono();const c=document.getElementById("exv2Crono");if(c)c.title=t.tempsAcabat}
+ },1000);
+}
+
+function toggleCrono(){
+ if(!ST)return;
+ ST.cronoOcult=!ST.cronoOcult;
+ const el=document.getElementById("exv2Crono"),totalSec=(ST.ver.duradaMin||50)*60;
+ if(el)el.textContent=ST.cronoOcult?"⏱ ••••":`⏱ ${fmtTime(Math.max(0,totalSec-ST.elapsed))}`;
+}
+function obreText(){const d=document.getElementById("exv2Drawer");if(d)d.hidden=false}
+function tancaText(){const d=document.getElementById("exv2Drawer");if(d)d.hidden=true}
+
+// ====================== 4. GATE CHECKLIST «ABANS D'ENTREGAR» ======================
+function obreGate(){
+ if(!ST)return;
+ const t=L(),c=comptaContestades();
+ const checks=(ST.ver.checklistPreEntrega&&ST.ver.checklistPreEntrega.length)?ST.ver.checklistPreEntrega:[
+  "He contestat totes les parts de cada pregunta?",
+  "Si demanen 4 coses, n'he posat 4?",
+  "On diu «per què», hi ha un «perquè» a la meva resposta?"
+ ];
+ const host=document.getElementById("exv2GateHost");if(!host)return;
+ host.innerHTML=`<div class="exv2-modal-wrap" id="exv2GateWrap" onclick="if(event.target===this)BonaNotaExamens.tancaGate()">
+  <div class="exv2-modal" role="dialog" aria-modal="true" aria-labelledby="exv2GateT">
+   <h3 id="exv2GateT">${esc(t.gateTit)}</h3>
+   <p class="exv2-modal-sub">${esc(t.gateSub)}</p>
+   ${c.buides.length?`<div class="exv2-warn-box"><b>⚠ ${esc(t.gateBuides(c.buides.length))}</b><div class="exv2-jump">${c.buides.map(n=>`<button type="button" class="btn sec" onclick="BonaNotaExamens.salta(${n})">P${n} · ${esc(t.gateSalta)}</button>`).join("")}</div></div>`:""}
+   <div class="exv2-checks">
+    ${checks.map((ch,i)=>`<label class="exv2-chk"><input type="checkbox" data-chk="${i}" onchange="BonaNotaExamens.comprovaGate()"><span>${esc(ch)}</span></label>`).join("")}
+   </div>
+   <div class="exv2-modal-acc">
+    <button class="btn sec" type="button" onclick="BonaNotaExamens.tancaGate()">${esc(t.gateSegueix)}</button>
+    <button class="btn verd" id="exv2BtEntrega" type="button" disabled onclick="BonaNotaExamens.entrega()">${esc(t.gateConfirma)}</button>
+   </div>
+  </div>
+ </div>`;
+}
+function tancaGate(){const h=document.getElementById("exv2GateHost");if(h)h.innerHTML=""}
+function salta(num){tancaGate();const q=document.getElementById(`exv2-q-${num}`);if(q)q.scrollIntoView({behavior:"smooth",block:"center"})}
+function comprovaGate(){
+ const all=[...document.querySelectorAll("#exv2GateHost input[type=checkbox]")];
+ const ok=all.length>0&&all.every(x=>x.checked);
+ const bt=document.getElementById("exv2BtEntrega");if(bt)bt.disabled=!ok;
+}
+
+// ====================== 5. ENTREGA (SENSE SOLUCIONARI AL CLIENT) ======================
+function entrega(){
+ if(!ST)return;
+ aturaCrono();tancaGate();
+ const t=L(),c=comptaContestades(),ver=ST.ver;
+ const registre={
+  examen_id:ver.id,
+  versio:ver.versio||"A",
+  mode:"real",
+  prediccio:ST.pred,
+  nota:null, // pendent de correcció oficial al backend /admin/
+  nota_max:ver.puntuacioTotal||10,
+  durada_s:ST.elapsed,
+  checklist_ok:true,
+  contestades:c.fetes,
+  total:c.total,
+  respostes:Object.assign({},ST.res),
+  d:new Date().toISOString().slice(0,10)
+ };
+ if(typeof S!=="undefined"&&S){
+  S.examensV2=Array.isArray(S.examensV2)?S.examensV2:[];
+  S.examensV2.push(registre);
+  if(typeof desa==="function")desa();
+ }
+ netejaDraft(ver.id);
+ const app=document.getElementById("app");
+ app.innerHTML=`<div class="exv2-done">
+  <div class="exv2-done-ic">✅</div>
+  <h2>${esc(t.entregatTit)}</h2>
+  <p>${esc(t.entregatSub)}</p>
+  <div class="exv2-done-kpis">
+   <div><small>${esc(t.prediccioLbl)}</small><b>${fmtP(registre.prediccio)} / 10</b></div>
+   <div><small>${esc(t.tempsLbl)}</small><b>${fmtTime(registre.durada_s)}</b></div>
+   <div><small>${esc(t.contestadesLbl)}</small><b>${c.fetes} / ${c.total}</b></div>
+   <div><small>${esc(t.estatLbl)}</small><b>${esc(t.pendentCorr)}</b></div>
+  </div>
+  <div class="exv2-brief-acc">
+   <button class="btn" type="button" onclick="BonaNotaExamens.surt()">${esc(t.tornaLobby)}</button>
+   <button class="btn sec" type="button" onclick="BonaNotaExamens.imprimeix('${esc(ver.id)}',true)">${esc(t.imprRespostes)}</button>
+  </div>
+ </div>`;
+}
+
+// ====================== 6. IMPRESSIÓ A4 NETA (3 PÀGINES) ======================
+function liniesHtml(n){let h="";for(let i=0;i<(n||3);i++)h+='<div class="exv2-a4-linia"></div>';return h}
+function imprimeix(verId,ambRespostes){
+ const ver=trobaVersio(verId);if(!ver)return;
+ const t=L(),res=(ambRespostes&&ST&&ST.ver.id===ver.id)?ST.res:{};
+ let host=document.getElementById("exv2PrintSheet");
+ if(!host){host=document.createElement("div");host.id="exv2PrintSheet";host.className="exv2-print-sheet";document.body.appendChild(host)}
+ const checks=(ver.checklistPreEntrega&&ver.checklistPreEntrega.length)?ver.checklistPreEntrega:[
+  "He contestat totes les parts de cada pregunta?",
+  "Si demanen 4 coses, n'he posat 4?",
+  "On diu «per què», hi ha un «perquè» a la meva resposta?"
+ ];
+ const nom=(typeof S!=="undefined"&&S&&S.nom&&S.nom!=="Visitant")?S.nom:"";
+ host.innerHTML=`
+  <div class="exv2-a4-cap">
+   <div><h1>${esc(ver.titol||"Examen")}</h1><p>${esc(ver.avís||"")}</p></div>
+   <div class="exv2-a4-meta">
+    <div>${esc(t.a4Nom)} <span>${esc(nom)}</span></div>
+    <div>${esc(t.a4Data)} <span></span></div>
+    <div>${esc(t.a4Nota)} <span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;/ ${fmtP(ver.puntuacioTotal||10)}</span></div>
+   </div>
+  </div>
+  <div class="exv2-a4-pred"><b>${esc(t.a4Pred)}</b> <span>${ambRespostes&&ST&&ST.pred!=null?fmtP(ST.pred)+" / 10":"_____ / 10"}</span></div>
+  ${ver.textBase&&ver.textBase.cos?`<div class="exv2-a4-text"><b>${esc(ver.textBase.titol||"Text")}</b><p>${esc(ver.textBase.cos).replace(/\n/g,"<br>")}</p></div>`:""}
+  <div class="exv2-a4-qs">${(ver.preguntes||[]).map(p=>{
+   const pre=`p${p.num}`,vals=ambRespostes?Object.entries(res).filter(([k,v])=>(k===pre||k.startsWith(pre+"_"))&&String(v||"").trim()).map(([,v])=>v):[];
+   return `<div class="exv2-a4-q">
+    <div class="exv2-a4-qcap"><b>${p.num}. ${esc(p.enunciat||"")}</b><span>(${fmtP(p.punts)} p.)</span></div>
+    ${p.afirmacio?`<div class="exv2-a4-box">«${esc(p.afirmacio)}»</div>`:""}
+    ${p.escena?`<div class="exv2-a4-box">${esc(p.escena)}</div>`:""}
+    ${p.frase?`<div class="exv2-a4-box">${esc(p.frase)}</div>`:""}
+    ${vals.length?`<div class="exv2-a4-resp">${vals.map(v=>`<div>${esc(v)}</div>`).join("")}</div>`:liniesHtml(p.liniesA4||3)}
+   </div>`;
+  }).join("")}</div>
+  <div class="exv2-a4-chk"><b>${esc(t.gateTit)}</b><ul>${checks.map(c=>`<li>☐ ${esc(c)}</li>`).join("")}</ul></div>
+  ${ver.peu?`<div class="exv2-a4-peu">${esc(ver.peu)}</div>`:""}
+ `;
+ window.print();
+}
+
+function surt(){aturaCrono();ST=null;if(typeof vista==="function")vista("examen")}
+
+function setToggle(k,val,btn){
+ setVal(k,getVal(k)===val?"":val);
+ const cur=getVal(k),grp=btn&&btn.parentElement;
+ if(grp)grp.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(b===btn&&cur===val)));
+}
+
+function obre(verId,mode){
+ const ver=trobaVersio(verId);
+ if(!ver){surt();return}
+ if(mode==="print"){imprimeix(ver.id,false);return}
+ renderBriefing(ver);
+}
+
+document.addEventListener("keydown",e=>{
+ if(e.key==="Escape"){tancaText();tancaGate()}
+});
+
+window.BonaNotaExamens={obre,triaPred,comenca,set:setVal,setToggle,toggleCrono,obreText,tancaText,obreGate,tancaGate,salta,comprovaGate,entrega,imprimeix,surt};
+})();

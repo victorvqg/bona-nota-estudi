@@ -5,6 +5,11 @@ Com es numeren i com es puja una versió: apartat «Versions» del [README](READ
 
 Les versions fins a la 2.3.0 es van numerar després de publicar-les, a partir de l'historial de commits.
 
+## 2.101.0 · 2026-12-09
+
+### Afegit
+- **Motor d'Execució d'Exàmens Reals (`assets/bonanota-examens.js` · `FASE-02`):** carregat només en mons nous amb `motor/examens/<mon>.json` (0 KB extra als 12 mons existents), amb Briefing + predicció obligatòria `/10`, cronòmetre discret de 50 min, auto-desat a `sessionStorage`, vista partida amb *drawer* de text per a iPad vertical, suport als 11 arquetips reals de pregunta, Gate Checklist obligatori «✎ Abans d'entregar» amb detector de preguntes buides i impressió A4 neta (`@media print`). Seguretat estricta: zero solucionari al client de l'usuari.
+
 ## 2.100.0 · 2026-12-09
 
 ### Afegit

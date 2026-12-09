@@ -39,15 +39,18 @@ _dolents = sorted(k for k in _dif if k not in _valids)
 assert not _dolents, f"motor/dificultat.json ({assig}): aquests ids no existeixen a motor/qids.json: {', '.join(_dolents)}"
 assert all(v in (1, 2, 3) for v in _dif.values()), f"motor/dificultat.json ({assig}): la dificultat ha de ser 1, 2 o 3"
 mons_js += "\nconst QDIF=" + json.dumps(_dif, separators=(",", ":")) + ";"
+import hashlib
 # exàmens reals opt-in (motor/examens/<assig>.json → const EXAMENS={...}|null); zero impacte als mons sense fitxer
 _fex = d / "examens" / f"{assig}.json"
 if _fex.exists():
     _ex = json.loads(_fex.read_text())
     mons_js += "\nconst EXAMENS=" + json.dumps(_ex, ensure_ascii=False, separators=(",", ":")) + ";"
+    v_ex = hashlib.sha1((d.parent / "assets" / "bonanota-examens.js").read_bytes()).hexdigest()[:8]
+    ex_script = f'\n<script src="../../assets/bonanota-examens.js?v={v_ex}"></script>'
 else:
     mons_js += "\nconst EXAMENS=null;"
+    ex_script = ""
 # sprites.js (els avatars de la salutació) amb «?v=<empremta>», la mateixa que tot.py posa a la portada
-import hashlib
 v_spr = hashlib.sha1((d.parent / "sprites.js").read_bytes()).hexdigest()[:8]
 # laboratori visual interactiu (opcional): només s'injecta si ASSIG.visual està definit a dades/<assig>.js
 has_visual = bool(re.search(r'\bvisual\s*:\s*\{', dades.split("const T=")[0]))
@@ -74,12 +77,13 @@ html = (
     .replace("{{TITOL}}", f"{nom}{tema} · {curs} | Bona Nota")
     .replace("sprites.js?v=__SPR__", f"sprites.js?v={v_spr}")
     .replace("/*VISUAL_SCRIPT*/", vis_script, 1)
+    .replace("/*EXAMEN_SCRIPT*/", ex_script, 1)
     .replace("/*VISUAL_INICI*/", vis_inici, 1)
     .replace("/*VISUAL_FITXA*/", vis_fitxa, 1)
     .replace("/*VISUAL_JOC*/", vis_joc, 1)
     .replace("/*VISUAL_INIT*/", vis_init, 1)
 )
-assert "{{" not in html and "/*DADES*/" not in html and "/*MONS*/" not in html and "__SPR__" not in html and "/*VISUAL_" not in html
+assert "{{" not in html and "/*DADES*/" not in html and "/*MONS*/" not in html and "__SPR__" not in html and "/*VISUAL_" not in html and "/*EXAMEN_" not in html
 out = d.parent / (sys.argv[2] if len(sys.argv) > 2 else assig) / "index.html"
 out.parent.mkdir(parents=True, exist_ok=True)
 out.write_text(html)
