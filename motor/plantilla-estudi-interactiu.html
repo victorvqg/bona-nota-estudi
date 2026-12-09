@@ -1547,10 +1547,14 @@ function pintaExamen(obreMapa){
  const intents=Array.isArray(S.examensV2)?S.examensV2:[];
  let h=`<div class="ex-cap"><h2>${ICO.examen} ${EXAMENS.unitat||"Examen de la unitat"}</h2><span class="ex-badge">Mode Examen Real · 50 min · 10 punts</span></div>`;
  h+=`<div class="ex-grid">${vs.map(v=>{
-  const ul=[...intents].reverse().find(x=>x.examen_id===v.id);
-  const est=ul?(ul.nota!=null?`Última nota: ${ul.nota}/10`:"Entregat · pendent de correcció"):"No fet";
-  return `<div class="ex-card"><div class="ex-card-cap"><span class="ex-ver">Versió ${v.versio||"A"}</span><span class="ex-meta">${v.duradaMin||50} min · ${v.puntuacioTotal||10} p. · ${est}</span></div><h3>${v.titol||`Examen · Versió ${v.versio||"A"}`}</h3><p>${v.avís||"Sense apunts. Contesta totes les parts de cada pregunta i revisa el checklist abans d'entregar."}</p><div class="ex-acc"><button class="btn" type="button" onclick="obreExamenV2('${v.id}','real')">Comença (${v.duradaMin||50} min) ▶</button><button class="btn sec" type="button" onclick="obreExamenV2('${v.id}','print')">🖨️ Imprimeix A4</button>${ul&&ul.nota!=null?`<button class="btn sec" type="button" onclick="obreExamenV2('${v.id}','informe')">📊 Veure informe i reforç</button>`:""}</div></div>`;
+  const ulIdx=intents.map((x,i)=>x.examen_id===v.id?i:-1).filter(i=>i>=0).pop();
+  const ul=ulIdx!=null?intents[ulIdx]:null;
+  const est=ul?(ul.d?`Últim intent: ${ul.d}`:"Entregat"):"No fet";
+  return `<div class="ex-card"><div class="ex-card-cap"><span class="ex-ver">Versió ${v.versio||"A"}</span><span class="ex-meta">${v.duradaMin||50} min · ${v.puntuacioTotal||10} p. · ${est}</span></div><h3>${v.titol||`Examen · Versió ${v.versio||"A"}`}</h3><p>${v.avís||"Sense apunts. Contesta totes les parts de cada pregunta i revisa el checklist abans d'entregar."}</p><div class="ex-acc"><button class="btn" type="button" onclick="obreExamenV2('${v.id}','real')">Comença (${v.duradaMin||50} min) ▶</button><button class="btn sec" type="button" onclick="obreExamenV2('${v.id}','print')">🖨️ En blanc (A4)</button>${ul?`<button class="btn sec" type="button" onclick="BonaNotaExamens.imprimeix('${v.id}',true,${ulIdx})">📄 PDF entregat</button>`:""}</div></div>`;
  }).join("")}</div>`;
+ if(intents.length){
+  h+=`<details class="ex-det"><summary><span>📄 Els meus exàmens entregats (${intents.length})</span></summary><div class="ex-mapa">${intents.map((x,i)=>`<div class="ex-mp-row"><div class="ex-mp-txt"><b>Versió ${x.versio||"A"} · ${x.d||"—"}</b><small>Predicció: ${x.prediccio!=null?x.prediccio+"/10":"—"}${x.durada_s?` · Temps: ${Math.floor(x.durada_s/60)} min`:""}</small></div><button class="btn sec" type="button" onclick="BonaNotaExamens.imprimeix('${x.examen_id}',true,${i})">📄 PDF</button></div>`).reverse().join("")}</div></details>`;
+ }
  if(mp.length){
   const fetsSem=mp.filter(x=>sem[x.id]==="ok").length;
   h+=`<details class="ex-det"${obreMapa?" open":""}><summary><span>🗺️ Mapa de l'examen + Semàfor (${fetsSem}/${mp.length} dominats)</span></summary><div class="ex-mapa">${mp.map(m=>{

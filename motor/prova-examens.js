@@ -99,5 +99,43 @@ assert(!/Resposta model|Respuesta modelo|solucionari["']/i.test(src), "bonanota-
   assert.strictEqual(rNet.ok, false);
   assert.strictEqual(rNet.codi, "xarxa");
 
-  console.log("✓ prova-examens: càlcul /10, desviació, diagnòstic A–E, reforç filtrat, correcció IA (CORR-04) i seguretat (0 solucionari al client) OK");
+  // 7) Motor compartit PDF A4 (PDF-01): 11 arquetips, nom de fitxer, caselles A–E, Full de correcció i 0 solucionari
+  const pdf = require("../assets/bonanota-examen-pdf.js");
+  const hist = JSON.parse(fs.readFileSync(path.join(__dirname, "examens", "historias.json"), "utf8"));
+  const verA = Object.assign({ llengua: hist.llengua }, hist.versions[0]);
+  const regPdf = {
+    nom: "Ona",
+    examen_id: verA.id,
+    versio: "A",
+    d: "2026-12-09",
+    durada_s: 1845,
+    prediccio: 8,
+    respostes: {
+      p1: "Narrador interno, en 1a persona: subimos, mis.",
+      p3_m0: "a", p3_ded: "Falta la acción.",
+      p4_sn: "no", p4_pq: "Autor y narrador no son lo mismo.",
+      p5_s0: "Cartucho narrativo.",
+      p6_f0: "unas serpientes largas", p6_t0: "2",
+      p7_e0: "muy nacional", p7_p0: "Relacional no admite grado.", p7_r0: "una carretera nacional",
+      p8_c0: "blanca", p8_j: "Cualidad propia de la nieve.",
+      p9_si: "Me tropecé con Juan.", p9_no: "Me tropecé con una piedra.", p9_pq: "Depende del contexto.",
+      p10_l0: "b", p10_r0: "Terminación -aba.",
+      p11_t0: "abogado", p11_pq: "En catalán van con b y en castellano con v o al revés."
+    }
+  };
+  assert.strictEqual(pdf.nomFitxer(verA, regPdf), "Examen_Ona_historias-u4-a_2026-12-09");
+  const htmlPdf = pdf.generaHtml(verA, regPdf, { llengua: "es", ambRespostes: true, ambCasellesCorreccio: true });
+  assert(htmlPdf.includes("<title>Examen_Ona_historias-u4-a_2026-12-09</title>"), "títol del PDF ha de ser el nom de fitxer");
+  assert(htmlPdf.includes("La cometa roja"), "ha d'incloure el text base");
+  assert(htmlPdf.includes("Narrador interno, en 1a persona"), "ha d'incloure P1");
+  assert(htmlPdf.includes("✗ No"), "ha d'incloure selecció No a P4");
+  assert(htmlPdf.includes("2 terminaciones"), "ha d'incloure terminacions a P6");
+  assert(htmlPdf.includes("Terminación -aba."), "ha d'incloure regla a P10");
+  assert(htmlPdf.includes("abogado"), "ha d'incloure traducció a P11");
+  assert(htmlPdf.includes("(Sin respuesta)"), "ha de marcar camps buits amb (Sin respuesta)");
+  assert(htmlPdf.includes("Hoja de corrección"), "ha d'incloure taula final Hoja de corrección");
+  assert(htmlPdf.includes("☐ A"), "ha d'incloure caselles A–E");
+  assert(!/Resposta model|Respuesta modelo|solucionari/i.test(htmlPdf), "el PDF MAI pot incloure cap solucionari");
+
+  console.log("✓ prova-examens: càlcul /10, desviació, diagnòstic A–E, reforç, correcció IA, motor PDF A4 (11 arquetips) i seguretat OK");
 })().catch(e => { console.error(e); process.exit(1); });

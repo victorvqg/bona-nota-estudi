@@ -160,6 +160,26 @@ for m in mons:
 (arrel / "admin" / "preguntes.json").write_text(json.dumps(preguntes, ensure_ascii=False, separators=(",", ":")))
 print(f"✓ admin/preguntes.json: {len(preguntes)} preguntes")
 
+# 3b1) índex públic d'exàmens reals per al tauler d'admin (admin/examens.json): examen_id → versió (0 solucionaris)
+examens_pub = {}
+ex_dir = d / "examens"
+if ex_dir.exists():
+    for fp in sorted(ex_dir.glob("*.json")):
+        if fp.name.startswith("_"):
+            continue
+        raw = json.loads(fp.read_text())
+        for v in raw.get("versions", []):
+            vid = v.get("id")
+            if vid:
+                examens_pub[vid] = {
+                    "assig": raw.get("assig"),
+                    "unitat": raw.get("unitat"),
+                    "llengua": raw.get("llengua", "ca"),
+                    **v,
+                }
+(arrel / "admin" / "examens.json").write_text(json.dumps(examens_pub, ensure_ascii=False, separators=(",", ":")))
+print(f"✓ admin/examens.json: {len(examens_pub)} versions d'examen")
+
 # 3b2) regles del joc per al motor i el tauler d'admin (motor/regles.json i admin/regles.json), extretes de la plantilla
 js_regles = r"""
 const fs=require('fs'),s=fs.readFileSync(process.argv[1],'utf8');

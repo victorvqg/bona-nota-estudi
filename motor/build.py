@@ -45,8 +45,9 @@ _fex = d / "examens" / f"{assig}.json"
 if _fex.exists():
     _ex = json.loads(_fex.read_text())
     mons_js += "\nconst EXAMENS=" + json.dumps(_ex, ensure_ascii=False, separators=(",", ":")) + ";"
+    v_pdf = hashlib.sha1((d.parent / "assets" / "bonanota-examen-pdf.js").read_bytes()).hexdigest()[:8]
     v_ex = hashlib.sha1((d.parent / "assets" / "bonanota-examens.js").read_bytes()).hexdigest()[:8]
-    ex_script = f'\n<script src="../../assets/bonanota-examens.js?v={v_ex}"></script>'
+    ex_script = f'\n<script src="../../assets/bonanota-examen-pdf.js?v={v_pdf}"></script>\n<script src="../../assets/bonanota-examens.js?v={v_ex}"></script>'
 else:
     mons_js += "\nconst EXAMENS=null;"
     ex_script = ""
