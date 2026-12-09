@@ -112,7 +112,7 @@ function respon(st, f, cos) {
  { const { p, ctx, crides, errors, menu, txt, errG, fitxa } = await obre("/admin/?demo");
   await p.waitForSelector("#altesCos table");
   const at = await txt("#altes");
-  ok(at.startsWith("Nens nous") && at.includes("dels últims 7 dies"), "targeta «Nens nous» a Inici amb el període de dalt (7 dies)");
+  ok(at.startsWith("Usuaris nous") && at.includes("dels últims 7 dies"), "targeta «Usuaris nous» a Inici amb el període de dalt (7 dies)");
   ok(at.includes("Gina") && at.includes("Encara no ha jugat") && (await p.$('#altesCos [data-obre-nen="gina"]')) === null, "un perfil sense registre surt com «Encara no ha jugat», sense enllaç a la fitxa");
   ok((await p.$('#altesCos [data-obre-nen="laia"]')) !== null && (await p.$('#altesCos [data-obre-nen="nora"]')) !== null, "els nens nous amb registre al període tenen enllaç a la fitxa");
   // Nens → Llista: 4 KPIs sense subtítol, 7 columnes i sense duplicats d'altes ni d'estrelles per origen
@@ -122,7 +122,7 @@ function respon(st, f, cos) {
   // Tornem a Inici i obrim la fitxa des d'una alta
   await menu("inici"); await p.waitForSelector('#altesCos [data-obre-nen="laia"]');
   await p.click('#altesCos [data-obre-nen="laia"]'); await p.waitForSelector("#tb-nuv");
-  ok((await txt("#titol")) === "Fitxa del nen" && (await txt(".perfil h2")) === "Laia" && (await p.$("#selFitxaNen")) !== null, "el nom d'una alta obre la seva fitxa amb el selector ràpid de nen (#selFitxaNen)");
+  ok((await txt("#titol")) === "Fitxa de l'usuari" && (await txt(".perfil h2")) === "Laia" && (await p.$("#selFitxaNen")) !== null, "el nom d'una alta obre la seva fitxa amb el selector ràpid d'usuari (#selFitxaNen)");
   // 5 pestanyes amb el teclat: Resum i estrelles · Gràfics · Aprenentatge · Sessions i benestar · Núvol i gestió
   const nomsTabs = await p.$$eval(".pestanyes [role=tab]", bs => bs.map(b => b.textContent.trim()));
   ok(nomsTabs.join(" | ") === "Resum i estrelles | Gràfics | Aprenentatge | Sessions i benestar | Núvol i gestió", "les 5 pestanyes de la Fitxa tenen l'estructura nova");
