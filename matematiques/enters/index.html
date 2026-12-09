@@ -22,7 +22,7 @@ window.BN_ACT={arrel:"../../"};
 // En tornar a l'app després de més de 10 minuts amagada: a la portada recarrega sola; dins d'un món, com que el nen pot
 // estar a mig test, només surt un avís amb un botó per actualitzar quan vulgui.
 (function(){
- const C=window.BN_ACT||{},ARREL=C.arrel||"./",VER="8cebe7abbf",KR="bn_act_recarrega",DEU=6e5;
+ const C=window.BN_ACT||{},ARREL=C.arrel||"./",VER="9ae5f3ae59",KR="bn_act_recarrega",DEU=6e5;
  if(location.protocol==="file:"||VER.indexOf("__")===0||!window.fetch)return;
  let fet=0,amagat=0;
  const quan=f=>document.body?f():document.addEventListener("DOMContentLoaded",f);
@@ -956,6 +956,22 @@ body.suau svg .fgL{animation:none!important;stroke-dashoffset:0}
 .exv2-done-kpis small{display:block;color:var(--gris);font-size:12px;font-weight:700}
 .exv2-done-kpis b{font-size:18px;color:var(--g1)}
 .exv2-done .exv2-brief-acc{justify-content:center}
+.exv2-inf-cap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.exv2-inf-cap h2{margin:6px 0 0;font-size:22px}
+.exv2-inf-box{background:#fff;border:2px solid var(--vora);border-radius:18px;padding:18px;margin-bottom:14px}
+.exv2-inf-box h3{margin:0 0 12px;font-size:17px}
+.exv2-subh{margin:14px 0 8px;font-size:15px}
+.exv2-ae-bars{display:flex;flex-direction:column;gap:8px}
+.exv2-ae-row{display:grid;grid-template-columns:28px minmax(150px,1.2fr) minmax(80px,1fr) 28px;gap:8px;align-items:center;font-size:13.5px}
+.exv2-ae-row.dom{font-weight:800;color:var(--g1)}
+.exv2-ae-k{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:8px;background:var(--fons-suau,#eef2ff);font-weight:900;color:var(--g1)}
+.exv2-ae-bar{height:10px;background:var(--fons-suau,#e2e8f0);border-radius:999px;overflow:hidden}
+.exv2-ae-bar i{display:block;height:100%;background:var(--g1);border-radius:999px}
+.exv2-consell{margin:12px 0 0;padding:10px 12px;border-radius:12px;background:var(--fons-suau,#eef2ff);font-size:14px;line-height:1.45}
+.exv2-det-list{display:flex;flex-direction:column;gap:8px}
+.exv2-det-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:9px 12px;border-radius:12px;background:var(--fons-suau,#f8fafc);border:1px solid var(--vora);font-size:13.5px}
+.exv2-ae-pill{padding:2px 9px;border-radius:999px;background:#fee2e2;color:#991b1b;font-weight:800;font-size:12px}
+.exv2-ae-ok{padding:2px 9px;border-radius:999px;background:#dcfce7;color:#14532d;font-weight:900;font-size:12px}
 .exv2-print-sheet{display:none}
 @media (max-width:960px){
  .exv2-brief{grid-template-columns:1fr}
@@ -1005,7 +1021,7 @@ body.suau svg .fgL{animation:none!important;stroke-dashoffset:0}
 </header>
 <div id="avisNitWrap" class="avis-global-wrap"></div>
 <main id="app"></main>
-<div class="peu-pag"><a id="lkSugMon" href="../../suggeriments/?tipus=error" style="color:var(--gris);text-decoration:none;font-weight:700;font-size:12.5px;margin-right:10px">🐛 Has trobat un error?</a><small class="bn-versio">versió 2.101.0</small></div>
+<div class="peu-pag"><a id="lkSugMon" href="../../suggeriments/?tipus=error" style="color:var(--gris);text-decoration:none;font-weight:700;font-size:12.5px;margin-right:10px">🐛 Has trobat un error?</a><small class="bn-versio">versió 2.102.0</small></div>
 
 <script src="../../sprites.js?v=4a318b95"></script>
 <script src="../../assets/bonanota-visuals.js?v=90c6862f"></script>
@@ -1962,7 +1978,7 @@ function pintaExamen(obreMapa){
  h+=`<div class="ex-grid">${vs.map(v=>{
   const ul=[...intents].reverse().find(x=>x.examen_id===v.id);
   const est=ul?(ul.nota!=null?`Última nota: ${ul.nota}/10`:"Entregat · pendent de correcció"):"No fet";
-  return `<div class="ex-card"><div class="ex-card-cap"><span class="ex-ver">Versió ${v.versio||"A"}</span><span class="ex-meta">${v.duradaMin||50} min · ${v.puntuacioTotal||10} p. · ${est}</span></div><h3>${v.titol||`Examen · Versió ${v.versio||"A"}`}</h3><p>${v.avís||"Sense apunts. Contesta totes les parts de cada pregunta i revisa el checklist abans d'entregar."}</p><div class="ex-acc"><button class="btn" type="button" onclick="obreExamenV2('${v.id}','real')">Comença (${v.duradaMin||50} min) ▶</button><button class="btn sec" type="button" onclick="obreExamenV2('${v.id}','print')">🖨️ Imprimeix A4</button></div></div>`;
+  return `<div class="ex-card"><div class="ex-card-cap"><span class="ex-ver">Versió ${v.versio||"A"}</span><span class="ex-meta">${v.duradaMin||50} min · ${v.puntuacioTotal||10} p. · ${est}</span></div><h3>${v.titol||`Examen · Versió ${v.versio||"A"}`}</h3><p>${v.avís||"Sense apunts. Contesta totes les parts de cada pregunta i revisa el checklist abans d'entregar."}</p><div class="ex-acc"><button class="btn" type="button" onclick="obreExamenV2('${v.id}','real')">Comença (${v.duradaMin||50} min) ▶</button><button class="btn sec" type="button" onclick="obreExamenV2('${v.id}','print')">🖨️ Imprimeix A4</button>${ul&&ul.nota!=null?`<button class="btn sec" type="button" onclick="obreExamenV2('${v.id}','informe')">📊 Veure informe i reforç</button>`:""}</div></div>`;
  }).join("")}</div>`;
  if(mp.length){
   const fetsSem=mp.filter(x=>sem[x.id]==="ok").length;

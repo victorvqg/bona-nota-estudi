@@ -479,6 +479,147 @@ function imprimeix(verId,ambRespostes){
  window.print();
 }
 
+// ====================== 7. INFORME FINAL, DIAGNÒSTIC A–E I FULL DE REFORÇ ======================
+// Rebut ja corregit pel backend/admin (nota, detall i codis A–E). Zero solucionari al client.
+const AE_CA={
+ A:{nom:"No ho sabia",consell:"Repassa les fitxes i els punts del Mapa de l'examen que has fallat abans de provar la Versió B."},
+ B:{nom:"No he contestat tot (incomplet)",consell:"Revisa «Com es contesta per treure nota màxima» i fes servir sempre el checklist abans d'entregar."},
+ C:{nom:"No he entès la pregunta",consell:"Llegeix cada enunciat dues vegades: la primera per saber què demanen i la segona per detectar si hi ha dues parts."},
+ D:{nom:"He confós dos conceptes",consell:"Treballa la taula «Parelles que es confonen» dels punts fallats fins a saber-los distingir sense dubtar."},
+ E:{nom:"Forma o ortografia",consell:"Repassa les regles d'ortografia i dedica els 5 últims minuts a revisar accents, b/v i redacció."}
+};
+const AE_ES={
+ A:{nom:"No lo sabía",consell:"Repasa las fichas y los puntos del Mapa del examen que has fallado antes de probar la Versión B."},
+ B:{nom:"No he contestado todo (incompleto)",consell:"Revisa «Cómo se contesta para sacar nota máxima» y usa siempre el checklist antes de entregar."},
+ C:{nom:"No he entendido la pregunta",consell:"Lee cada enunciado dos veces: la primera para saber qué piden y la segunda para ver si piden dos cosas."},
+ D:{nom:"He confundido dos conceptos",consell:"Trabaja la tabla «Parejas que se confunden» de los puntos fallados hasta distinguirlos sin dudar."},
+ E:{nom:"Forma u ortografía",consell:"Repasa las reglas de ortografía y dedica los 5 últimos minutos a revisar tildes, b/v y redacción."}
+};
+
+function arrodonir2(n){return Math.round((Number(n)||0)*100)/100}
+function calculaNota(detall){
+ const arr=Array.isArray(detall)?detall:[];
+ let nota=0,max=0;
+ arr.forEach(d=>{nota+=Number(d&&d.punts)||0;max+=Number(d&&d.max)||0});
+ return {nota:arrodonir2(nota),max:arrodonir2(max||10)};
+}
+function calculaDesviacio(nota,prediccio){
+ if(nota==null||prediccio==null)return {diff:null,text:"—"};
+ const diff=arrodonir2(Number(nota)-Number(prediccio));
+ const s=diff>0?`+${fmtP(diff)}`:fmtP(diff);
+ return {diff,text:s};
+}
+function resumeixErrorsAE(detall,errorsMap){
+ const counts={A:0,B:0,C:0,D:0,E:0};
+ if(errorsMap&&typeof errorsMap==="object"){
+  ["A","B","C","D","E"].forEach(k=>{if(Number(errorsMap[k])>0)counts[k]+=Number(errorsMap[k])});
+ }else if(Array.isArray(detall)){
+  detall.forEach(d=>{const c=d&&String(d.error_cat||"").toUpperCase();if(counts[c]!=null)counts[c]++});
+ }
+ const total=Object.values(counts).reduce((a,b)=>a+b,0);
+ let dominant=null,best=0;
+ ["A","B","C","D","E"].forEach(k=>{if(counts[k]>best){best=counts[k];dominant=k}});
+ return {counts,total,dominant};
+}
+function construeixReforc(registre,examensData){
+ const ex=examensData||(typeof EXAMENS!=="undefined"?EXAMENS:null)||{};
+ const det=Array.isArray(registre&&registre.detall)?registre.detall:[];
+ const ae=resumeixErrorsAE(det,registre&&registre.errors_ae);
+ const es=ex.llengua==="es";
+ const aeInfo=es?AE_ES:AE_CA;
+ const fallades=det.filter(d=>Number(d.punts)<Number(d.max)||d.error_cat);
+ const mapaIds=new Set(fallades.map(d=>d.mapaId).filter(Boolean));
+ const numsFallats=new Set(fallades.map(d=>Number(d.num)).filter(Boolean));
+ const verLletra=(registre&&registre.versio)||"A";
+ const campPreg=verLletra==="B"?"pregB":"pregA";
+ const mapa=(ex.mapaExamen||[]).filter(m=>mapaIds.has(m.id)||(Array.isArray(m[campPreg])&&m[campPreg].some(n=>numsFallats.has(Number(n)))));
+ const mapaIdsFin=new Set([...mapaIds,...mapa.map(m=>m.id)]);
+ let parelles=(ex.parellesConfusio||[]).filter(p=>!mapaIdsFin.size||!p.mapaId||mapaIdsFin.has(p.mapaId));
+ if(!parelles.length&&ae.counts.D>0)parelles=ex.parellesConfusio||[];
+ const comContesta=ae.counts.B>0?(ex.comEsContesta||[]):[];
+ const altraVersio=(ex.versions||[]).find(v=>v.id!==(registre&&registre.examen_id))||null;
+ return {
+  ae,
+  dominant:ae.dominant,
+  consell:ae.dominant?aeInfo[ae.dominant].consell:(es?"¡Muy buen trabajo! Consolida el nivel probando la otra versión.":"Molt bona feina! Consolida el nivell provant l'altra versió."),
+  mapaFallats:mapa,
+  parelles:ae.counts.D>0||mapaIdsFin.size?parelles:[],
+  comContesta,
+  altraVersio
+ };
+}
+
+function trobaUltimIntentCorregit(verId){
+ if(typeof S==="undefined"||!S||!Array.isArray(S.examensV2))return null;
+ return [...S.examensV2].reverse().find(x=>(!verId||x.examen_id===verId)&&x.nota!=null)||null;
+}
+
+function mostraInforme(regOrVerId){
+ const reg=(regOrVerId&&typeof regOrVerId==="object")?regOrVerId:trobaUltimIntentCorregit(regOrVerId);
+ if(!reg){surt();return}
+ aturaCrono();
+ const es=(typeof EXAMENS!=="undefined"&&EXAMENS&&EXAMENS.llengua==="es");
+ const aeInfo=es?AE_ES:AE_CA;
+ const ver=trobaVersio(reg.examen_id)||{titol:`Examen · ${reg.versio||"A"}`,puntuacioTotal:10};
+ const nota=reg.nota!=null?arrodonir2(reg.nota):calculaNota(reg.detall).nota;
+ const max=arrodonir2(reg.nota_max||ver.puntuacioTotal||10);
+ const desv=calculaDesviacio(nota,reg.prediccio);
+ const ref=construeixReforc(reg,typeof EXAMENS!=="undefined"?EXAMENS:null);
+ const det=Array.isArray(reg.detall)?reg.detall:[];
+ const app=document.getElementById("app");
+
+ app.innerHTML=`<div class="exv2-wrap exv2-inf">
+  <div class="exv2-top-back"><button class="btn sec" type="button" onclick="BonaNotaExamens.surt()">${esc(L().tornar)}</button></div>
+  <div class="exv2-inf-cap">
+   <div><span class="ex-ver">${esc(es?`Versión ${reg.versio||"A"}`:`Versió ${reg.versio||"A"}`)}</span><h2>${esc(ver.titol||"Informe")}</h2></div>
+   <div class="exv2-brief-acc">
+    <button class="btn sec" type="button" onclick="BonaNotaExamens.imprimeixReforc('${esc(reg.examen_id)}')">🖨️ ${esc(es?"Imprimir Hoja de refuerzo (A4)":"Imprimeix Full de reforç (A4)")}</button>
+    ${ref.altraVersio?`<button class="btn" type="button" onclick="BonaNotaExamens.obre('${esc(ref.altraVersio.id)}','real')">${esc(es?`Intentar Versión ${ref.altraVersio.versio}`:`Provar Versió ${ref.altraVersio.versio}`)} ▶</button>`:""}
+   </div>
+  </div>
+  <div class="exv2-done-kpis">
+   <div><small>${esc(es?"Nota real":"Nota real")}</small><b>${fmtP(nota)} / ${fmtP(max)}</b></div>
+   <div><small>${esc(es?"Tu predicción":"La teva predicció")}</small><b>${reg.prediccio!=null?`${fmtP(reg.prediccio)} / 10`:"—"}</b></div>
+   <div><small>${esc(es?"Diferencia (Real − Pred.)":"Diferència (Real − Pred.)")}</small><b>${esc(desv.text)}</b></div>
+   <div><small>${esc(es?"Error dominante":"Error dominant")}</small><b>${ref.dominant?`${ref.dominant} · ${esc(aeInfo[ref.dominant].nom)}`:esc(es?"Sin errores":"Sense errors")}</b></div>
+  </div>
+  <div class="exv2-inf-box">
+   <h3>${esc(es?"Mapa de errores A–E":"Mapa d'errors A–E")}</h3>
+   <div class="exv2-ae-bars">${["A","B","C","D","E"].map(k=>{
+    const n=ref.ae.counts[k],pc=ref.ae.total?Math.round(n*100/ref.ae.total):0;
+    return `<div class="exv2-ae-row${ref.dominant===k?" dom":""}"><span class="exv2-ae-k">${k}</span><span class="exv2-ae-nom">${esc(aeInfo[k].nom)}</span><div class="exv2-ae-bar"><i style="width:${pc}%"></i></div><b>${n}</b></div>`;
+   }).join("")}</div>
+   <p class="exv2-consell">💡 <b>${esc(es?"Recomendación:":"Recomanació:")}</b> ${esc(ref.consell)}</p>
+  </div>
+  ${det.length?`<div class="exv2-inf-box">
+   <h3>${esc(es?"Resumen pregunta por pregunta":"Resum pregunta per pregunta")}</h3>
+   <div class="exv2-det-list">${det.map(d=>`<div class="exv2-det-row"><b>P${d.num}</b><span>${fmtP(d.punts)} / ${fmtP(d.max)} p.</span>${d.error_cat?`<span class="exv2-ae-pill">${esc(d.error_cat)} · ${esc(aeInfo[d.error_cat]?aeInfo[d.error_cat].nom:"")}</span>`:`<span class="exv2-ae-ok">✓</span>`}${d.nota_profe?`<small>${esc(d.nota_profe)}</small>`:""}</div>`).join("")}</div>
+  </div>`:""}
+  <div class="exv2-inf-box">
+   <h3>🎯 ${esc(es?"Hoja de refuerzo (solo lo que has fallado)":"Full de reforç (només del que has fallat)")}</h3>
+   ${ref.mapaFallats.length?`<div class="ex-mapa">${ref.mapaFallats.map(m=>`<div class="ex-mp-row"><div class="ex-mp-txt"><b>${esc(m.id)} · ${esc(m.punt)}</b>${m.prova?`<small>${esc(es?"Prueba sin mirar:":"Prova sense mirar:")} ${esc(m.prova)}</small>`:""}</div></div>`).join("")}</div>`:`<p class="exv2-meta">${esc(es?"No hay puntos pendientes de repaso en este intento.":"No hi ha punts pendents de repàs en aquest intent.")}</p>`}
+   ${ref.parelles.length?`<h4 class="exv2-subh">🔀 ${esc(es?"Parejas que se confunden":"Parelles que es confonen")}</h4><div class="ex-par-grid">${ref.parelles.map(p=>`<div class="ex-par"><b>${esc(p.a)}</b> ≠ <b>${esc(p.b)}</b><br>${esc(p.clau)}</div>`).join("")}</div>`:""}
+   ${ref.comContesta.length?`<h4 class="exv2-subh">🎯 ${esc(es?"Cómo se contesta para sacar nota máxima":"Com es contesta per treure nota màxima")}</h4><div class="ex-mapa">${ref.comContesta.map(c=>`<div class="ex-mp-row" style="display:block"><b>${esc(c.q)}</b><div class="ex-ct-row"><div class="ex-ct-bad">❌ ${esc(c.fluixa)}</div><div class="ex-ct-ok">✅ ${esc(c.maxima)}</div></div>${c.consell?`<small style="display:block;margin-top:6px;color:var(--gris)">💡 ${esc(c.consell)}</small>`:""}</div>`).join("")}</div>`:""}
+  </div>
+ </div>`;
+}
+
+function imprimeixReforc(verId){
+ const reg=trobaUltimIntentCorregit(verId);if(!reg)return;
+ const es=(typeof EXAMENS!=="undefined"&&EXAMENS&&EXAMENS.llengua==="es");
+ const ref=construeixReforc(reg,typeof EXAMENS!=="undefined"?EXAMENS:null);
+ const ver=trobaVersio(reg.examen_id)||{titol:"Reforç"};
+ let host=document.getElementById("exv2PrintSheet");
+ if(!host){host=document.createElement("div");host.id="exv2PrintSheet";host.className="exv2-print-sheet";document.body.appendChild(host)}
+ host.innerHTML=`
+  <div class="exv2-a4-cap"><div><h1>${esc(es?"Hoja de refuerzo personalizada":"Full de reforç personalitzat")} — ${esc(ver.titol||"")}</h1><p>${esc(ref.consell)}</p></div></div>
+  ${ref.mapaFallats.length?`<h3>${esc(es?"Puntos a repasar":"Punts a repassar")}</h3>${ref.mapaFallats.map(m=>`<div class="exv2-a4-q"><b>${esc(m.id)} · ${esc(m.punt)}</b>${m.prova?`<p>${esc(m.prova)}</p>`:""}${liniesHtml(2)}</div>`).join("")}`:""}
+  ${ref.parelles.length?`<h3>${esc(es?"Parejas que se confunden":"Parelles que es confonen")}</h3>${ref.parelles.map(p=>`<div class="exv2-a4-box"><b>${esc(p.a)} ≠ ${esc(p.b)}:</b> ${esc(p.clau)}</div>`).join("")}`:""}
+  ${ref.comContesta.length?`<h3>${esc(es?"Cómo se contesta":"Com es contesta")}</h3>${ref.comContesta.map(c=>`<div class="exv2-a4-box"><b>${esc(c.q)}</b><br>❌ ${esc(c.fluixa)}<br>✅ ${esc(c.maxima)}</div>`).join("")}`:""}
+ `;
+ window.print();
+}
+
 function surt(){aturaCrono();ST=null;if(typeof vista==="function")vista("examen")}
 
 function setToggle(k,val,btn){
@@ -491,12 +632,15 @@ function obre(verId,mode){
  const ver=trobaVersio(verId);
  if(!ver){surt();return}
  if(mode==="print"){imprimeix(ver.id,false);return}
+ if(mode==="informe"){mostraInforme(ver.id);return}
  renderBriefing(ver);
 }
 
-document.addEventListener("keydown",e=>{
- if(e.key==="Escape"){tancaText();tancaGate()}
-});
+if(typeof document!=="undefined"){
+ document.addEventListener("keydown",e=>{if(e.key==="Escape"){tancaText();tancaGate()}});
+}
 
-window.BonaNotaExamens={obre,triaPred,comenca,set:setVal,setToggle,toggleCrono,obreText,tancaText,obreGate,tancaGate,salta,comprovaGate,entrega,imprimeix,surt};
+const API={obre,triaPred,comenca,set:setVal,setToggle,toggleCrono,obreText,tancaText,obreGate,tancaGate,salta,comprovaGate,entrega,imprimeix,mostraInforme,imprimeixReforc,surt,calculaNota,calculaDesviacio,resumeixErrorsAE,construeixReforc};
+if(typeof window!=="undefined")window.BonaNotaExamens=API;
+if(typeof module!=="undefined"&&module.exports)module.exports=API;
 })();
