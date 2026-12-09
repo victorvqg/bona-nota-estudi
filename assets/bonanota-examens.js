@@ -341,9 +341,15 @@ function comenca(){
     </div>
    </div>
   </div>
- </div>
- ${teText?`<div class="exv2-drawer-wrap" id="exv2Drawer" hidden onclick="if(event.target===this)BonaNotaExamens.tancaText()"><div class="exv2-drawer" role="dialog" aria-modal="true" aria-label="${esc(ver.textBase.titol||"Text")}"><div class="exv2-drawer-cap"><b>${esc(ver.textBase.titol||"Text")}</b><button class="btn sec" type="button" onclick="BonaNotaExamens.tancaText()">${esc(t.tancaText)}</button></div><div class="exv2-drawer-cos">${textHtml}</div></div></div>`:""}
- <div id="exv2GateHost"></div>`;
+ </div>`;
+
+ const prevDr=document.getElementById("exv2Drawer");if(prevDr)prevDr.remove();
+ if(teText){
+  const wrap=document.createElement("div");
+  wrap.innerHTML=`<div class="exv2-drawer-wrap" id="exv2Drawer" hidden onclick="if(event.target===this)BonaNotaExamens.tancaText()"><div class="exv2-drawer" role="dialog" aria-modal="true" aria-label="${esc(ver.textBase.titol||"Text")}"><div class="exv2-drawer-cap"><b>${esc(ver.textBase.titol||"Text")}</b><button class="btn sec" type="button" onclick="BonaNotaExamens.tancaText()">${esc(t.tancaText)}</button></div><div class="exv2-drawer-cos">${textHtml}</div></div></div>`;
+  document.body.appendChild(wrap.firstElementChild);
+ }
+ tancaGate();
 
  actualitzaProgres();
  aturaCrono();
@@ -380,7 +386,8 @@ function obreGate(){
   "Si demanen 4 coses, n'he posat 4?",
   "On diu «per què», hi ha un «perquè» a la meva resposta?"
  ];
- const host=document.getElementById("exv2GateHost");if(!host)return;
+ let host=document.getElementById("exv2GateHost");
+ if(!host){host=document.createElement("div");host.id="exv2GateHost";document.body.appendChild(host)}
  host.innerHTML=`<div class="exv2-modal-wrap" id="exv2GateWrap" onclick="if(event.target===this)BonaNotaExamens.tancaGate()">
   <div class="exv2-modal" role="dialog" aria-modal="true" aria-labelledby="exv2GateT">
    <h3 id="exv2GateT">${esc(t.gateTit)}</h3>
@@ -396,7 +403,7 @@ function obreGate(){
   </div>
  </div>`;
 }
-function tancaGate(){const h=document.getElementById("exv2GateHost");if(h)h.innerHTML=""}
+function tancaGate(){const h=document.getElementById("exv2GateHost");if(h)h.remove()}
 function salta(num){tancaGate();const q=document.getElementById(`exv2-q-${num}`);if(q)q.scrollIntoView({behavior:"smooth",block:"center"})}
 function comprovaGate(){
  const all=[...document.querySelectorAll("#exv2GateHost input[type=checkbox]")];
@@ -672,7 +679,7 @@ function imprimeixReforc(verId){
  window.print();
 }
 
-function surt(){aturaCrono();ST=null;if(typeof vista==="function")vista("examen")}
+function surt(){aturaCrono();tancaGate();const d=document.getElementById("exv2Drawer");if(d)d.remove();ST=null;if(typeof vista==="function")vista("examen")}
 
 function setToggle(k,val,btn){
  setVal(k,getVal(k)===val?"":val);

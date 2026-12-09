@@ -5,6 +5,11 @@ Com es numeren i com es puja una versió: apartat «Versions» del [README](READ
 
 Les versions fins a la 2.3.0 es van numerar després de publicar-les, a partir de l'historial de commits.
 
+## 3.5.4 · 2026-12-09
+
+### Corregit
+- **Popup «Abans d'entregar» i visor del text centrats al viewport:** els contenidors `#exv2GateHost` i `#exv2Drawer` ara es munten directament a `document.body` (fora d'`#app > *`, l'animació `transform` del qual desplaçava `position: fixed` cap a la part baixa de la pàgina), amb `z-index: 250` i centrat vertical/horitzontal real (`display: flex; align-items: center; justify-content: center`).
+
 ## 3.5.3 · 2026-12-09
 
 ### Afegit
