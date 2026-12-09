@@ -5,6 +5,22 @@ Com es numeren i com es puja una versió: apartat «Versions» del [README](READ
 
 Les versions fins a la 2.3.0 es van numerar després de publicar-les, a partir de l'historial de commits.
 
+## 2.98.0 · 2026-12-09
+
+### Afegit
+- **Pla Mestre SDD visual (`docs/SDD-PLA-MESTRE-VISUAL.md`) i sistema de Design Tokens (`FASE-01`–`FASE-04`):**
+  - Identitat cromàtica **WCAG AA** unificada per a les 6 assignatures (*Matemàtiques*, *Biologia i Geologia*, *Ciències socials*, *Llengua Catalana*, *Lengua Castellana* i *Anglès*) sincronitzada a portada, mons, rànquing (`sprites.js`) i `/admin/` (`motor/mons.json`).
+  - Registre lleuger d'icones vectorials **Lucide** (`BN_UI_IC` / `bnUiIc` a `sprites.js`) aplicat a la portada, filtres, xips de targetes, peu, banner de laboratoris visuals i icona de boira d'Igualada.
+  - Fonts `.woff2` (`Nunito` i `Press Start 2P`) auto-allotjades a `assets/fonts/` i pre-catxejades al `sw.js` sense peticions bloquejants a Google Fonts.
+
+### Canviat
+- **Optimització de Core Web Vitals (`PR #202`):** substituïdes les 18 animacions CSS no compositades (`.graella`, `#btHs`, SVGs `comarques`/`catala`/`divisibilitat` i targetes), afegit `content-visibility: auto` sota el plec i reduït el TBT mòbil de `1,660 ms` a `60 ms` (Performance mòbil `67 → 96`, escriptori `90 → 100`).
+- **Jerarquia *above-the-fold*, targetes i onboarding `?tast=1` (`FASE-04`):** compactada la capçalera de la portada perquè la 1a fila de mons surti per sobre del plec a `1440×900`, reforçada la profunditat de `.as`/`.tile` i el contrast dels botons `JUGA ▶`, i consolidats els 3 blocs redundants de `?tast=1` en un únic `#tastBanner`.
+
+### Corregit
+- **Contrast i accessibilitat (`96 → 100` a Lighthouse):** corregits els contrastos de `.mat`, la pestanya activa `Tots 12` i la targeta *Boss Cooperatiu* al rànquing.
+- **Ergonomia tàctil en iPad (`1024×768` i `768×1024`) i CLS `0`:** eliminat el CLS d'escriptori (`0.201 → 0.000`), amagats els emojis `.flota` a `≤ 1024px`, corregit el desbordament de `.xpeek` i el podi del rànquing, garantits targets tàctils `≥ 44×44px` (portada, rànquing, mons i `/admin/`), eliminat el flash d'esquelet a `/perfil/` sense sessió i suprimit el doble `🧪 🧪` al banner dels laboratoris visuals.
+
 ## 2.97.1 · 2026-12-04
 
 ### Afegit
