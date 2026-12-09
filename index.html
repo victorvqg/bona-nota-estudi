@@ -23,7 +23,7 @@ window.BN_ACT={arrel:"./",tornaAuto:true};
 // En tornar a l'app després de més de 10 minuts amagada: a la portada recarrega sola; dins d'un món, com que el nen pot
 // estar a mig test, només surt un avís amb un botó per actualitzar quan vulgui.
 (function(){
- const C=window.BN_ACT||{},ARREL=C.arrel||"./",VER="d453a29022",KR="bn_act_recarrega",DEU=6e5;
+ const C=window.BN_ACT||{},ARREL=C.arrel||"./",VER="40497a9d83",KR="bn_act_recarrega",DEU=6e5;
  if(location.protocol==="file:"||VER.indexOf("__")===0||!window.fetch)return;
  let fet=0,amagat=0;
  const quan=f=>document.body?f():document.addEventListener("DOMContentLoaded",f);
@@ -61,12 +61,19 @@ window.BN_ACT={arrel:"./",tornaAuto:true};
 /* ACTUALITZA:fi */
 </script>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⭐</text></svg>">
-<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&family=Press+Start+2P&display=swap" rel="stylesheet">
+<script>(function(){try{var j=(localStorage.getItem('bn_jugador')||'').trim(),t=sessionStorage.getItem('bn_tast')==='1'||/[?&]tast\b/.test(location.search);if(j||t)document.documentElement.classList.add('bn-dins')}catch(e){}})()</script>
+<link rel="preload" href="assets/fonts/press-start-2p-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/nunito-latin.woff2" as="font" type="font/woff2" crossorigin>
 <style>
+@font-face{font-family:'Nunito';font-style:normal;font-weight:600 900;font-display:swap;src:url('assets/fonts/nunito-latin-ext.woff2') format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'Nunito';font-style:normal;font-weight:600 900;font-display:swap;src:url('assets/fonts/nunito-latin.woff2') format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Press Start 2P';font-style:normal;font-weight:400;font-display:swap;src:url('assets/fonts/press-start-2p-latin-ext.woff2') format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'Press Start 2P';font-style:normal;font-weight:400;font-display:swap;src:url('assets/fonts/press-start-2p-latin.woff2') format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 :root{--groc:#facc15;--vermell:#ef4444;--fons:#0b1033;--txt:#e2e8f0}
 *{box-sizing:border-box}
 html,body{margin:0;min-height:100%}
-body{font-family:Nunito,system-ui,Arial,sans-serif;color:var(--txt);background:radial-gradient(1200px 700px at 50% -10%,#3b2a8c 0%,#1a1660 35%,var(--fons) 70%) fixed,var(--fons);overflow-x:hidden}
+body{font-family:Nunito,system-ui,Arial,sans-serif;font-size-adjust:from-font;color:var(--txt);background:radial-gradient(1200px 700px at 50% -10%,#3b2a8c 0%,#1a1660 35%,var(--fons) 70%) fixed,var(--fons);overflow-x:hidden}
+html.bn-dins #entrada{display:none}
 body.modal-obert{overflow:hidden}
 .salta{position:fixed;top:-60px;left:14px;z-index:200;background:var(--groc);color:#1e1b4b;font-weight:900;font-size:15px;padding:10px 18px;border-radius:12px;text-decoration:none;box-shadow:0 4px 0 #b91c1c;transition:top .15s}
 .salta:focus{top:14px;outline:3px solid #22d3ee;outline-offset:2px}
@@ -88,18 +95,19 @@ body.modal-obert{overflow:hidden}
 .cel{position:fixed;inset:0;pointer-events:none;z-index:0}
 .cel i{position:absolute;width:3px;height:3px;background:#fff;border-radius:50%;opacity:.7;animation:pampalluga 3s ease-in-out infinite}
 @keyframes pampalluga{0%,100%{opacity:.15;transform:scale(.6)}50%{opacity:1;transform:scale(1.2)}}
-.graella{position:fixed;left:-50%;right:-50%;bottom:0;height:42vh;z-index:0;pointer-events:none;
+.graella{position:fixed;left:-50%;right:-50%;bottom:0;height:42vh;z-index:0;pointer-events:none;overflow:hidden;
+ transform:perspective(320px) rotateX(62deg);transform-origin:bottom;
+ mask-image:linear-gradient(to top,#000 10%,transparent 90%);-webkit-mask-image:linear-gradient(to top,#000 10%,transparent 90%)}
+.graella::before{content:"";position:absolute;left:0;right:0;top:-60px;bottom:0;
  background-image:linear-gradient(#a855f755 2px,transparent 2px),linear-gradient(90deg,#a855f755 2px,transparent 2px);
- background-size:60px 60px;transform:perspective(320px) rotateX(62deg);transform-origin:bottom;
- mask-image:linear-gradient(to top,#000 10%,transparent 90%);-webkit-mask-image:linear-gradient(to top,#000 10%,transparent 90%);
- animation:avanca 2.4s linear infinite}
-@keyframes avanca{to{background-position:0 60px,0 0}}
+ background-size:60px 60px;animation:avanca 2.4s linear infinite}
+@keyframes avanca{to{transform:translate3d(0,60px,0)}}
 
 /* ---- capçalera ---- */
 header{position:relative;z-index:1;text-align:center;padding:56px 18px 26px}
 .etiqueta{display:inline-flex;align-items:center;gap:8px;background:#ffffff14;border:1px solid #ffffff26;backdrop-filter:blur(6px);padding:7px 14px;border-radius:999px;font-weight:800;font-size:14px;letter-spacing:.3px}
 .etiqueta b{color:var(--groc)}
-h1{font-family:'Press Start 2P',monospace;font-size:clamp(19px,7.4vw,72px);white-space:nowrap;line-height:1.15;margin:26px 0 0;color:var(--groc);
+h1{font-family:'Press Start 2P',monospace;font-size-adjust:cap-height from-font;font-size:clamp(19px,7.4vw,72px);white-space:nowrap;line-height:1.15;margin:26px 0 0;color:var(--groc);
  text-shadow:4px 4px 0 #b91c1c,8px 8px 0 #7f1d1d,0 0 34px #facc1588;letter-spacing:2px;animation:sura 4s ease-in-out infinite}
 h1 span{display:inline-block}
 @keyframes sura{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
@@ -136,8 +144,9 @@ h1 span{display:inline-block}
 .bt{font:inherit;font-weight:900;font-size:15px;color:#fff;background:#ffffff14;border:2px solid #ffffff33;border-radius:999px;padding:10px 18px;cursor:pointer;backdrop-filter:blur(6px);transition:transform .12s,border-color .2s}
 .bt:hover{border-color:var(--groc);transform:translateY(-2px)}
 .bt .fl{display:inline-block;transition:transform .25s}.bt[aria-expanded="true"] .fl{transform:rotate(180deg)}
-.bt-hs{font-family:'Press Start 2P',monospace;font-size:11px;color:#1e1b4b;background:var(--groc);border-color:#b91c1c;box-shadow:0 4px 0 #b91c1c;animation:parpelleja3 1.4s steps(2) infinite}
-@keyframes parpelleja3{50%{background:#fb923c}}
+.bt-hs{position:relative;overflow:hidden;isolation:isolate;font-family:'Press Start 2P',monospace;font-size:11px;color:#1e1b4b;background:var(--groc);border-color:#b91c1c;box-shadow:0 4px 0 #b91c1c}
+.bt-hs::before{content:"";position:absolute;inset:0;z-index:-1;background:#fb923c;opacity:0;pointer-events:none;animation:parpelleja3 1.4s steps(2) infinite}
+@keyframes parpelleja3{50%{opacity:1}}
 .intro{animation:obre .3s cubic-bezier(.2,1.2,.4,1)}@keyframes obre{from{opacity:0;transform:translateY(-8px)}}
 .hs-pop{position:fixed;inset:0;z-index:50;background:#020617ee;display:grid;place-items:center;padding:14px;overflow:auto}
 .hs-pop[hidden]{display:none}
@@ -835,8 +844,10 @@ main.ilumina .as{opacity:1;animation:ilumina 1.2s ease-out 2}
 @keyframes ilumina{50%{box-shadow:0 0 0 4px #facc15,0 0 40px #facc15}}
 @media(prefers-reduced-motion:reduce){.tria,main.ilumina .as,.entrada.tremola{animation:none}}
 main{position:relative;z-index:1;max-width:1100px;margin:0 auto;padding:18px 18px 40px;display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:22px}
-.as{--c1:#1e3a8a;--c2:#2563eb;--c3:#0ea5e9;position:relative;display:flex;flex-direction:column;border-radius:24px;text-decoration:none;color:#1e293b;background:#fff;overflow:hidden;
- box-shadow:0 0 0 3px #ffffff1a,0 18px 40px -12px #000a;transition:transform .25s cubic-bezier(.2,1.4,.4,1),box-shadow .25s;opacity:0;animation:entra .6s cubic-bezier(.2,1.2,.4,1) forwards}
+.as{--c1:#1e3a8a;--c2:#2563eb;--c3:#0ea5e9;position:relative;display:flex;flex-direction:column;border-radius:24px;text-decoration:none;color:#1e293b;background:#fff;overflow:hidden;contain:layout style paint;
+ box-shadow:0 0 0 3px #ffffff1a,0 18px 40px -12px #000a;transition:transform .25s cubic-bezier(.2,1.4,.4,1);opacity:0;animation:entra .6s cubic-bezier(.2,1.2,.4,1) forwards}
+main#mons>.as:nth-child(n+4){content-visibility:auto;contain-intrinsic-size:auto none auto 380px}
+main#mons>.as.as-deck{contain-intrinsic-size:auto none auto 185px}
 .as:nth-child(2){animation-delay:.12s}.as:nth-child(3){animation-delay:.24s}.as:nth-child(4){animation-delay:.36s}
 @keyframes entra{from{opacity:0;transform:translateY(30px) scale(.95)}to{opacity:1;transform:none}}
 .as:hover,.as:focus-visible{transform:translateY(-8px) rotate(-.6deg);box-shadow:0 0 0 3px var(--c3),0 0 40px -4px var(--c3),0 26px 50px -14px #000c;outline:none}
@@ -876,7 +887,7 @@ main{position:relative;z-index:1;max-width:1100px;margin:0 auto;padding:18px 18p
 .prog small{display:flex;justify-content:space-between;font-weight:800;color:#475569;font-size:13px;margin-top:5px}
 .juga{margin-top:auto;padding-top:10px}
 .juga span{display:flex;align-items:center;justify-content:center;gap:10px;font-family:'Press Start 2P',monospace;font-size:13px;color:#fff;
- background:linear-gradient(180deg,var(--c3),var(--c2));padding:15px;border-radius:14px;box-shadow:0 5px 0 var(--c1);transition:transform .1s,box-shadow .1s}
+ background:linear-gradient(180deg,var(--c3),var(--c2));padding:15px;border-radius:14px;box-shadow:0 5px 0 var(--c1);transition:transform .1s}
 .as:active .juga span{transform:translateY(4px);box-shadow:0 1px 0 var(--c1)}
 .as.mon-tancat{filter:grayscale(.85) brightness(.8);opacity:.78;cursor:not-allowed}
 .as.mon-tancat:hover,.as.mon-tancat:focus-visible{transform:none;box-shadow:0 0 0 3px #64748b,0 18px 40px -12px #000a}
@@ -885,8 +896,8 @@ main{position:relative;z-index:1;max-width:1100px;margin:0 auto;padding:18px 18p
 .mon-tancat-toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:85;transform:translate(-50%,16px);opacity:0;pointer-events:none;width:max-content;max-width:min(520px,calc(100% - 32px));padding:10px 16px;border-radius:14px;background:#0b1033f2;border:2px solid #f87171;font:800 14.5px/1.4 Nunito,system-ui,sans-serif;color:#fecaca;box-shadow:0 8px 24px #0009;transition:opacity .2s,transform .2s}
 .mon-tancat-toast.vis{opacity:1;transform:translate(-50%,0)}
 /* ===== Trimestres i Baralla compacta de mons anteriors (Fórmula D · v2.69.0) ===== */
-.mons-barra{position:relative;z-index:2;max-width:1100px;margin:6px auto 0;padding:0 18px;display:flex;flex-direction:column;gap:10px}
-.trim-tabs{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px}
+.mons-barra{position:relative;z-index:2;max-width:1100px;margin:6px auto 0;padding:0 18px;display:flex;flex-direction:column;gap:10px;min-height:84px}
+.trim-tabs{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;min-height:38px}
 .trim-bt{font:900 13.5px/1.1 Nunito,system-ui,sans-serif;color:#f8fafc;background:#1e1b4be6;border:1.5px solid #818cf888;border-radius:999px;padding:8px 15px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:transform .12s,background .15s,border-color .15s,color .15s}
 .trim-bt:hover:not(:disabled):not([aria-selected="true"]){background:#312e81;border-color:#fde047;color:#fff;transform:translateY(-1px)}
 .trim-bt[aria-selected="true"]{background:linear-gradient(135deg,#fef08a,#facc15 55%,#f59e0b);color:#1e1b4b;border-color:#fff;box-shadow:0 3px 0 #b45309,0 6px 20px #facc1566}
@@ -984,7 +995,7 @@ footer small{display:block;margin-top:12px;font-size:12px;font-weight:600}
   <p class="peu-intro">Escriu el teu nom i el teu PIN per començar (o fes un <b>tast anònim sense compte</b> per provar un món per dins). Amb el PIN pots continuar des de qualsevol mòbil, tauleta o ordinador. <a href="pares/" style="color:var(--groc);font-weight:900">👨‍👩‍👧 Guia per a les famílies →</a></p>
  </div>
  <div class="hola" id="hola"></div>
- <form class="entrada" id="entrada" autocomplete="off" hidden>
+ <form class="entrada" id="entrada" autocomplete="off">
   <label for="enNom">👋 Com et dius?</label>
   <div class="en-noms" id="enNoms"></div>
   <div class="en-camps"><input id="enNom" maxlength="20" placeholder="El teu nom"><input id="enPin" class="pin-in" maxlength="5" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="PIN" aria-label="PIN (4 números i 1 lletra)"></div>
@@ -1079,7 +1090,7 @@ footer small{display:block;margin-top:12px;font-size:12px;font-weight:600}
   </div>
  </a>
  <a class="as" href="catala/t2/" data-clau="bn_catala" data-id="catala" data-ic="📖" data-temes="12" data-trimestre="1" data-materia="Llengua Catalana" style="--c1:#1e1b4b;--c2:#4338ca;--c3:#fbbf24">
-  <div class="portada"><span class="tag">MÓN 6</span><span class="ic"><svg class="ilu" viewBox="0 0 200 130" aria-hidden="true"><style>.ct-s{animation:ctPuja 4.2s ease-in-out infinite;transform-box:fill-box;transform-origin:center}.ct-s2{animation-delay:-1.4s}.ct-s3{animation-delay:-2.8s}.ct-pl{transform-origin:132px 100px;animation:ctEscriu 1.3s ease-in-out infinite}.ct-t{stroke-dasharray:44;stroke-dashoffset:44;animation:ctTinta 4.2s linear infinite}@keyframes ctPuja{0%{transform:translateY(8px) scale(.6);opacity:0}25%{opacity:1}100%{transform:translateY(-26px) scale(1.05) rotate(-8deg);opacity:0}}@keyframes ctEscriu{25%{transform:translate(-4px,2px) rotate(-4deg)}75%{transform:translate(4px,-1px) rotate(3deg)}}@keyframes ctTinta{0%{stroke-dashoffset:44}60%,100%{stroke-dashoffset:0}}@media(prefers-reduced-motion:reduce){.ilu *{animation:none!important}.ct-t{stroke-dashoffset:0}}</style> <text class="ct-s" x="58" y="40" font-family="Georgia,serif" font-weight="900" font-size="26" fill="#fde68a">?</text><text class="ct-s ct-s2" x="98" y="30" font-family="Georgia,serif" font-weight="900" font-size="26" fill="#fff">!</text><text class="ct-s ct-s3" x="128" y="40" font-family="Georgia,serif" font-weight="900" font-size="22" fill="#c7d2fe">«»</text> <ellipse cx="98" cy="114" rx="62" ry="5" fill="#1e1b4b" opacity=".45"/> <path d="M50 56h96v52H50z" fill="#fef3c7"/> <g stroke="#d97706" stroke-width="2" stroke-linecap="round" fill="none" opacity=".75"><path d="M60 68h70M60 77h76M60 86h62"/><path class="ct-t" d="M60 95h44"/></g> <rect x="40" y="51" width="13" height="62" rx="6.5" fill="#fbbf24" stroke="#92400e" stroke-width="1.5"/><rect x="143" y="51" width="13" height="62" rx="6.5" fill="#fbbf24" stroke="#92400e" stroke-width="1.5"/> <path d="M46.5 54v56M149.5 54v56" stroke="#fde68a" stroke-width="2" opacity=".8"/> <g transform="translate(-22 -7)"><g class="ct-pl"><path d="M130 99c10-20 26-38 50-52-4 18-20 36-44 50z" fill="#fff" stroke="#a5b4fc" stroke-width="1.5" stroke-linejoin="round"/><path d="M130 99l48-50" stroke="#6366f1" stroke-width="1.5" stroke-linecap="round"/><path d="M127 103l3-6 4 3z" fill="#1e1b4b"/></g></g> </svg></span></div>
+  <div class="portada"><span class="tag">MÓN 6</span><span class="ic"><svg class="ilu" viewBox="0 0 200 130" aria-hidden="true"><style>.ct-s{animation:ctPuja 4.2s ease-in-out infinite;transform-box:fill-box;transform-origin:center}.ct-s2{animation-delay:-1.4s}.ct-s3{animation-delay:-2.8s}.ct-pl{transform-origin:132px 100px;animation:ctEscriu 1.3s ease-in-out infinite}.ct-t{animation:ctTinta 4.2s ease-in-out infinite}@keyframes ctPuja{0%{transform:translateY(8px) scale(.6);opacity:0}25%{opacity:1}100%{transform:translateY(-26px) scale(1.05) rotate(-8deg);opacity:0}}@keyframes ctEscriu{25%{transform:translate(-4px,2px) rotate(-4deg)}75%{transform:translate(4px,-1px) rotate(3deg)}}@keyframes ctTinta{0%,100%{opacity:.35}45%,75%{opacity:1}}@media(prefers-reduced-motion:reduce){.ilu *{animation:none!important}.ct-t{opacity:1}}</style> <text class="ct-s" x="58" y="40" font-family="Georgia,serif" font-weight="900" font-size="26" fill="#fde68a">?</text><text class="ct-s ct-s2" x="98" y="30" font-family="Georgia,serif" font-weight="900" font-size="26" fill="#fff">!</text><text class="ct-s ct-s3" x="128" y="40" font-family="Georgia,serif" font-weight="900" font-size="22" fill="#c7d2fe">«»</text> <ellipse cx="98" cy="114" rx="62" ry="5" fill="#1e1b4b" opacity=".45"/> <path d="M50 56h96v52H50z" fill="#fef3c7"/> <g stroke="#d97706" stroke-width="2" stroke-linecap="round" fill="none" opacity=".75"><path d="M60 68h70M60 77h76M60 86h62"/><path class="ct-t" d="M60 95h44"/></g> <rect x="40" y="51" width="13" height="62" rx="6.5" fill="#fbbf24" stroke="#92400e" stroke-width="1.5"/><rect x="143" y="51" width="13" height="62" rx="6.5" fill="#fbbf24" stroke="#92400e" stroke-width="1.5"/> <path d="M46.5 54v56M149.5 54v56" stroke="#fde68a" stroke-width="2" opacity=".8"/> <g transform="translate(-22 -7)"><g class="ct-pl"><path d="M130 99c10-20 26-38 50-52-4 18-20 36-44 50z" fill="#fff" stroke="#a5b4fc" stroke-width="1.5" stroke-linejoin="round"/><path d="M130 99l48-50" stroke="#6366f1" stroke-width="1.5" stroke-linecap="round"/><path d="M127 103l3-6 4 3z" fill="#1e1b4b"/></g></g> </svg></span></div>
   <div class="cos">
    <small class="mat">Llengua Catalana</small>
    <h2>Tema 2: La literatura, el nom i la puntuació</h2>
@@ -1091,7 +1102,7 @@ footer small{display:block;margin-top:12px;font-size:12px;font-weight:600}
   </div>
  </a>
  <a class="as" href="matematiques/divisibilitat/" data-clau="bn_divisibilitat" data-id="divisibilitat" data-ic="🔢" data-temes="8" data-trimestre="1" data-materia="Matemàtiques" style="--c1:#134e4a;--c2:#0d9488;--c3:#84cc16">
-  <div class="portada"><span class="tag">MÓN 5</span><span class="ic"><svg class="ilu" viewBox="0 0 200 130" aria-hidden="true"><style>.dv-b{animation:dvBota 2.4s cubic-bezier(.3,0,.5,1) infinite;transform-box:fill-box;transform-origin:50% 100%}.dv-b2{animation-delay:-.3s}.dv-b3{animation-delay:-.6s}.dv-b4{animation-delay:-.9s}.dv-s{animation:dvFlota 4s ease-in-out infinite;transform-box:fill-box;transform-origin:center}.dv-s2{animation-delay:-1.3s}.dv-s3{animation-delay:-2.6s}.dv-br{stroke-dasharray:40;stroke-dashoffset:40;animation:dvBranca 4s ease-out infinite}@keyframes dvBota{0%,70%,100%{transform:translateY(0)}35%{transform:translateY(-6px)}}@keyframes dvFlota{50%{transform:translateY(-6px) rotate(12deg)}}@keyframes dvBranca{0%{stroke-dashoffset:40}30%,85%{stroke-dashoffset:0}100%{stroke-dashoffset:0;opacity:0}}@media(prefers-reduced-motion:reduce){.ilu *{animation:none!important}.dv-br{stroke-dashoffset:0}}</style> <g font-family="Nunito,Arial,sans-serif" font-weight="900" text-anchor="middle"> <g class="dv-b"><rect x="80" y="12" width="40" height="34" rx="9" fill="#fff"/><rect x="80" y="40" width="40" height="6" rx="3" fill="#cbd5e1"/><text x="100" y="37" font-size="21" fill="#166534">12</text></g> <path class="dv-br" d="M92 48L66 72M108 48l26 24" stroke="#fff" stroke-width="3" stroke-linecap="round" fill="none"/> <g class="dv-b dv-b2"><rect x="46" y="72" width="36" height="32" rx="9" fill="#fde68a"/><rect x="46" y="98" width="36" height="6" rx="3" fill="#ca8a04" opacity=".5"/><text x="64" y="95" font-size="20" fill="#854d0e">3</text></g> <g class="dv-b dv-b3"><rect x="118" y="72" width="36" height="32" rx="9" fill="#bbf7d0"/><rect x="118" y="98" width="36" height="6" rx="3" fill="#15803d" opacity=".4"/><text x="136" y="95" font-size="20" fill="#14532d">4</text></g> <text x="100" y="94" font-size="18" fill="#fff">×</text> <path class="dv-br" d="M128 106l-10 12M144 106l10 12" stroke="#fff" stroke-width="2.5" stroke-linecap="round" fill="none" style="animation-delay:.4s"/> <g class="dv-b dv-b4"><circle cx="114" cy="122" r="0"/><text x="114" y="129" font-size="12" fill="#fff">2</text><text x="158" y="129" font-size="12" fill="#fff">2</text></g> <text class="dv-s" x="30" y="40" font-size="24" fill="#fff" opacity=".85">÷</text><text class="dv-s dv-s2" x="170" y="36" font-size="18" fill="#fef08a">7</text><text class="dv-s dv-s3" x="28" y="104" font-size="16" fill="#bbf7d0">5</text><text class="dv-s" x="174" y="96" font-size="12" fill="#fff" opacity=".85" style="animation-delay:-.7s">MCD</text> </g></svg></span></div>
+  <div class="portada"><span class="tag">MÓN 5</span><span class="ic"><svg class="ilu" viewBox="0 0 200 130" aria-hidden="true"><style>.dv-b{animation:dvBota 2.4s cubic-bezier(.3,0,.5,1) infinite;transform-box:fill-box;transform-origin:50% 100%}.dv-b2{animation-delay:-.3s}.dv-b3{animation-delay:-.6s}.dv-b4{animation-delay:-.9s}.dv-s{animation:dvFlota 4s ease-in-out infinite;transform-box:fill-box;transform-origin:center}.dv-s2{animation-delay:-1.3s}.dv-s3{animation-delay:-2.6s}.dv-br{animation:dvBranca 4s ease-in-out infinite}@keyframes dvBota{0%,70%,100%{transform:translateY(0)}35%{transform:translateY(-6px)}}@keyframes dvFlota{50%{transform:translateY(-6px) rotate(12deg)}}@keyframes dvBranca{0%,100%{opacity:.25}35%,80%{opacity:1}}@media(prefers-reduced-motion:reduce){.ilu *{animation:none!important}.dv-br{opacity:1}}</style> <g font-family="Nunito,Arial,sans-serif" font-weight="900" text-anchor="middle"> <g class="dv-b"><rect x="80" y="12" width="40" height="34" rx="9" fill="#fff"/><rect x="80" y="40" width="40" height="6" rx="3" fill="#cbd5e1"/><text x="100" y="37" font-size="21" fill="#166534">12</text></g> <path class="dv-br" d="M92 48L66 72M108 48l26 24" stroke="#fff" stroke-width="3" stroke-linecap="round" fill="none"/> <g class="dv-b dv-b2"><rect x="46" y="72" width="36" height="32" rx="9" fill="#fde68a"/><rect x="46" y="98" width="36" height="6" rx="3" fill="#ca8a04" opacity=".5"/><text x="64" y="95" font-size="20" fill="#854d0e">3</text></g> <g class="dv-b dv-b3"><rect x="118" y="72" width="36" height="32" rx="9" fill="#bbf7d0"/><rect x="118" y="98" width="36" height="6" rx="3" fill="#15803d" opacity=".4"/><text x="136" y="95" font-size="20" fill="#14532d">4</text></g> <text x="100" y="94" font-size="18" fill="#fff">×</text> <path class="dv-br" d="M128 106l-10 12M144 106l10 12" stroke="#fff" stroke-width="2.5" stroke-linecap="round" fill="none" style="animation-delay:.4s"/> <g class="dv-b dv-b4"><circle cx="114" cy="122" r="0"/><text x="114" y="129" font-size="12" fill="#fff">2</text><text x="158" y="129" font-size="12" fill="#fff">2</text></g> <text class="dv-s" x="30" y="40" font-size="24" fill="#fff" opacity=".85">÷</text><text class="dv-s dv-s2" x="170" y="36" font-size="18" fill="#fef08a">7</text><text class="dv-s dv-s3" x="28" y="104" font-size="16" fill="#bbf7d0">5</text><text class="dv-s" x="174" y="96" font-size="12" fill="#fff" opacity=".85" style="animation-delay:-.7s">MCD</text> </g></svg></span></div>
   <div class="cos">
    <small class="mat">Matemàtiques</small>
    <h2>Tema 2: Divisibilitat</h2>
@@ -1103,7 +1114,7 @@ footer small{display:block;margin-top:12px;font-size:12px;font-weight:600}
   </div>
  </a>
  <a class="as" href="sociales/comarques/" data-clau="bn_comarques" data-id="comarques" data-ic="🗺️" data-temes="7" data-trimestre="1" data-materia="Ciències socials" style="--c1:#7c2d12;--c2:#c2410c;--c3:#f59e0b">
-  <div class="portada"><span class="tag">MÓN 4</span><span class="ic"><svg class="ilu" viewBox="0 0 200 130" aria-hidden="true"><style>.co-pin{animation:coBota 1.6s cubic-bezier(.3,0,.5,1) infinite;transform-box:fill-box;transform-origin:50% 100%}.co-pin2{animation-delay:-.5s}.co-pin3{animation-delay:-1s}.co-ruta{stroke-dasharray:4 5;animation:coRuta 1.2s linear infinite}.co-br{transform-origin:162px 34px;animation:coBruixola 4s ease-in-out infinite}@keyframes coBota{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-8px)}}@keyframes coRuta{to{stroke-dashoffset:-18}}@keyframes coBruixola{30%{transform:rotate(25deg)}60%{transform:rotate(-15deg)}}@media(prefers-reduced-motion:reduce){.ilu *{animation:none!important}}</style> <path d="M30 30l46-10 48 10 46-10v84l-46 10-48-10-46 10z" fill="#0006" transform="translate(3 4)"/> <path d="M30 30l46-10v84l-46 10z" fill="#fef3c7"/><path d="M76 20l48 10v84l-48-10z" fill="#fde68a"/><path d="M124 30l46-10v84l-46 10z" fill="#fef3c7"/> <path d="M40 60q14-14 30-6t22 4 22-2 18 14 26-2" fill="none" stroke="#38bdf8" stroke-width="3" stroke-linecap="round" opacity=".7"/> <path d="M44 90q10-8 22-2l10-6 14 8 16-10 16 6 14-6 18 4" fill="none" stroke="#86efac" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" opacity=".7"/> <path class="co-ruta" d="M56 82q20-30 46-14t48-20" fill="none" stroke="#dc2626" stroke-width="2.5" stroke-linecap="round"/> <g class="co-pin"><path d="M56 82c-6-7-9-11-9-15a9 9 0 0 1 18 0c0 4-3 8-9 15z" fill="#ef4444"/><circle cx="56" cy="67" r="3.4" fill="#fff"/></g> <g class="co-pin co-pin2"><path d="M102 68c-6-7-9-11-9-15a9 9 0 0 1 18 0c0 4-3 8-9 15z" fill="#8b5cf6"/><circle cx="102" cy="53" r="3.4" fill="#fff"/></g> <g class="co-pin co-pin3"><path d="M150 48c-6-7-9-11-9-15a9 9 0 0 1 18 0c0 4-3 8-9 15z" fill="#0ea5e9"/><circle cx="150" cy="33" r="3.4" fill="#fff"/></g> <g transform="translate(14 72)"><circle cx="162" cy="34" r="13" fill="#fff" stroke="#92400e" stroke-width="2"/><g class="co-br"><path d="M162 24l4 10-4 10-4-10z" fill="#ef4444"/><path d="M162 34l4 0-4 10-4-10z" fill="#475569"/></g><circle cx="162" cy="34" r="1.8" fill="#1e293b"/></g> </svg></span></div>
+  <div class="portada"><span class="tag">MÓN 4</span><span class="ic"><svg class="ilu" viewBox="0 0 200 130" aria-hidden="true"><style>.co-pin{animation:coBota 1.6s cubic-bezier(.3,0,.5,1) infinite;transform-box:fill-box;transform-origin:50% 100%}.co-pin2{animation-delay:-.5s}.co-pin3{animation-delay:-1s}.co-ruta{stroke-dasharray:4 5;animation:coRuta 1.6s ease-in-out infinite}.co-br{transform-origin:162px 34px;animation:coBruixola 4s ease-in-out infinite}@keyframes coBota{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-8px)}}@keyframes coRuta{0%,100%{opacity:.45}50%{opacity:1}}@keyframes coBruixola{30%{transform:rotate(25deg)}60%{transform:rotate(-15deg)}}@media(prefers-reduced-motion:reduce){.ilu *{animation:none!important}}</style> <path d="M30 30l46-10 48 10 46-10v84l-46 10-48-10-46 10z" fill="#0006" transform="translate(3 4)"/> <path d="M30 30l46-10v84l-46 10z" fill="#fef3c7"/><path d="M76 20l48 10v84l-48-10z" fill="#fde68a"/><path d="M124 30l46-10v84l-46 10z" fill="#fef3c7"/> <path d="M40 60q14-14 30-6t22 4 22-2 18 14 26-2" fill="none" stroke="#38bdf8" stroke-width="3" stroke-linecap="round" opacity=".7"/> <path d="M44 90q10-8 22-2l10-6 14 8 16-10 16 6 14-6 18 4" fill="none" stroke="#86efac" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" opacity=".7"/> <path class="co-ruta" d="M56 82q20-30 46-14t48-20" fill="none" stroke="#dc2626" stroke-width="2.5" stroke-linecap="round"/> <g class="co-pin"><path d="M56 82c-6-7-9-11-9-15a9 9 0 0 1 18 0c0 4-3 8-9 15z" fill="#ef4444"/><circle cx="56" cy="67" r="3.4" fill="#fff"/></g> <g class="co-pin co-pin2"><path d="M102 68c-6-7-9-11-9-15a9 9 0 0 1 18 0c0 4-3 8-9 15z" fill="#8b5cf6"/><circle cx="102" cy="53" r="3.4" fill="#fff"/></g> <g class="co-pin co-pin3"><path d="M150 48c-6-7-9-11-9-15a9 9 0 0 1 18 0c0 4-3 8-9 15z" fill="#0ea5e9"/><circle cx="150" cy="33" r="3.4" fill="#fff"/></g> <g transform="translate(14 72)"><circle cx="162" cy="34" r="13" fill="#fff" stroke="#92400e" stroke-width="2"/><g class="co-br"><path d="M162 24l4 10-4 10-4-10z" fill="#ef4444"/><path d="M162 34l4 0-4 10-4-10z" fill="#475569"/></g><circle cx="162" cy="34" r="1.8" fill="#1e293b"/></g> </svg></span></div>
   <div class="cos">
    <small class="mat">Ciències socials</small>
    <h2>Les comarques de Catalunya</h2>
@@ -1180,8 +1191,9 @@ footer small{display:block;margin-top:12px;font-size:12px;font-weight:600}
 
 <footer><b>★</b> Bona Nota · el progrés de cada nen es guarda amb el seu nom i PIN <b>★</b><br><a class="pares-lk" href="pares/">👨‍👩‍👧 famílies</a><a class="pares-lk" href="suggeriments/">✉️ suggeriments</a><a class="admin" href="admin/">🔐 admin</a><small class="bn-versio">versió 2.97.1</small></footer>
 
-<script src="sprites.js?v=9545648d"></script>
+<script defer src="sprites.js?v=9545648d"></script>
 <script>
+window.addEventListener("DOMContentLoaded",function(){
 /* SO-MOBIL:inici (copiat de motor/eines/so-mobil.js per motor/tot.py, no editar a mà) */
 // ===== SO ALS MÒBILS (motor/eines/so-mobil.js · el mateix codi als mons i a la portada; tot.py el copia a index.html) =====
 // Els navegadors només deixen engegar el so dins d'un gest de l'usuari, i en pantalles tàctils «pointerdown» NO compta:
@@ -1230,7 +1242,7 @@ const bnSo=(()=>{let ctx=null,armat=false,tocat=false,volOn=true,mut=null;const 
  }})();
 /* SO-MOBIL:fi */
 // estrelles
-(function(){const c=document.getElementById('cel');let h='';for(let i=0;i<90;i++){const s=Math.random()<.15?4:Math.random()<.5?2:3;
+(function(){const c=document.getElementById('cel'),n=matchMedia('(max-width:600px)').matches?32:70;let h='';for(let i=0;i<n;i++){const s=Math.random()<.15?4:Math.random()<.5?2:3;
  h+=`<i style="left:${Math.random()*100}%;top:${Math.random()*70}%;width:${s}px;height:${s}px;animation-delay:${(-Math.random()*3).toFixed(2)}s;animation-duration:${(2+Math.random()*3).toFixed(2)}s"></i>`}c.innerHTML=h})();
 // progrés guardat per cada assignatura (mateix navegador)
 let TAST_ACTIU=false,MOSTRA_FORM=false,HOR_PORTADA=null,EXAMENS_PORTADA={},ULT_ESTAT_PORTADA=0,MONS_TANCATS_MANUAL=new Set(),ARK_ESTAT_REBUT=false;
@@ -1445,7 +1457,7 @@ function pintaHola(){const G=jugador(),tast=tastActiu(),h=document.getElementByI
  m.classList.toggle('en-tast',tast);refrescaJugaTargetes();pintaAvisosMons();
  if(tast){
   h.innerHTML=`<span class="hola-tast"><span>👀 <b>Mode tast anònim</b> · Cap estrella ni nom es guarda ni surt al rànquing</span><span class="hola-tast-acc"><button class="hola-tast-entra" id="enTastEntra" type="button">🔐 Entra amb nom i PIN</button><button class="canvia" id="enTastSurt" type="button" style="margin-left:0">✕ Surt del tast</button></span></span>`;
-  f.hidden=true;t.hidden=false;t.textContent='👇 Tria un món per fer-ne un tast 👇';m.classList.remove('bloc');
+  f.hidden=true;document.documentElement.classList.add('bn-dins');t.hidden=false;t.textContent='👇 Tria un món per fer-ne un tast 👇';m.classList.remove('bloc');
   document.getElementById('enTastEntra').onclick=()=>surtTastPortada(true);
   document.getElementById('enTastSurt').onclick=()=>surtTastPortada(false);
   pintaAvisNitPortada();return}
@@ -1458,6 +1470,7 @@ function pintaHola(){const G=jugador(),tast=tastActiu(),h=document.getElementByI
   document.getElementById('enCanvia').onclick=()=>{try{localStorage.removeItem('bn_jugador')}catch(e){}location.reload()};
   const eB=document.getElementById('enEst');if(eB)eB.onclick=()=>document.getElementById('btHs').click()}
  else{h.innerHTML='';f.hidden=false;t.hidden=true;m.classList.add('bloc')}
+ document.documentElement.classList.toggle('bn-dins',f.hidden);
  pintaAvisNitPortada()}
 function iniciEntrada(){
  const f=document.getElementById('entrada'),iN=document.getElementById('enNom'),iP=document.getElementById('enPin'),av=document.getElementById('enAvis'),ns=document.getElementById('enNoms'),btTast=document.getElementById('btTastPortada');
@@ -2715,6 +2728,7 @@ document.querySelector(".hs-caixa").addEventListener("pointerdown",e=>{if(e.butt
  pintaTabs();pintaMats();aplica();
  window.bnTrim={aplica};
 })();
+});
 </script>
 <script>
 // service worker (app sense connexió): a la web publicada (https) sí. A localhost no, perquè sempre es vegi l'última versió
