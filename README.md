@@ -1,6 +1,6 @@
 # ⭐ Bona Nota · Estudia jugant (1r ESO)
 
-**Web:** https://bonanota.net · **Versió:** 2.105.0 ([historial de canvis](CHANGELOG.md))
+**Web:** https://bonanota.net · **Versió:** 3.5.0 ([historial de canvis](CHANGELOG.md))
 
 Bona Nota és una web per **repassar els temes de 1r d'ESO jugant**. Cada tema és un «món» amb fitxes, targetes, tests, jocs i preguntes d'examen.
 Els nens hi guanyen estrelles, pugen de nivell i competeixen en un rànquing.
@@ -462,6 +462,9 @@ En arrencar, els paràmetres `?joc=`, `?tema=` i `?vista=` obren directament una
 - **Examen de veritat** (`examenReal()`): 10 preguntes, sense correcció fins al final, nota sobre 10 i temps opcional.
 - **Cada resposta** s'anota a `TQ` per al registre i, si cal, va al repàs amb `repAnota()`. Un encert amb pista no compta.
 - **Escut del combo:** amb un combo de 3 o més, un error ofereix una pregunta germana del mateix tema que aquell test no ha tret.
+- **Exàmens Reals A/B (*opt-in*, `v3.5.0`):** qualsevol món que inclogui `motor/examens/<id>.json` (vegeu la guia [`docs/MON-EXAMEN.md`](docs/MON-EXAMEN.md) i la plantilla [`motor/examens/_plantilla.json`](motor/examens/_plantilla.json)) activa automàticament la pestanya **`Examen`** en lloc d'`Obertes` (mantenint `Jocs` i el Boss intactes) i carrega [`assets/bonanota-examens.js`](assets/bonanota-examens.js):
+  - **Versions A i B (50 min, `10,00 p.` exactes)** amb els 11 arquetips d'examen d'institut, Briefing amb predicció obligatòria `/10`, cronòmetre discret, auto-desat, impressió A4 neta, Gate Checklist «Abans d'entregar», Informe Final, Mapa d'errors **A–E** i **Full de Reforç personalitzat**.
+  - **Seguretat estricta (Solucionari 100% Backend-Only):** els fitxers públics `motor/examens/*.json` només contenen enunciats (validat al CI per `motor/prova-mons.js` §7). Els solucionaris privats (`bn_priv.examens_solucionaris`), la **pujada 1-clic de `.json`**, la **rúbrica clicable subpart per subpart**, la **impressió A4 del solucionari + Full de correcció**, l'entrada Paper A4 i el control en calent viuen exclusivament al backend ([`supabase/bn_examens_v2.sql`](supabase/bn_examens_v2.sql) i `/admin/?v=examens`).
 
 ### Estrelles i nivells
 

@@ -5,6 +5,17 @@ Com es numeren i com es puja una versió: apartat «Versions» del [README](READ
 
 Les versions fins a la 2.3.0 es van numerar després de publicar-les, a partir de l'historial de commits.
 
+## 3.5.0 · 2026-12-09
+
+### Afegit
+- **Pla Mestre SDD de Solucionaris Privats i Correcció Automàtica (`docs/SDD-CORRECCIO-EXAMENS.md` · v2):** especificació completa en 4 fases (`CORR-01`–`CORR-04`) per a pujada 1-clic de solucionaris privats, rúbrica clicable, impressió A4 del solucionari i correcció automàtica híbrida (determinista + Claude).
+- **Importador 1-clic de Solucionaris privats (`.json`) a `/admin/?v=examens&tab=control` (`CORR-01`):** permet pujar un fitxer `bn-solucionari-v1` (Versió A i B juntes) directament a `bn_priv.examens_solucionaris` al moment de crear cada món, sense exposar mai les solucions al repo ni al client.
+- **Rúbrica clicable subpart per subpart dins `/admin/?v=examens`:** en obrir qualsevol intent, carrega automàticament el solucionari privat, mostra *Resposta alumne* vs. *Resposta model* + *Error típic*, suma en temps real la nota `/10` en marcar criteris, compta errors **A–E** i desa el detall pregunta per pregunta.
+- **Impressió A4 del Solucionari + Full de correcció** (només dins `/admin/`): genera un PDF/impressió neta amb les respostes model, errors típics i taula de puntuació `A B C D E`.
+
+### Canviat
+- **Salt de branca de versió a `3.5.x`** (`3.5.0`) i documentació actualitzada a `README.md` i `docs/MON-EXAMEN.md` amb el sistema complet d'Exàmens Reals A/B i Solucionaris privats.
+
 ## 2.105.0 · 2026-12-09
 
 ### Afegit
