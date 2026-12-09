@@ -12,14 +12,10 @@ Aquesta guia explica com activar el sistema d'**Exàmens Reals (A/B)** en qualse
 
 ## 2. Pas a pas per crear els exàmens d'un món nou
 
-1. Copia [`motor/examens/_plantilla.json`](../motor/examens/_plantilla.json) a `motor/examens/<monId>.json`.
-2. Omple:
-   - `assig`: el mateix identificador que `motor/dades/<monId>.js`.
-   - `unitat` i `llengua` (`"ca"` o `"es"`).
-   - `mapaExamen`: els punts clau del temari amb `pregA` / `pregB` (números de pregunta que avaluen cada punt).
-   - `parellesConfusio` (per reforçar errors **D**) i `comEsContesta` (per reforçar errors **B**).
-   - `versions`: Versió **A** i Versió **B**, cadascuna amb `puntuacioTotal: 10` i preguntes que sumin **exactament `10,00`** punts.
-3. Compila i valida:
+1. Copia [`motor/examens/_plantilla.json`](../motor/examens/_plantilla.json) a `motor/examens/<monId>.json` (només enunciats, **0 solucionari**).
+2. Prepara el fitxer privat **`solucionari-<monId>.json`** (format `bn-solucionari-v1`, amb Versió A i B juntes) — **NO el pugis mai al repo públic**.
+3. Un cop publicat el món, entra a **`/admin/?v=examens&tab=control`** i prem **«📤 Puja fitxer de solucionari (.json)»**: en 1 clic desa les dues versions a `bn_priv.examens_solucionaris`, activa la **rúbrica clicable** per corregir intents i habilita la impressió del **Solucionari + Full de correcció (A4)**.
+4. Compila i valida el repo:
    ```bash
    python3 motor/tot.py
    node motor/prova-mons.js
