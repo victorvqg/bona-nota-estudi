@@ -1,7 +1,7 @@
 # Pla Mestre SDD · Evolució Visual i Sistema de Disseny de Bona Nota (`bonanota.net`)
 
 **Data:** 2026-12-09  
-**Estat:** En curs — **`FASE-01`–`FASE-04` implementades** (`feat/sdd-fase-04-jerarquia-tast`; `FASE-05` pendent d'aprovació)  
+**Estat:** Completat — **`FASE-01`–`FASE-05` implementades** (`v2.99.0`)  
 **Autor:** Auditoria UI/UX + Frontend (codi font + revisió en viu al navegador a `1440×900`, `1024×768` i `768×1024`)  
 **Àmbit global:** Portada (`index.html`), Plantilla de Mons (`motor/plantilla-estudi-interactiu.html`), Catàleg (`motor/mons.json`), Perfil (`perfil/index.html`), Famílies (`pares/index.html`), Suggeriments (`suggeriments/index.html`), Laboratoris Visuals (`visuals/*.html`, `assets/bonanota-visuals.js`) i Panell d'Admin (`admin/index.html`).
 
