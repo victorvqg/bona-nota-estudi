@@ -420,6 +420,12 @@ function entrega(){
   S.examensV2.push(registre);
   if(typeof desa==="function")desa();
  }
+ if(typeof rpc==="function"&&typeof pinDe==="function"&&typeof ASSIG!=="undefined"&&S&&S.nom&&!(typeof MODE_TAST!=="undefined"&&MODE_TAST)&&!(typeof MODE_DEMO!=="undefined"&&MODE_DEMO)){
+  const pin=pinDe(S.nom);
+  if(pin)rpc("bn_examen_desa",{p_nom:S.nom,p_pin:pin,p_assig:ASSIG.id,p_payload:registre}).then(r=>{
+   if(r&&r.ok&&r.id){registre.id=r.id;if(typeof guarda==="function")guarda()}
+  }).catch(()=>{});
+ }
  netejaDraft(ver.id);
  const app=document.getElementById("app");
  app.innerHTML=`<div class="exv2-done">
@@ -640,7 +646,24 @@ if(typeof document!=="undefined"){
  document.addEventListener("keydown",e=>{if(e.key==="Escape"){tancaText();tancaGate()}});
 }
 
-const API={obre,triaPred,comenca,set:setVal,setToggle,toggleCrono,obreText,tancaText,obreGate,tancaGate,salta,comprovaGate,entrega,imprimeix,mostraInforme,imprimeixReforc,surt,calculaNota,calculaDesviacio,resumeixErrorsAE,construeixReforc};
+let SYNC_TS=0;
+function sincronitzaHistorial(cb){
+ if(Date.now()-SYNC_TS<15000)return;
+ if(typeof rpc!=="function"||typeof pinDe!=="function"||typeof ASSIG==="undefined"||typeof S==="undefined"||!S||!S.nom)return;
+ if((typeof MODE_TAST!=="undefined"&&MODE_TAST)||(typeof MODE_DEMO!=="undefined"&&MODE_DEMO))return;
+ const pin=pinDe(S.nom);if(!pin)return;
+ SYNC_TS=Date.now();
+ rpc("bn_examen_historial",{p_nom:S.nom,p_pin:pin,p_assig:ASSIG.id}).then(r=>{
+  if(!r||!r.ok||!Array.isArray(r.intents))return;
+  if(r.intents.length){
+   S.examensV2=r.intents.slice().reverse();
+   if(typeof guarda==="function")guarda();
+   if(typeof cb==="function")cb(S.examensV2);
+  }
+ }).catch(()=>{});
+}
+
+const API={obre,triaPred,comenca,set:setVal,setToggle,toggleCrono,obreText,tancaText,obreGate,tancaGate,salta,comprovaGate,entrega,imprimeix,mostraInforme,imprimeixReforc,sincronitzaHistorial,surt,calculaNota,calculaDesviacio,resumeixErrorsAE,construeixReforc};
 if(typeof window!=="undefined")window.BonaNotaExamens=API;
 if(typeof module!=="undefined"&&module.exports)module.exports=API;
 })();

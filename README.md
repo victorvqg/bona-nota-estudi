@@ -1,6 +1,6 @@
 # ⭐ Bona Nota · Estudia jugant (1r ESO)
 
-**Web:** https://bonanota.net · **Versió:** 2.103.0 ([historial de canvis](CHANGELOG.md))
+**Web:** https://bonanota.net · **Versió:** 2.104.0 ([historial de canvis](CHANGELOG.md))
 
 Bona Nota és una web per **repassar els temes de 1r d'ESO jugant**. Cada tema és un «món» amb fitxes, targetes, tests, jocs i preguntes d'examen.
 Els nens hi guanyen estrelles, pugen de nivell i competeixen en un rànquing.
@@ -873,6 +873,7 @@ Els tres jobs amb navegador tenen Chromium en memòria cau. El ruleset «main pr
 | 3e | `motor/prova-veu.js`, `prova-vistes-mates.js`, `prova-ui-es.js` | La veu bilingüe (cada tros sona en la llengua que toca), les vistes amb marques del Taller i la traducció al castellà dels textos del motor (sense navegador) |
 | 3f | `motor/prova-docs.js` | Que la documentació no es quedi enrere: cada eina de `motor/eines/` surt al README i a ARQUITECTURA, cada prova de `motor/` surt a la taula d'aquest apartat, i el CHANGELOG només fa servir els apartats Afegit, Canviat, Corregit i Eliminat |
 | 3g | `motor/prova-examens.js` | El motor d'exàmens reals (`assets/bonanota-examens.js`): suma exacta sobre 10, desviació de predicció, diagnòstic A–E, filtratge del Full de reforç i seguretat (zero solucionari al client) |
+| 3h | `motor/prova-examens-sql.js` | El SQL d'exàmens reals (`supabase/bn_examens_v2.sql`) dins PGlite: idempotència, solucionari 100% admin-only, entrega amb PIN sense auto-nota, configuració en calent i KPIs d'admin |
 | 4 | `motor/prova-nuvol.js` | El núvol d'un món, amb Supabase simulat: un aparell vell no trepitja el progrés del núvol, sense connexió no puja res i el `-2` es resol sense bucles |
 | 5 | `motor/prova-perfil.js` | La pàgina de perfil: tries amb clic i teclat, desat al núvol, sense connexió i amb PIN incorrecte, Sorpresa i «Efectes suaus» |
 | 6 | `motor/prova-admin-fonts.js` | Els orígens d'estrelles del tauler (funcions pures) |
