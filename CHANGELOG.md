@@ -5,6 +5,12 @@ Com es numeren i com es puja una versió: apartat «Versions» del [README](READ
 
 Les versions fins a la 2.3.0 es van numerar després de publicar-les, a partir de l'historial de commits.
 
+## 2.105.0 · 2026-12-09
+
+### Afegit
+- **Nova secció «Exàmens» al panell `/admin/` (`admin/index.html` · `FASE-06`):** centre de control complet amb 4 KPIs (*Exàmens fets*, *Nota mitjana*, *Calibratge de predicció* i *Error dominant A–E*) i 4 pestanyes: **Intents i correcció** (amb panell lateral de correcció, ajust manual, esborrat i exportació CSV), **Mapa d'errors A–E**, **Entrada ràpida Paper A4** i **Control + Solucionaris privats** (interruptors en temps real per món i gestió exclusiva de solucionaris 100% backend-only), completament operativa en mode `?demo=1`.
+- **Exàmens Reals A/B activats a Castellà Unitat 4 (`castellano/historias/` · `motor/examens/historias.json`):** Versió A (*La cometa roja*) i Versió B (*El libro sin título*), 11 preguntes (`10,00 p.` exactes), Mapa de 10 punts + Semàfor, *Parejas que se confunden* i *Cómo se contesta* (0 solucionari al client; la resta d'11 mons romanen intactes).
+
 ## 2.104.0 · 2026-12-09
 
 ### Afegit

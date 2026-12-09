@@ -871,7 +871,7 @@ tr.ll-off td:first-child,tr.ll-off .ll-nums{opacity:.55}
 <script>
 // ====================== CONFIGURACIÓ ======================
 const DEMO=/[?&]demo\b/.test(location.search);
-const VERSIO_ADMIN="2.104.0";
+const VERSIO_ADMIN="2.105.0";
 window.addEventListener("error",e=>{const b=document.getElementById("errG");if(b){b.style.display="flex";b.textContent="⚠ Error del tauler (envia-ho a Claude): "+(e.message||e)+(e.lineno?" · línia "+e.lineno:"")}});
 window.addEventListener("unhandledrejection",e=>{const b=document.getElementById("errG");if(b){b.style.display="flex";b.textContent="⚠ Error del tauler (envia-ho a Claude): "+((e.reason&&e.reason.message)||e.reason)}});
 // a localhost, fora el service worker d'abans (si n'hi havia un de vell, podia deixar /admin en blanc)
@@ -921,6 +921,7 @@ const IC={
  diana:'<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>',
  creu:'<circle cx="12" cy="12" r="10"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/>',
  llapis:'<path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/>',
+ examen:'<rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/>',
  sol:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>',
  lluna:'<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>',
  surt:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/>',
@@ -1372,12 +1373,12 @@ window.bnAdminAvisVersio=avisVersioNova;
 
 // ====================== MENÚ, GESTOR D'ADREÇA WEB I CAPÇALERA ======================
 // «sessions» es diu Activitat (fase 3 del pla de l'admin) però conserva l'id a l'adreça (?v=sessions) perquè els enllaços vells funcionin
-const MENU=[["inici","Inici","inici"],["control","Control ràpid","ajust","Control"],["nens","Nens","nens"],["mons","Mons","llibre"],["sessions","Activitat","sessions"],["ranquing","Rànquing","trofeu"],["xat","Xat","xat"],["bustia","Bústia","correu"],["copies","Còpies","copies"]];
-const VISTES_OK=new Set(["inici","control","nens","mons","sessions","ranquing","xat","bustia","copies","config"]);
+const MENU=[["inici","Inici","inici"],["control","Control ràpid","ajust","Control"],["nens","Nens","nens"],["mons","Mons","llibre"],["examens","Exàmens","examen"],["sessions","Activitat","sessions"],["ranquing","Rànquing","trofeu"],["xat","Xat","xat"],["bustia","Bústia","correu"],["copies","Còpies","copies"]];
+const VISTES_OK=new Set(["inici","control","nens","mons","examens","sessions","ranquing","xat","bustia","copies","config"]);
 const PERIODES=[[1,"Avui","avui"],[7,"7 dies","7d"],[30,"30 dies","30d"],[365,"Curs","curs"]];
 const DIES_DE_P={avui:1,"7d":7,"30d":30,curs:365};
 const P_DE_DIES={1:"avui",7:"7d",30:"30d",365:"curs"};
-const TABS_DEF={nens:"llista",mons:"llista",sessions:"sessions",ranquing:"classificacio",config:"horaris"};
+const TABS_DEF={nens:"llista",mons:"llista",examens:"intents",sessions:"sessions",ranquing:"classificacio",config:"horaris"};
 const FITXA_TABS={resum:"tb-resum","tb-resum":"tb-resum",grafics:"tb-graf",graf:"tb-graf","tb-graf":"tb-graf",apr:"tb-apr","tb-apr":"tb-apr",aprenentatge:"tb-apr",ses:"tb-ses","tb-ses":"tb-ses",sessions:"tb-ses",nuv:"tb-nuv","tb-nuv":"tb-nuv",nuvol:"tb-nuv"};
 const FITXA_SLUG={"tb-resum":"resum","tb-graf":"grafics","tb-apr":"apr","tb-ses":"ses","tb-nuv":"nuv"};
 const MON_TABS={resum:"mtb-resum","mtb-resum":"mtb-resum",domini:"mtb-domini","mtb-domini":"mtb-domini",errors:"mtb-domini",obertes:"mtb-obertes","mtb-obertes":"mtb-obertes",taller:"mtb-taller","mtb-taller":"mtb-taller",lab:"mtb-lab","mtb-lab":"mtb-lab"};
@@ -1509,7 +1510,7 @@ const LF=()=>LOGS.filter(l=>(!TF.assig||l.assig===TF.assig)&&(!TF.nom||clauNen(l
 async function pinta(){
  GRAF.forEach(g=>g.destroy());GRAF=[];temaGrafics();
  marcaMenu();
- const titols={inici:"Inici",control:"Control ràpid",nens:ELEM?"Fitxa del nen":"Nens",mons:ELEM?"Fitxa del món":"Mons",sessions:"Activitat",ranquing:"Rànquing",xat:"Xat",bustia:"Bústia",copies:"Còpies",config:"Configuració"};
+ const titols={inici:"Inici",control:"Control ràpid",nens:ELEM?"Fitxa del nen":"Nens",mons:ELEM?"Fitxa del món":"Mons",examens:"Exàmens",sessions:"Activitat",ranquing:"Rànquing",xat:"Xat",bustia:"Bústia",copies:"Còpies",config:"Configuració"};
  $("#titol").textContent=titols[VISTA]||"Inici";
  const c=$("#contingut");
  if(VISTA==="inici")return vistaInici(c);
@@ -1520,6 +1521,7 @@ async function pinta(){
  if(VISTA==="nens")return vistaNensSeccio(c);
  if(VISTA==="mons"&&ELEM)return detallMon(c,ELEM);
  if(VISTA==="mons")return vistaMonsSeccio(c);
+ if(VISTA==="examens")return vistaExamensSeccio(c);
  if(VISTA==="sessions")return vistaSessionsSeccio(c);
  if(VISTA==="ranquing")return vistaRanquingSeccio(c);
  if(VISTA==="xat")return vistaXatModeracio(c);
@@ -6865,6 +6867,251 @@ async function vistaBustia(c){
   if(BUS_OBRE_ID!=null){const obId=BUS_OBRE_ID;BUS_OBRE_ID=null;if(items.some(x=>+x.id===+obId))obreDetall(obId)}
  };
  pintaLlista();
+}
+
+// ====================== EXÀMENS REALS (FASE-06 · CONTROL TOTAL + SOLUCIONARI PRIVAT) ======================
+const EX_AE_INFO={
+ A:["No ho sabia","Repassar fitxes i punts del mapa fallats"],
+ B:["Incomplet","Treballar «Com es contesta» i checklist pre-entrega"],
+ C:["No ha entès la pregunta","Llegir cada enunciat dues vegades"],
+ D:["Confusió de conceptes","Treballar «Parelles que es confonen»"],
+ E:["Forma o ortografia","Repassar regles d'ortografia i revisió final"]
+};
+let EX_DEMO_DATA={
+ intents:[
+  {id:901,ts:new Date(Date.now()-3600e3*2).toISOString(),k:"ona",nom:"Ona",assig:"historias",examen_id:"historias-u4-a",versio:"A",mode:"real",prediccio:7.5,nota:8.25,nota_max:10,durada_s:2420,mode_correccio:"pares",checklist_ok:true,errors_ae:{A:0,B:1,C:0,D:1,E:0},respostes:{p1:"Narrador interno, porque cuenta en primera persona: «subimos», «mis».",p4_sn:"no",p4_pq:"El autor escribe la obra y el narrador es la voz ficticia."},detall:[]},
+  {id:902,ts:new Date(Date.now()-3600e3*18).toISOString(),k:"pau",nom:"Pau",assig:"historias",examen_id:"historias-u4-a",versio:"A",mode:"real",prediccio:8.5,nota:null,nota_max:10,durada_s:2780,mode_correccio:"pendent",checklist_ok:true,errors_ae:{A:0,B:0,C:0,D:0,E:0},respostes:{p1:"Interno porque habla en primera persona.",p2:"El nudo empieza cuando se rompe el hilo."},detall:[]},
+  {id:903,ts:new Date(Date.now()-3600e3*46).toISOString(),k:"nora",nom:"Nora",assig:"historias",examen_id:"historias-u4-b",versio:"B",mode:"paper",prediccio:7,nota:9.0,nota_max:10,durada_s:0,mode_correccio:"pares",checklist_ok:true,errors_ae:{A:0,B:0,C:0,D:0,E:1},respostes:{},detall:[]}
+ ],
+ config:[
+  {assig:"historias",versio_a_oberta:true,versio_b_oberta:true,ia_activa:false,estrelles_actives:true}
+ ],
+ solucionaris:[
+  {examen_id:"historias-u4-a",assig:"historias",versio:"A",ts:new Date().toISOString(),solucionari:{
+   titol:"Solucionari privat · Castellano U4 · Versió A (Només Admin)",
+   preguntes:[
+    {num:1,punts:1,criteris:[{txt:"Identifica narrador intern",p:0.4},{txt:"Explica 1a persona",p:0.3},{txt:"Copia 2 paraules del text",p:0.3}],model:"Es un narrador interno, porque cuenta la historia en primera persona: «subimos», «mis».",errorTipic:"Dir només «interno» sense copiar paraules del text (Error B)."},
+    {num:4,punts:0.75,criteris:[{txt:"Respon No",p:0.25},{txt:"Distingeix autor vs narrador",p:0.5}],model:"No es cierto. El autor es la persona real que escribe el libro, y el narrador es la voz que cuenta la historia.",errorTipic:"Confondre autor real amb narrador protagonista (Error D)."}
+   ]
+  }}
+ ]
+};
+
+async function rpcExamens(nomRpc,params){
+ const r=await fetch(API.replace("bn_admin_logs",nomRpc),{method:"POST",headers:{apikey:KEY,"Content-Type":"application/json"},body:JSON.stringify(Object.assign({p_email:CRED.e,p_pass:CRED.p},params||{}))});
+ if(r.status===404)throw "falta";
+ const j=await r.json().catch(()=>null);
+ if(!r.ok)throw (j&&j.message)||`HTTP ${r.status}`;
+ return j;
+}
+
+function exComputaResum(intents){
+ const cor=intents.filter(x=>x.nota!=null);
+ const pend=intents.length-cor.length;
+ const verA=intents.filter(x=>x.versio==="A").length,verB=intents.filter(x=>x.versio==="B").length,pap=intents.filter(x=>x.mode==="paper").length;
+ const mitj=cor.length?Math.round(cor.reduce((a,x)=>a+Number(x.nota),0)/cor.length*100)/100:null;
+ const apr=cor.length?Math.round(cor.filter(x=>Number(x.nota)>=5).length*1000/cor.length)/10:null;
+ const desvs=cor.filter(x=>x.prediccio!=null).map(x=>Number(x.nota)-Number(x.prediccio));
+ const desv=desvs.length?Math.round(desvs.reduce((a,b)=>a+b,0)/desvs.length*100)/100:null;
+ const ae={A:0,B:0,C:0,D:0,E:0};
+ intents.forEach(x=>{const e=x.errors_ae||{};["A","B","C","D","E"].forEach(k=>{ae[k]+=Number(e[k])||0})});
+ return {kpis:{total:intents.length,corregits:cor.length,pendents:pend,ver_a:verA,ver_b:verB,paper:pap,nota_mitjana:mitj,aprovats_pc:apr,desviacio_mitjana:desv},errors_ae:ae};
+}
+
+async function vistaExamensSeccio(c){
+ const tabAct=(TAB==="errors"||TAB==="paper"||TAB==="control")?TAB:"intents";
+ c.innerHTML=esqTaula();
+ let data=null,sols=[];
+ if(DEMO){
+  const r=exComputaResum(EX_DEMO_DATA.intents);
+  data={intents:EX_DEMO_DATA.intents,kpis:r.kpis,errors_ae:r.errors_ae,config:EX_DEMO_DATA.config};
+  sols=EX_DEMO_DATA.solucionaris;
+ }else{
+  try{
+   data=await rpcExamens("bn_admin_examens",{p_dies:DIES,p_assig:null,p_nom:null});
+   const sr=await rpcExamens("bn_admin_examen_solucionari",{p_accio:"llista"}).catch(()=>({solucionaris:[]}));
+   sols=(sr&&sr.solucionaris)||[];
+  }catch(err){
+   c.innerHTML=err==="falta"?avisSQL("supabase/bn_examens_v2.sql","La secció d'Exàmens Reals encara no està activada a la base de dades. Executa aquest fitxer SQL idempotent a Supabase per activar intents, configuració i solucionaris privats."):avisErr(`No s'ha pogut carregar Exàmens (${err}).`);
+   return;
+  }
+ }
+ const intents=data.intents||[],k=data.kpis||{},ae=data.errors_ae||{A:0,B:0,C:0,D:0,E:0},cfg=data.config||[];
+ let domK=null,domV=0;["A","B","C","D","E"].forEach(x=>{if((+ae[x]||0)>domV){domV=+ae[x];domK=x}});
+ const fmtN=v=>v==null?"—":String(v).replace(".",",");
+
+ const kpisHtml=`<div class="kpis kpis-4" style="margin-bottom:14px">
+  <div class="kpi"><span class="kpi-t">Exàmens fets</span><span class="kpi-v">${k.total||0}</span><div class="kpi-p"><span class="kpi-s">A: ${k.ver_a||0} · B: ${k.ver_b||0} · Paper: ${k.paper||0}</span>${k.pendents?`<span class="pill warn">${k.pendents} pendents</span>`:""}</div></div>
+  <div class="kpi"><span class="kpi-t">Nota mitjana</span><span class="kpi-v">${k.nota_mitjana!=null?fmtN(k.nota_mitjana)+"/10":"—"}</span><div class="kpi-p"><span class="kpi-s">${k.aprovats_pc!=null?`${fmtN(k.aprovats_pc)}% aprovats`:"Sense corregits"}</span></div></div>
+  <div class="kpi"><span class="kpi-t">Calibratge (Real − Pred.)</span><span class="kpi-v">${k.desviacio_mitjana!=null?(k.desviacio_mitjana>0?"+":"")+fmtN(k.desviacio_mitjana):"—"}</span><div class="kpi-p"><span class="kpi-s">${k.desviacio_mitjana==null?"Sense dades":k.desviacio_mitjana>0?"Subestimen una mica":k.desviacio_mitjana<0?"Tendeixen a sobreestimar":"Predicció clavada"}</span></div></div>
+  <div class="kpi"><span class="kpi-t">Error dominant (A–E)</span><span class="kpi-v">${domK?`${domK} (${domV})`:"—"}</span><div class="kpi-p"><span class="kpi-s">${domK?esc(EX_AE_INFO[domK][0]):"Cap error registrat"}</span></div></div>
+ </div>`;
+
+ const tabsHtml=`<div class="seg" role="tablist" aria-label="Seccions d'exàmens" style="margin-bottom:14px">
+  ${[["intents","Intents i correcció"],["errors","Mapa d'errors A–E"],["paper","Entrada Paper A4"],["control","Control i Solucionaris"]].map(([id,t])=>`<button type="button" role="tab" aria-pressed="${tabAct===id}" data-extab="${id}">${t}</button>`).join("")}
+ </div>`;
+
+ let cos="";
+ if(tabAct==="intents"){
+  cos=card("exIntents","","examen","Intents i correcció","Clica qualsevol fila per obrir el panell lateral, veure les respostes i posar la nota i els errors A–E.",`
+   <div class="tb-bar" style="margin-bottom:10px">
+    <div class="cerca">${ic("cerca")}<input id="exCerca" type="search" placeholder="Cerca alumne o examen…"></div>
+    <select id="exFiltEst"><option value="tots">Tots els estats</option><option value="pendent">Pendents de corregir</option><option value="corregit">Corregits</option></select>
+    <button type="button" class="btn sec petit" id="exCsv">${ic("baixar")}<span>Exporta CSV</span></button>
+   </div>
+   <div id="exTaulaHost"></div>`);
+ }else if(tabAct==="errors"){
+  const totAe=Object.values(ae).reduce((a,b)=>a+(+b||0),0);
+  cos=card("exErrors","","alerta","Mapa d'errors A–E","Distribució acumulada dels 5 tipus d'error pedagògic en el període seleccionat.",`
+   <div style="display:flex;flex-direction:column;gap:10px">
+    ${["A","B","C","D","E"].map(x=>{
+     const v=+ae[x]||0,pc=totAe?Math.round(v*100/totAe):0;
+     return `<div style="display:grid;grid-template-columns:34px minmax(160px,1.2fr) minmax(90px,1fr) 64px;gap:10px;align-items:center;padding:8px 10px;border-radius:var(--r1);background:var(--card2);border:1px solid var(--border)">
+      <span class="pill ${x===domK?"bad":"info"}" style="justify-content:center">${x}</span>
+      <div><b>${esc(EX_AE_INFO[x][0])}</b><div class="muted" style="font-size:12px">${esc(EX_AE_INFO[x][1])}</div></div>
+      <div style="height:10px;background:var(--border);border-radius:999px;overflow:hidden"><i style="display:block;height:100%;width:${pc}%;background:var(--primary);border-radius:999px"></i></div>
+      <div style="text-align:right;font-weight:700">${v} <span class="muted" style="font-weight:500">(${pc}%)</span></div>
+     </div>`;
+    }).join("")}
+   </div>`);
+ }else if(tabAct==="paper"){
+  const optsMon=Object.entries(ASSIGS).map(([id,n])=>`<option value="${esc(id)}">${esc(n)} (${esc(id)})</option>`).join("");
+  cos=card("exPaper","","llapis","Entrada ràpida d'examen fet en Paper A4","Registra en menys d'1 minut la nota i el diagnòstic A–E d'un examen corregit en paper.",`
+   <form id="exPaperForm" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px">
+    <label style="display:flex;flex-direction:column;gap:4px;font-weight:600">Alumne<input name="nom" required placeholder="Ex.: Ona"></label>
+    <label style="display:flex;flex-direction:column;gap:4px;font-weight:600">Món<select name="assig">${optsMon}</select></label>
+    <label style="display:flex;flex-direction:column;gap:4px;font-weight:600">ID d'examen<input name="examen_id" required value="nou-u1-a" pattern="[a-z0-9_-]{1,80}"></label>
+    <label style="display:flex;flex-direction:column;gap:4px;font-weight:600">Versió<select name="versio"><option value="A">Versió A</option><option value="B">Versió B</option></select></label>
+    <label style="display:flex;flex-direction:column;gap:4px;font-weight:600">Predicció (/10)<input name="prediccio" type="number" step="0.25" min="0" max="10" placeholder="7.5"></label>
+    <label style="display:flex;flex-direction:column;gap:4px;font-weight:600">Nota real (/10)<input name="nota" type="number" step="0.25" min="0" max="10" required placeholder="8.25"></label>
+    <div style="grid-column:1/-1;display:flex;flex-wrap:wrap;gap:10px;align-items:center">
+     ${["A","B","C","D","E"].map(x=>`<label style="display:flex;align-items:center;gap:6px;font-weight:600">Error ${x}<input name="ae_${x}" type="number" min="0" max="20" value="0" style="width:68px"></label>`).join("")}
+    </div>
+    <div style="grid-column:1/-1;display:flex;justify-content:flex-end"><button type="submit" class="btn">Desa examen en paper</button></div>
+   </form>`);
+ }else{
+  const cfgMap=new Map(cfg.map(x=>[x.assig,x]));
+  const monsCfg=Object.entries(ASSIGS).map(([id,n])=>{
+   const r=cfgMap.get(id)||{assig:id,versio_a_oberta:true,versio_b_oberta:true,ia_activa:false,estrelles_actives:true};
+   return `<tr><td><b>${esc(n)}</b> <small class="muted">(${esc(id)})</small></td>
+    <td><button type="button" class="btn petit ${r.versio_a_oberta?"":"sec"}" data-excfg="${esc(id)}" data-k="versio_a_oberta" data-v="${!r.versio_a_oberta}">${r.versio_a_oberta?"Oberta ✓":"Tancada 🔒"}</button></td>
+    <td><button type="button" class="btn petit ${r.versio_b_oberta?"":"sec"}" data-excfg="${esc(id)}" data-k="versio_b_oberta" data-v="${!r.versio_b_oberta}">${r.versio_b_oberta?"Oberta ✓":"Tancada 🔒"}</button></td>
+    <td><button type="button" class="btn petit ${r.ia_activa?"":"sec"}" data-excfg="${esc(id)}" data-k="ia_activa" data-v="${!r.ia_activa}">${r.ia_activa?"Activa ✨":"Desactivada"}</button></td>
+    <td><button type="button" class="btn petit ${r.estrelles_actives?"":"sec"}" data-excfg="${esc(id)}" data-k="estrelles_actives" data-v="${!r.estrelles_actives}">${r.estrelles_actives?"Sí ⭐":"No"}</button></td>
+   </tr>`;
+  }).join("");
+  cos=`<div class="graella">
+   ${card("exCtrl","c-12","config","Control en temps real per món","Obre o tanca les versions A i B, la IA i les estrelles en calent sense redesplegar.",`
+    <div style="overflow-x:auto"><table class="t" style="width:100%;border-collapse:collapse"><thead><tr><th style="text-align:left;padding:8px">Món</th><th style="text-align:left;padding:8px">Versió A</th><th style="text-align:left;padding:8px">Versió B</th><th style="text-align:left;padding:8px">IA</th><th style="text-align:left;padding:8px">Estrelles</th></tr></thead><tbody>${monsCfg}</tbody></table></div>`)}
+   ${card("exSol","c-12","ull","Solucionaris privats (100% Backend-Only)","Aquests solucionaris només existeixen a la base de dades privada (bn_priv.examens_solucionaris) i MAI s'envien a l'alumne.",`
+    ${sols.length?`<div style="display:flex;flex-direction:column;gap:8px;margin-bottom:14px">${sols.map(s=>`<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;border-radius:var(--r1);background:var(--card2);border:1px solid var(--border)"><div><b>${esc(s.examen_id)}</b> <span class="pill info">Versió ${esc(s.versio)}</span> <span class="muted">${esc(nomAssig(s.assig))}</span></div><div style="display:flex;gap:8px"><button type="button" class="btn petit" data-exsol-veure="${esc(s.examen_id)}">👁️ Veure solucionari</button></div></div>`).join("")}</div>`:`<p class="muted">Encara no hi ha cap solucionari privat desat. Pots afegir-ne un aquí sota.</p>`}
+    <details><summary style="cursor:pointer;font-weight:600;padding:6px 0">+ Afegir o actualitzar solucionari privat (JSON)</summary>
+     <form id="exSolForm" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:10px">
+      <label style="display:flex;flex-direction:column;gap:4px;font-weight:600">ID d'examen<input name="examen_id" required placeholder="nou-u1-a" pattern="[a-z0-9_-]{1,80}"></label>
+      <label style="display:flex;flex-direction:column;gap:4px;font-weight:600">Món<input name="assig" required placeholder="noumon" pattern="[a-z0-9_-]{1,40}"></label>
+      <label style="display:flex;flex-direction:column;gap:4px;font-weight:600">Versió<select name="versio"><option value="A">A</option><option value="B">B</option></select></label>
+      <label style="grid-column:1/-1;display:flex;flex-direction:column;gap:4px;font-weight:600">JSON del solucionari<textarea name="sol" rows="4" required style="font-family:ui-monospace,monospace;padding:8px;border:1px solid var(--border2);border-radius:var(--r1);background:var(--card);color:var(--text)" placeholder='{"preguntes":[{"num":1,"punts":1,"model":"...","errorTipic":"..."}]}'></textarea></label>
+      <div style="grid-column:1/-1;display:flex;justify-content:flex-end"><button type="submit" class="btn petit">Desa solucionari privat</button></div>
+     </form>
+    </details>`)}
+  </div>`;
+ }
+
+ c.innerHTML=kpisHtml+tabsHtml+cos;
+
+ c.querySelectorAll("[data-extab]").forEach(b=>b.onclick=()=>{TAB=b.dataset.extab;escriuUrl(true);vistaExamensSeccio(c)});
+
+ if(tabAct==="intents"){
+  const pintaT=()=>{
+   const q=($("#exCerca").value||"").trim().toLowerCase(),est=$("#exFiltEst").value;
+   const fl=intents.filter(x=>{
+    if(est==="pendent"&&x.nota!=null)return false;
+    if(est==="corregit"&&x.nota==null)return false;
+    if(q&&!`${x.nom} ${x.assig} ${x.examen_id}`.toLowerCase().includes(q))return false;
+    return true;
+   });
+   $("#exTaulaHost").innerHTML=fl.length?`<div style="overflow-x:auto"><table class="t" style="width:100%;border-collapse:collapse"><thead><tr><th style="text-align:left;padding:8px">Alumne</th><th style="text-align:left;padding:8px">Món / Examen</th><th style="text-align:left;padding:8px">Ver.</th><th style="text-align:left;padding:8px">Mode</th><th style="text-align:right;padding:8px">Pred.</th><th style="text-align:right;padding:8px">Nota</th><th style="text-align:left;padding:8px">Estat</th><th style="text-align:left;padding:8px">Data</th></tr></thead><tbody>${fl.map(x=>`<tr class="clic" data-ex-id="${x.id}" tabindex="0" style="cursor:pointer;border-top:1px solid var(--border)"><td style="padding:8px"><b>${esc(x.nom)}</b></td><td style="padding:8px">${esc(nomAssig(x.assig))} <small class="muted">${esc(x.examen_id)}</small></td><td style="padding:8px"><span class="pill info">${esc(x.versio)}</span></td><td style="padding:8px">${x.mode==="paper"?"🖨️ Paper":"💻 Pantalla"}</td><td style="padding:8px;text-align:right">${x.prediccio!=null?fmtN(x.prediccio):"—"}</td><td style="padding:8px;text-align:right"><b>${x.nota!=null?fmtN(x.nota)+"/10":"—"}</b></td><td style="padding:8px">${x.nota!=null?`<span class="pill ok">Corregit</span>`:`<span class="pill warn">Pendent</span>`}</td><td style="padding:8px" class="muted">${esc(String(x.ts||"").slice(0,10))}</td></tr>`).join("")}</tbody></table></div>`:`<p class="muted">Cap intent d'examen amb aquests filtres.</p>`;
+  };
+  pintaT();
+  $("#exCerca").oninput=pintaT;$("#exFiltEst").onchange=pintaT;
+  $("#exCsv").onclick=()=>{
+   const linies=[["id","data","alumne","mon","examen_id","versio","mode","prediccio","nota","A","B","C","D","E"].join(",")];
+   intents.forEach(x=>{const e=x.errors_ae||{};linies.push([x.id,String(x.ts||"").slice(0,10),`"${String(x.nom||"").replace(/"/g,'""')}"`,x.assig,x.examen_id,x.versio,x.mode,x.prediccio??"",x.nota??"",e.A||0,e.B||0,e.C||0,e.D||0,e.E||0].join(","))});
+   const blob=new Blob([linies.join("\n")],{type:"text/csv;charset=utf-8"}),a=document.createElement("a");
+   a.href=URL.createObjectURL(blob);a.download="bona-nota-examens.csv";a.click();
+  };
+  $("#exTaulaHost").onclick=e=>{
+   const tr=e.target.closest("tr[data-ex-id]");if(!tr)return;
+   const x=intents.find(i=>String(i.id)===tr.dataset.exId);if(!x)return;
+   const respHtml=x.respostes&&Object.keys(x.respostes).length?Object.entries(x.respostes).map(([rk,rv])=>`<div style="padding:7px 9px;border-radius:var(--r1);background:var(--card2);border:1px solid var(--border);margin-bottom:6px"><b>${esc(rk)}:</b> ${esc(rv)}</div>`).join(""):`<p class="muted">Sense respostes digitals (mode paper o buit).</p>`;
+   const aeCur=x.errors_ae||{A:0,B:0,C:0,D:0,E:0};
+   obrePanell({titol:`${x.nom} · ${x.examen_id} (${x.versio})`,cos:`
+    <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px">
+     <span class="pill info">Predicció: ${x.prediccio!=null?fmtN(x.prediccio)+"/10":"—"}</span>
+     <span class="pill ${x.nota!=null?"ok":"warn"}">Nota: ${x.nota!=null?fmtN(x.nota)+"/10":"Pendent"}</span>
+     <span class="pill neutre">${x.mode==="paper"?"Paper A4":"Pantalla"}</span>
+    </div>
+    <h3 style="margin:0 0 8px;font-size:14px">Respostes de l'alumne</h3>
+    <div style="margin-bottom:14px">${respHtml}</div>
+    <h3 style="margin:0 0 8px;font-size:14px">Correcció oficial (només Admin)</h3>
+    <form id="exCorrForm" style="display:flex;flex-direction:column;gap:10px">
+     <label style="display:flex;flex-direction:column;gap:4px;font-weight:600">Nota final (/10)<input name="nota" type="number" step="0.25" min="0" max="10" required value="${x.nota!=null?x.nota:""}"></label>
+     <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:6px">
+      ${["A","B","C","D","E"].map(k=>`<label style="display:flex;flex-direction:column;gap:2px;font-size:12px;font-weight:700">${k}<input name="ae_${k}" type="number" min="0" max="20" value="${aeCur[k]||0}"></label>`).join("")}
+     </div>
+     <div style="display:flex;justify-content:space-between;gap:8px;margin-top:6px">
+      <button type="button" class="btn perill-sec petit" id="exBtDel">Esborra intent</button>
+      <button type="submit" class="btn petit">Desa correcció</button>
+     </div>
+    </form>`});
+   $("#exCorrForm").onsubmit=async ev=>{
+    ev.preventDefault();const fd=new FormData(ev.target);
+    const nota=Number(fd.get("nota")),aeN={A:+fd.get("ae_A")||0,B:+fd.get("ae_B")||0,C:+fd.get("ae_C")||0,D:+fd.get("ae_D")||0,E:+fd.get("ae_E")||0};
+    if(DEMO){x.nota=nota;x.errors_ae=aeN;x.mode_correccio="pares";tancaPanell();toast(`Correcció desada (${fmtN(nota)}/10)`);vistaExamensSeccio(c);return}
+    try{await rpcExamens("bn_admin_examen_edita",{p_id:x.id,p_accio:"corregeix",p_payload:{nota,errors_ae:aeN,detall:x.detall||[],mode_correccio:"pares"}});tancaPanell();toast("Correcció desada");vistaExamensSeccio(c)}catch(err){toast(`Error: ${err}`,"err")}
+   };
+   $("#exBtDel").onclick=async()=>{
+    if(DEMO){EX_DEMO_DATA.intents=EX_DEMO_DATA.intents.filter(i=>i.id!==x.id);tancaPanell();toast("Intent esborrat");vistaExamensSeccio(c);return}
+    try{await rpcExamens("bn_admin_examen_edita",{p_id:x.id,p_accio:"esborra"});tancaPanell();toast("Intent esborrat");vistaExamensSeccio(c)}catch(err){toast(`Error: ${err}`,"err")}
+   };
+  };
+ }else if(tabAct==="paper"){
+  $("#exPaperForm").onsubmit=async ev=>{
+   ev.preventDefault();const fd=new FormData(ev.target);
+   const payload={nom:fd.get("nom"),assig:fd.get("assig"),examen_id:fd.get("examen_id"),versio:fd.get("versio"),prediccio:fd.get("prediccio")?Number(fd.get("prediccio")):null,nota:Number(fd.get("nota")),errors_ae:{A:+fd.get("ae_A")||0,B:+fd.get("ae_B")||0,C:+fd.get("ae_C")||0,D:+fd.get("ae_D")||0,E:+fd.get("ae_E")||0}};
+   if(DEMO){EX_DEMO_DATA.intents.unshift(Object.assign({id:Date.now(),ts:new Date().toISOString(),k:String(payload.nom).toLowerCase(),mode:"paper",nota_max:10,durada_s:0,mode_correccio:"pares",checklist_ok:true,respostes:{},detall:[]},payload));toast("Examen en paper desat (demo)");TAB="intents";vistaExamensSeccio(c);return}
+   try{await rpcExamens("bn_admin_examen_desa_paper",{p_payload:payload});toast("Examen en paper registrat");TAB="intents";vistaExamensSeccio(c)}catch(err){toast(`Error: ${err}`,"err")}
+  };
+ }else if(tabAct==="control"){
+  c.querySelectorAll("[data-excfg]").forEach(b=>b.onclick=async()=>{
+   const assig=b.dataset.excfg,k=b.dataset.k,v=b.dataset.v==="true";
+   if(DEMO){let r=EX_DEMO_DATA.config.find(x=>x.assig===assig);if(!r){r={assig,versio_a_oberta:true,versio_b_oberta:true,ia_activa:false,estrelles_actives:true};EX_DEMO_DATA.config.push(r)}r[k]=v;toast(`Configuració de ${assig} actualitzada`);vistaExamensSeccio(c);return}
+   try{await rpcExamens("bn_admin_examen_config",{p_assig:assig,p_patch:{[k]:v}});toast("Configuració actualitzada");vistaExamensSeccio(c)}catch(err){toast(`Error: ${err}`,"err")}
+  });
+  c.querySelectorAll("[data-exsol-veure]").forEach(b=>b.onclick=async()=>{
+   const id=b.dataset.exsolVeure;
+   let solObj=null;
+   if(DEMO){const f=EX_DEMO_DATA.solucionaris.find(s=>s.examen_id===id);solObj=f&&f.solucionari}
+   else{try{const r=await rpcExamens("bn_admin_examen_solucionari",{p_accio:"llegeix",p_examen_id:id});solObj=r&&r.solucionari}catch(err){toast(`Error: ${err}`,"err");return}}
+   if(!solObj){toast("Solucionari no trobat","err");return}
+   const ps=Array.isArray(solObj.preguntes)?solObj.preguntes:[];
+   obrePanell({titol:`🔒 Solucionari · ${id}`,cos:`<p class="muted" style="margin:0 0 12px">Només visible a /admin/. Mai enviat a l'alumne.</p>
+    ${ps.map(p=>`<div style="padding:10px 12px;border-radius:var(--r1);border:1px solid var(--border);margin-bottom:10px;background:var(--card2)">
+     <div style="display:flex;justify-content:space-between;margin-bottom:6px"><b>Pregunta ${esc(p.num)}</b><span class="pill info">${esc(p.punts||"")} p.</span></div>
+     ${Array.isArray(p.criteris)?`<ul style="margin:0 0 6px;padding-left:18px;font-size:12.5px">${p.criteris.map(cr=>`<li>${esc(cr.txt)} (<b>${esc(cr.p)} p.</b>)</li>`).join("")}</ul>`:""}
+     ${p.model?`<div style="padding:7px 9px;border-radius:6px;background:var(--ok-bg);color:var(--ok);font-size:13px;margin-bottom:6px"><b>Resposta model:</b> ${esc(p.model)}</div>`:""}
+     ${p.errorTipic?`<div style="padding:7px 9px;border-radius:6px;background:var(--bad-bg);color:var(--bad);font-size:12.5px"><b>Error típic:</b> ${esc(p.errorTipic)}</div>`:""}
+    </div>`).join("")}`});
+  });
+  const sf=$("#exSolForm");
+  if(sf)sf.onsubmit=async ev=>{
+   ev.preventDefault();const fd=new FormData(ev.target);
+   let parsed;try{parsed=JSON.parse(fd.get("sol"))}catch(e){toast("JSON no vàlid","err");return}
+   const exId=fd.get("examen_id"),assig=fd.get("assig"),ver=fd.get("versio");
+   if(DEMO){EX_DEMO_DATA.solucionaris=EX_DEMO_DATA.solucionaris.filter(s=>s.examen_id!==exId);EX_DEMO_DATA.solucionaris.push({examen_id:exId,assig,versio:ver,ts:new Date().toISOString(),solucionari:parsed});toast("Solucionari privat desat (demo)");vistaExamensSeccio(c);return}
+   try{await rpcExamens("bn_admin_examen_solucionari",{p_accio:"desa",p_examen_id:exId,p_assig:assig,p_versio:ver,p_solucionari:parsed});toast("Solucionari privat desat");vistaExamensSeccio(c)}catch(err){toast(`Error: ${err}`,"err")}
+  };
+ }
 }
 
 // ====================== INICI ======================
