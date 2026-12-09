@@ -3,7 +3,7 @@
 const ASSIG={
  id:"prehistoria",
  nom:"Ciències socials", tema:"La Prehistòria", curs:"1r ESO", ic:"🔥",
- color:["#451a03","#b45309","#f59e0b"],
+ color:["#78350f","#b45309","#fbbf24"],
  peu:"Bona Nota · Ciències socials 1r ESO · 2n trimestre: La Prehistòria · orígens humans, paleolític, art rupestre, neolític, metalls, Península i Catalunya",
  visual:{
   world:"prehistoria",

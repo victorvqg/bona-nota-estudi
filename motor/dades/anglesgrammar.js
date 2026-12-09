@@ -1,7 +1,7 @@
 const ASSIG={
  id:"anglesgrammar",
  nom:"Anglès", tema:"Module 2: Grammar & Vocabulary", curs:"1r ESO", ic:"⏱️",
- color:["#1e3a8a","#be123c","#f59e0b"],
+ color:["#3b0764","#7e22ce","#e879f9"],
  peu:"Bona Nota · Anglès 1r ESO · Module 2: Grammar & Vocabulary",
  veuFrases:"en-GB",
  veuContingut:"en-GB",

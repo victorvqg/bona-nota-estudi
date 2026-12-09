@@ -1,7 +1,7 @@
 const ASSIG={
  id:"geosfera",
  nom:"Biologia i Geologia", tema:"Geosfera", curs:"1r ESO", ic:"🌋",
- color:["#1c1917","#dc2626","#fb923c"],
+ color:["#064e3b","#047857","#34d399"],
  peu:"Bona Nota · Biologia i Geologia: la geosfera · la Terra per dins, roques i minerals, la força de dins i la força de fora",
  visual:{
   world:"geosfera",

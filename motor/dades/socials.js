@@ -2,7 +2,7 @@
 // Font: Socials 1r ESO · Tema 3: El clima i apunts de geografia de l'Anoia
 const ASSIG={
  id:"socials", clau:"bn_soc", nom:"Socials", tema:"Tema 3: El clima", curs:"1r ESO", ic:"🌍",
- color:["#1e3a8a","#2563eb","#0ea5e9"],
+ color:["#78350f","#b45309","#fbbf24"],
  peu:"Bona Nota · Socials 1r ESO · Tema 3: El clima i apunts de geografia de l'Anoia",
  visual:{
   world:"clima",
