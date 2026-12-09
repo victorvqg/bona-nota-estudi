@@ -361,7 +361,7 @@ dialog::backdrop{background:rgba(15,23,42,.55)}
 .bfe i{display:block;height:100%;background:var(--primary);border-radius:99px}
 .est-assig{margin:4px 0 18px}
 .est-assig h4{display:flex;align-items:center;gap:8px;margin:0 0 8px;font-size:14px}
-/* fitxa: pestanya «Al núvol» (bn_admin_fitxa) i targeta «Nens nous» de la vista Nens (bn_admin_altes) */
+/* fitxa: pestanya «Al núvol» (bn_admin_fitxa) i targeta «Usuaris nous» de la vista Nens (bn_admin_altes) */
 .pila{display:flex;flex-direction:column;gap:16px}
 .nv-perfil{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 16px}
 .nv h4{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;margin:20px 0 8px;font-size:14px;font-weight:600}
@@ -871,7 +871,7 @@ tr.ll-off td:first-child,tr.ll-off .ll-nums{opacity:.55}
 <script>
 // ====================== CONFIGURACIÓ ======================
 const DEMO=/[?&]demo\b/.test(location.search);
-const VERSIO_ADMIN="3.6.2";
+const VERSIO_ADMIN="3.6.3";
 window.addEventListener("error",e=>{const b=document.getElementById("errG");if(b){b.style.display="flex";b.textContent="⚠ Error del tauler (envia-ho a Claude): "+(e.message||e)+(e.lineno?" · línia "+e.lineno:"")}});
 window.addEventListener("unhandledrejection",e=>{const b=document.getElementById("errG");if(b){b.style.display="flex";b.textContent="⚠ Error del tauler (envia-ho a Claude): "+((e.reason&&e.reason.message)||e.reason)}});
 // a localhost, fora el service worker d'abans (si n'hi havia un de vell, podia deixar /admin en blanc)
@@ -1032,7 +1032,7 @@ function avatar(nom,cls){const k=String(nom||"").trim().toLowerCase();let h=7;fo
  if(typeof BN_AV==="undefined")return `<span class="av${cls?" "+cls:""}" aria-hidden="true" style="--av:#64748b;display:inline-grid;place-items:center;color:#fff;font-weight:700;font-size:12px">${esc(k.charAt(0).toUpperCase())}</span>`;
  const a=ASPECTES[k]||{},an=BN_AV.includes(a.av)?a.av:BN_AV[h%BN_AV.length],sk=typeof bnSkillSpr==="function"&&BN_SKILLS[a.sk]?`<span class="av-sk" title="Perfil: ${esc(BN_SKILL_INFO[a.sk].n)}">${bnSkillSpr(a.sk,a.v)}</span>`:"";
  return `<span class="av${cls?" "+cls:""}" aria-hidden="true" style="--av:${BN_AV_BG[an]}"><span class="av-cl">${bnSpr(an)}</span>${sk}</span>`}
-// aspectes de tots els nens (lectura pública, la mateixa que fa el rànquing); si falla, es queden els animals calculats pel nom
+// aspectes de tots els usuaris (lectura pública, la mateixa que fa el rànquing); si falla, es queden els animals calculats pel nom
 async function carregaAspectes(){try{const r=await fetch(API.replace("bn_admin_logs","bn_aspectes"),{method:"POST",headers:{apikey:KEY,"Content-Type":"application/json"},body:"{}"});if(!r.ok)return;const m={};(await r.json()).forEach(x=>{if(x&&x.nom&&x.aspecte&&typeof x.aspecte==="object")m[x.nom.trim().toLowerCase()]=x.aspecte});ASPECTES=m}catch(e){}}
 const nenH=nom=>`<span class="nen">${avatar(nom)}<span>${esc(nom)}</span></span>`;
 
@@ -1373,7 +1373,7 @@ window.bnAdminAvisVersio=avisVersioNova;
 
 // ====================== MENÚ, GESTOR D'ADREÇA WEB I CAPÇALERA ======================
 // «sessions» es diu Activitat (fase 3 del pla de l'admin) però conserva l'id a l'adreça (?v=sessions) perquè els enllaços vells funcionin
-const MENU=[["inici","Inici","inici"],["control","Control ràpid","ajust","Control"],["nens","Nens","nens"],["mons","Mons","llibre"],["sessions","Activitat","sessions"],["ranquing","Rànquing","trofeu"],["xat","Xat","xat"],["bustia","Bústia","correu"],["copies","Còpies","copies"]];
+const MENU=[["inici","Inici","inici"],["control","Control ràpid","ajust","Control"],["nens","Usuaris","nens"],["mons","Mons","llibre"],["sessions","Activitat","sessions"],["ranquing","Rànquing","trofeu"],["xat","Xat","xat"],["bustia","Bústia","correu"],["copies","Còpies","copies"]];
 const VISTES_OK=new Set(["inici","control","nens","mons","sessions","ranquing","xat","bustia","copies","config"]);
 const PERIODES=[[1,"Avui","avui"],[7,"7 dies","7d"],[30,"30 dies","30d"],[365,"Curs","curs"]];
 const DIES_DE_P={avui:1,"7d":7,"30d":30,curs:365};
@@ -1486,7 +1486,7 @@ function barraFiltresLocals({assig=true,nen=true,dia=false,ev=false,cerca=false}
  const evH=ev?`<label class="sr" for="fEvent">Tipus d'acció</label><select id="fEvent"><option value="">Totes les accions</option>${LOG_EVENTS.map(([k,t])=>`<option value="${esc(k)}"${TF.ev===k?" selected":""}>${esc(t)}</option>`).join("")}</select>`:"";
  const qH=cerca?`<label class="cerca" style="min-height:36px;max-width:240px;min-width:150px">${ic("cerca")}<span class="sr">Cerca al log</span><input type="search" id="fLogQ" placeholder="Cerca tema, detall…" value="${esc(TF.q)}"></label>`:"";
  const act=!!(TF.assig||TF.nom||(dia&&TF.dia)||(ev&&TF.ev)||(cerca&&TF.q));
- return `<div class="filtres-loc" role="group" aria-label="Filtres locals">${assig?`<label class="sr" for="fAssig">Món</label><select id="fAssig"><option value="">Tots els mons</option>${as.map(a=>`<option value="${esc(a)}" ${TF.assig===a?"selected":""}>${esc(nomAssig(a))}</option>`).join("")}</select>`:""}${nen?`<label class="sr" for="fNen">Nen</label><select id="fNen"><option value="">Tots els nens</option>${noms.map(n=>`<option ${TF.nom.toLowerCase()===n.toLowerCase()?"selected":""}>${esc(n)}</option>`).join("")}</select>`:""}${diaH}${evH}${qH}${act?`<button class="btn sec petit" type="button" id="fNeteja">Neteja filtres</button>`:""}</div>`}
+ return `<div class="filtres-loc" role="group" aria-label="Filtres locals">${assig?`<label class="sr" for="fAssig">Món</label><select id="fAssig"><option value="">Tots els mons</option>${as.map(a=>`<option value="${esc(a)}" ${TF.assig===a?"selected":""}>${esc(nomAssig(a))}</option>`).join("")}</select>`:""}${nen?`<label class="sr" for="fNen">Usuari</label><select id="fNen"><option value="">Tots els usuaris</option>${noms.map(n=>`<option ${TF.nom.toLowerCase()===n.toLowerCase()?"selected":""}>${esc(n)}</option>`).join("")}</select>`:""}${diaH}${evH}${qH}${act?`<button class="btn sec petit" type="button" id="fNeteja">Neteja filtres</button>`:""}</div>`}
 function lligaFiltresLocals(rerender,renderCos){
  const fa=$("#fAssig"),fn=$("#fNen"),fd=$("#fDia"),fc=$("#fDiaCal"),fe=$("#fEvent"),fq=$("#fLogQ"),bt=$("#fNeteja");
  if(fa)fa.onchange=e=>{TF.assig=e.target.value;pagIni();FDIA=null;REPP=null;DIFR=null;rerender()};
@@ -1510,7 +1510,7 @@ const LF=()=>LOGS.filter(l=>(!TF.assig||l.assig===TF.assig)&&(!TF.nom||clauNen(l
 async function pinta(){
  GRAF.forEach(g=>g.destroy());GRAF=[];temaGrafics();
  marcaMenu();
- const titols={inici:"Inici",control:"Control ràpid",nens:ELEM?"Fitxa del nen":"Nens",mons:ELEM?"Fitxa del món":"Mons",sessions:"Activitat",ranquing:"Rànquing",xat:"Xat",bustia:"Bústia",copies:"Còpies",config:"Configuració"};
+ const titols={inici:"Inici",control:"Control ràpid",nens:ELEM?"Fitxa de l'usuari":"Usuaris",mons:ELEM?"Fitxa del món":"Mons",sessions:"Activitat",ranquing:"Rànquing",xat:"Xat",bustia:"Bústia",copies:"Còpies",config:"Configuració"};
  $("#titol").textContent=titols[VISTA]||"Inici";
  const c=$("#contingut");
  if(VISTA==="inici")return vistaInici(c);
@@ -1597,7 +1597,7 @@ function descriu(l){const d=l.detall||{};switch(l.event){
 function afegeixFonts(dest,l){const d=l.detall||{};if(d.fonts==null&&d.punts==null)return;const x=dest[l.assig]||(dest[l.assig]={f:{},p:0});
  if(d.punts!=null)x.p=Math.max(x.p,+d.punts||0);
  if(d.fonts&&typeof d.fonts==="object")Object.entries(d.fonts).forEach(([k,v])=>{if(typeof v==="number")x.f[k]=Math.max(x.f[k]||0,v)})}
-// fonts de tots els nens (sumant el màxim de cada nen i món) i ritme: estrelles i segons de cada activitat que porta «est» i «s»
+// fonts de tots els usuaris (sumant el màxim de cada nen i món) i ritme: estrelles i segons de cada activitat que porta «est» i «s»
 function resumFonts(ls){const per={},fonts={},ritme={};
  ls.forEach(l=>{const k=(l.nom||"").trim().toLowerCase();afegeixFonts(per[k]||(per[k]={}),l);const d=l.detall||{};
   if(["test","joc","examen","oberta"].includes(l.event)&&typeof d.est==="number"&&typeof d.s==="number"&&d.s>0){const r=ritme[l.event]||(ritme[l.event]={est:0,s:0});r.est+=d.est;r.s+=d.s}});
@@ -1708,7 +1708,7 @@ function vistaNens(c,resum){
  c.innerHTML=`<div class="pila"><div id="nensKpis"></div><div class="targeta"><div id="tNensWrap"></div></div><div id="nensHigiene"></div></div>`;
  const pintaK=()=>{const el=$("#nensKpis");if(!el)return;
   el.innerHTML=filaKpis([
-   {t:"Total nens",v:totNens},
+   {t:"Total usuaris",v:totNens},
    {t:"Actius",v:N.length},
    {t:"Temps mitjà",v:N.length?fmtT(N.reduce((s,x)=>s+x.temps,0)/N.length):"—"},
    {t:"Avisos benestar",v:benAvisos==null?"—":benAvisos,cls:benAvisos>0?"avis":""}
@@ -1728,7 +1728,7 @@ function vistaNens(c,resum){
   {k:"sem",t:"Benestar",cls:"nw",v:r=>r.semOrd,h:r=>r.sem?pillEstat(r.sem,r.semTxt):`<span class="muted">—</span>`}
  ];
  const pintaT=()=>{const prev=TAULES.tNens,rs=rows(),w=$("#tNensWrap");if(!w)return;
-  w.innerHTML=rs.length?taula("tNens",cols,rs,{k:prev?prev.k:"ult",desc:prev?prev.desc:true,manteQ:true,etiqueta:"Llista de nens",csvNom:"bona-nota-nens",fila:r=>` class="clic" data-nen="${esc(r.k)}" tabindex="0"`}):buit("safata","Encara no hi ha cap registre en aquest període.","Prova amb un període més llarg (30 dies o Curs).")};
+  w.innerHTML=rs.length?taula("tNens",cols,rs,{k:prev?prev.k:"ult",desc:prev?prev.desc:true,manteQ:true,etiqueta:"Llista d'usuaris",csvNom:"bona-nota-nens",fila:r=>` class="clic" data-nen="${esc(r.k)}" tabindex="0"`}):buit("safata","Encara no hi ha cap registre en aquest període.","Prova amb un període més llarg (30 dies o Curs).")};
  pintaK();pintaT();pintaHigieneNens(N);
  benestarGlobalDe().then(d=>{
   const m=new Map();let av=0;
@@ -1784,7 +1784,7 @@ function detall(k,manté){k=String(k||"").trim().toLowerCase();
  let n=nens(LOGS).find(x=>x.k===k);
  if(!n&&NOMS_TOTS[k])n={k,nom:NOMS_TOTS[k],assigs:new Set(),ses:new Set(),ap:new Set(),diesSet:new Set(),dies:0,ratxa:0,ult:null,temps:0,tests:[],jocs:0,exam:[],punts:{},fonts:{}};
  if(!n){VISTA="nens";ELEM=null;FITXA=null;escriuUrl(false);pinta();return}
- VISTA="nens";ELEM=k;FITXA=k;escriuUrl(false);marcaMenu();$("#titol").textContent="Fitxa del nen";
+ VISTA="nens";ELEM=k;FITXA=k;escriuUrl(false);marcaMenu();$("#titol").textContent="Fitxa de l'usuari";
  const ls=LOGS.filter(l=>clauNen(l)===k),vals=Object.values(n.punts),est=vals.reduce((a,b)=>a+b,0),estMax=vals.length?Math.max(0,...vals):0,c=$("#contingut");
  const nd=DEMO?` disabled aria-disabled="true" title="No disponible en demo"`:"";
  const ndTxt=DEMO?`<small class="nodemo">No disponible en demo</small>`:"";
@@ -1797,8 +1797,8 @@ function detall(k,manté){k=String(k||"").trim().toLowerCase();
   {t:"Nota mitjana",v:n.tests.length?mitj(n.tests)+"%":"—",p:`<span class="pill neutre">${pl(n.tests.length,"test","tests")}</span>`},
   {t:"Última activitat",v:n.ult?diaC(n.ult):"—",p:`<span class="pill neutre">${n.exam.length?`Millor ex. ${Math.max(...n.exam)}%`:pl(n.jocs,"joc","jocs")}</span>`}
  ],4);
- c.innerHTML=`<div class="fitxa-bar"><button class="btn sec petit" type="button" id="torna">${ic("enrere")} Tots els nens</button>
-  <div class="fitxa-sel"><label for="selFitxaNen">${ic("nens")}<span>Canvia de nen:</span></label><select id="selFitxaNen" aria-label="Canvia de nen">${opcNens}</select></div></div>
+ c.innerHTML=`<div class="fitxa-bar"><button class="btn sec petit" type="button" id="torna">${ic("enrere")} Tots els usuaris</button>
+  <div class="fitxa-sel"><label for="selFitxaNen">${ic("nens")}<span>Canvia d'usuari:</span></label><select id="selFitxaNen" aria-label="Canvia d'usuari">${opcNens}</select></div></div>
  <section class="targeta perfil">${avatar(n.nom,"g")}<div class="perfil-info"><h2>${esc(n.nom)}</h2><div class="xips">${idDe(k)}${pillNivell(estMax)}<span id="xAlta">${ALTES_MAP[k]&&ALTES_MAP[k].alta?`<span class="xip" title="Data i hora exacta d'alta al sistema Bona Nota">${ic("rellotge")}Alta: <b>${esc(dataExacta(ALTES_MAP[k].alta))}</b></span>`:""}</span><span class="xip">${ic("sessions")}${pl(n.ses.size,"sessió","sessions")}</span><span class="xip">${ic("rellotge")}${fmtT(n.temps)}</span><span class="xip">${ic("diana")}${n.tests.length} tests · mitjana ${n.tests.length?mitj(n.tests)+"%":"—"}</span><span id="xPin">${pillPin(null)}</span><span id="xAmagat"></span><span id="xLabs">${renderLabsNen(labsDeNen(ls))}</span></div></div>
   <div class="perfil-acc" role="group" aria-label="Descarrega informes i full d'examen"><button class="btn sec petit" type="button" id="btFullExamen" title="Descarrega un full de repàs d'1 pàgina A4 per a l'alumne abans de l'examen">${ic("diana")}<span>Full d'examen (1 pàg.)</span></button><button class="btn petit" type="button" id="btInfHtml" title="Descarrega un informe complet visual llest per llegir o imprimir com a PDF">${ic("baixar")}<span>Informe HTML / PDF</span></button><button class="btn sec petit" type="button" id="btInfMd" title="Descarrega l'informe complet en format Markdown (.md)">${ic("baixar")}<span>Informe .md</span></button></div></section>
  <div class="pestanyes" role="tablist" aria-label="Seccions de la fitxa">
@@ -1817,7 +1817,7 @@ function detall(k,manté){k=String(k||"").trim().toLowerCase();
  <section role="tabpanel" id="tp-apr" aria-labelledby="tb-apr" hidden></section>
  <section role="tabpanel" id="tp-ses" aria-labelledby="tb-ses" hidden></section>
  <section role="tabpanel" id="tp-nuv" aria-labelledby="tb-nuv" hidden><div class="pila">
-  ${card("fitxaNuv","","copies","Al núvol","El que el joc ha desat al núvol a cada món (només els nens amb PIN). És l'estat de sempre: no depèn del període de dalt.",`<div id="nuv"></div>`)}
+  ${card("fitxaNuv","","copies","Al núvol","El que el joc ha desat al núvol a cada món (només els usuaris amb PIN). És l'estat de sempre: no depèn del període de dalt.",`<div id="nuv"></div>`)}
   ${card("fitxaCopies","","escut","Còpies de seguretat","Es fa una còpia automàtica cada nit i abans de canviar el nom, reiniciar o esborrar qualsevol nen.",`<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap"><span class="muted" style="font-size:13px">Pots desar una còpia puntual ara mateix o obrir l'historial complet per descarregar o restaurar.</span><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sec petit" type="button" id="fCopFes"${nd}>${ic("copies")}Fes una còpia ara</button><button class="btn sec petit" type="button" data-go-cfg="copies">${ic("config")}Totes les còpies ${ic("endavant")}</button></div></div>`)}
   <section class="perill-z" aria-labelledby="zpT"><h2 id="zpT">${ic("alerta")}Gestió del compte</h2><p>Aquests canvis afecten la base de dades de veritat. Les accions que esborren demanen confirmació i fan còpia prèvia.</p>
    <div class="pz-fila"><div><b>Canviar el nom</b><p>Canvia el nom al registre i al rànquing. Si poses el nom d'un altre nen, s'ajunten.</p></div><div><button class="btn sec" type="button" id="canvia"${nd}>${ic("llapis")}Canvia el nom</button>${ndTxt}</div></div>
@@ -2871,9 +2871,9 @@ function monNuvol(m,a,i,PL){
  const meta=`Desat ${ts&&ts>0?esc(dataC(ts)):"—"} · ${punts} ⭐ · ${dies!=null?pl(dies,"dia","dies"):"— dies"} d'estudi${rein&&rein>0?` · reiniciat ${esc(diaC(rein))}`:""}`;
  return PL.bloc(a,meta,`${pillNivell(punts)}<span class="pill neutre">${ic("estrella")}${punts}</span>`,
   `<span class="dm-bar" aria-hidden="true"><i style="width:${pcA_}%;background:var(--ok)"></i></span><small><span><b>${ap}/${tot}</b> temes aprovats</span><span>${repN?pl(repN,"error","errors")+" per repassar":"res per repassar"}</span></small>`,cos)}
-// ---- «Nens nous» (bn_admin_altes): bloc compacte per a Inici i Nens ----
+// ---- «Usuaris nous» (bn_admin_altes): bloc compacte per a Inici i Nens ----
 const cartaAltes=(col="")=>{const titolP={avui:"d'avui","7d":"dels últims 7 dies","30d":"dels últims 30 dies",curs:"de tot el curs"}[PERIODE[DIES]||"7d"]||"";
- return card("altes",col,"usuari","Nens nous","La data d'alta és el primer registre o el dia que va crear el perfil amb PIN, el que sigui abans.",`<div id="altesCos" aria-busy="true"><div class="esq esq-f"></div><div class="esq esq-f"></div></div>`,`<span class="pill neutre" id="altesSub">${esc(titolP)}</span>`)};
+ return card("altes",col,"usuari","Usuaris nous","La data d'alta és el primer registre o el dia que va crear el perfil amb PIN, el que sigui abans.",`<div id="altesCos" aria-busy="true"><div class="esq esq-f"></div><div class="esq esq-f"></div></div>`,`<span class="pill neutre" id="altesSub">${esc(titolP)}</span>`)};
 function altesDe(p){if(!ALTES||ALTES.p!==p)ALTES={p,prom:rpcF("bn_admin_altes",{p_periode:p})};return ALTES.prom}
 function obrePanellAlta(r){
  if(!r)return;
@@ -2917,7 +2917,7 @@ async function pintaAltes(){const p=PERIODE[DIES]||"7d";if(!$("#altesCos"))retur
    {k:"punts",t:"Estrelles",num:true},
    {k:"dies7",t:"1a setm.",num:true,h:r=>r.primer==null?`<span class="muted">—</span>`:`${r.dies7} de 7`}];
   const prev=TAULES.tAltes;
-  el.innerHTML=taula("tAltes",cols,rows,{k:prev?prev.k:"alta",desc:prev?prev.desc:true,alta:true,etiqueta:"Nens nous",csvNom:"bona-nota-altes",fila:r=>` class="clic" data-alta-nen="${esc(r.k)}" tabindex="0"`});
+  el.innerHTML=taula("tAltes",cols,rows,{k:prev?prev.k:"alta",desc:prev?prev.desc:true,alta:true,etiqueta:"Usuaris nous",csvNom:"bona-nota-altes",fila:r=>` class="clic" data-alta-nen="${esc(r.k)}" tabindex="0"`});
   const obre=k=>{const r=rows.find(x=>x.k===k);if(r)obrePanellAlta(r)};
   el.onclick=e=>{const tr=e.target.closest("tr[data-alta-nen]");if(tr&&!e.target.closest("button,a,input,select"))obre(tr.dataset.altaNen)};
   el.onkeydown=e=>{if(e.key==="Enter"){const tr=e.target.closest&&e.target.closest("tr[data-alta-nen]");if(tr&&e.target===tr)obre(tr.dataset.altaNen)}}}
@@ -3454,7 +3454,7 @@ function vistaSessions(c){const ls=LF(),g={};ls.forEach(l=>(g[l.sessio]=g[l.sess
   {t:"Sessions",v:S.length},
   {t:"Temps total",v:S.length?fmtT(totSeg):"—"},
   {t:"Durada mitjana",v:S.length?fmtT(totSeg/S.length):"—"},
-  {t:"Nens únics",v:new Set(S.map(x=>x.k)).size},
+  {t:"Usuaris únics",v:new Set(S.map(x=>x.k)).size},
   {t:"Accions",v:ls.length}
  ],5);
  const cols=[
@@ -3487,7 +3487,7 @@ function vistaLog(c,rerender){
  });
  const kpis=filaKpis([
   {t:"Dies amb activitat",v:diesMap.size},
-  {t:"Nens que han entrat",v:nensUnics.size},
+  {t:"Usuaris que han entrat",v:nensUnics.size},
   {t:"Accions al log",v:ls.length},
   {t:"Temps d'estudi",v:fmtT(tempsTot)}
  ],4);
@@ -3523,7 +3523,7 @@ function vistaLog(c,rerender){
    const filesH=g.L.slice(0,nVis).map(({l,idx})=>{const k=clauNen(l);
     return `<div class="log-lin"><time title="${esc(dataC(l.ts))}">${hora(l.ts)}</time><button type="button" class="nen-b" data-obre-nen="${esc(k)}">${avatar(l.nom,"p")}<span>${esc(l.nom)}</span></button>${pillMon(l.assig)}${xipEv(l.event)}<div class="log-d">${descriu(l)}${l.event==="oberta"?` <button type="button" class="btn sec petit" style="margin-left:6px;padding:2px 8px;min-height:24px;font-size:11.5px" data-log-obe="${idx}">Llegeix</button>`:""}</div></div>`}).join("");
    const ob=obert(g.d);
-   return `<section class="log-dia${ob?"":" plegat"}" data-dia="${esc(g.d)}"><div class="log-dia-cap"><div class="log-dia-t"><h3><button type="button" class="log-pleg" data-log-pleg="${esc(g.d)}" aria-expanded="${ob}" aria-controls="logLl-${esc(g.d)}" title="${ob?"Plega":"Desplega"} les accions d'aquest dia"><span class="log-fle" aria-hidden="true">▾</span>${ic("calendari")}<span>${esc(titDia(g.d))}</span></button><span class="pill neutre">${pl(nensD.length,"nen","nens")}</span>${info.temps?`<span class="pill neutre">${fmtT(info.temps)}</span>`:""}<span class="pill neutre">${pl(info.n,"acció","accions")}</span></h3><button type="button" class="btn sec petit" data-log-dia="${esc(g.d)}">${TF.dia===g.d?"Tots els dies":"Només aquest dia"}</button></div><div class="log-dia-qui"><span class="muted">Qui ha entrat:</span>${quiH}</div></div><div class="log-llista" id="logLl-${esc(g.d)}">${filesH}${resta>0?`<button class="btn sec petit log-mes" type="button" data-log-mes="${esc(g.d)}">Mostra'n ${Math.min(LOG_LIN_PAG,resta)} més (en queden ${resta})</button>`:""}</div></section>`;
+   return `<section class="log-dia${ob?"":" plegat"}" data-dia="${esc(g.d)}"><div class="log-dia-cap"><div class="log-dia-t"><h3><button type="button" class="log-pleg" data-log-pleg="${esc(g.d)}" aria-expanded="${ob}" aria-controls="logLl-${esc(g.d)}" title="${ob?"Plega":"Desplega"} les accions d'aquest dia"><span class="log-fle" aria-hidden="true">▾</span>${ic("calendari")}<span>${esc(titDia(g.d))}</span></button><span class="pill neutre">${pl(nensD.length,"usuari","usuaris")}</span>${info.temps?`<span class="pill neutre">${fmtT(info.temps)}</span>`:""}<span class="pill neutre">${pl(info.n,"acció","accions")}</span></h3><button type="button" class="btn sec petit" data-log-dia="${esc(g.d)}">${TF.dia===g.d?"Tots els dies":"Només aquest dia"}</button></div><div class="log-dia-qui"><span class="muted">Qui ha entrat:</span>${quiH}</div></div><div class="log-llista" id="logLl-${esc(g.d)}">${filesH}${resta>0?`<button class="btn sec petit log-mes" type="button" data-log-mes="${esc(g.d)}">Mostra'n ${Math.min(LOG_LIN_PAG,resta)} més (en queden ${resta})</button>`:""}</div></section>`;
   }).join("")}</div>${npD>1?`<div class="tb-pag log-pag"><span class="tb-pag-t">Dies ${LOG_PAG*LOG_DIES_PAG+1}-${Math.min(totsG.length,LOG_PAG*LOG_DIES_PAG+LOG_DIES_PAG)} de ${totsG.length}</span><span class="tb-pag-b"><button class="btn sec petit" type="button" data-log-pag="-1"${LOG_PAG<=0?" disabled":""}>${ic("enrere")}<span>Dies més recents</span></button><span class="tb-pag-n" aria-live="polite">Pàgina ${LOG_PAG+1} de ${npD}</span><button class="btn sec petit" type="button" data-log-pag="1"${LOG_PAG>=npD-1?" disabled":""}><span>Dies més antics</span>${ic("endavant")}</button></span></div>`:""}`;
  }
  c.innerHTML=`<div class="pila">${kpis}<div class="targeta" id="logCard"><div class="eines-t"><div class="seg" id="logVistaSeg" role="group" aria-label="Format del log"><button type="button" data-lv="dies" aria-pressed="${LOG_VISTA!=="taula"}">Per dia (qui entra i què fa)</button><button type="button" data-lv="taula" aria-pressed="${LOG_VISTA==="taula"}">Taula</button></div><span class="muted">${esc(comptaTxt)}</span><span class="esp"></span>${LOG_VISTA!=="taula"&&ls.length&&!TF.dia?`<button class="btn sec petit" type="button" id="btLogObre">Desplega-ho tot</button><button class="btn sec petit" type="button" id="btLogPlega">Plega-ho tot</button>`:""}<button class="btn sec petit" type="button" id="flcsv">${ic("baixar")}CSV complet (${ls.length})</button></div>${cosH}</div></div>`;
@@ -3723,7 +3723,7 @@ function pintaControl(d){const el=$("#tCtrl");if(!el)return;el.removeAttribute("
  const btArkAct=$("#ctrlArkAct");if(btArkAct)btArkAct.onclick=()=>navega("sessions",{tab:"jocs"});
  el.querySelectorAll("[data-ctrl-trim]").forEach(b=>b.onclick=()=>{CTRL_TRIM=+b.dataset.ctrlTrim||0;pintaControl(d)});
  $("#ctrlMonsObre").onclick=()=>{const nou=new Set(tancats);msVis.forEach(m=>nou.delete(m.id));ctrlCanvia({mons_tancats:[...nou]},CTRL_TRIM?`Mons del ${etqLot} activats`:"Tots els mons activats")};
- $("#ctrlMonsTanca").onclick=async()=>{const tit=CTRL_TRIM?`Tancar els mons del ${etqLot}?`:"Tancar tots els mons?";if(await dialeg({titol:tit,ok:CTRL_TRIM?`Sí, tanca ${etqLot}`:"Sí, tanca'ls tots",icona:"llibre",cos:`<p>${CTRL_TRIM?`Els ${msVis.length} mons del <b>${esc(etqLot)}</b>`:`Tots els mons`} sortiran amb <b>🔒 TANCAT</b> a la portada i els nens no hi podran entrar fins que en tornis a activar algun.</p><p>Les estrelles del rànquing es mantenen intactes.</p>`})){const nou=new Set(tancats);msVis.forEach(m=>nou.add(m.id));ctrlCanvia({mons_tancats:[...nou]},CTRL_TRIM?`Mons del ${etqLot} tancats`:"Tots els mons tancats")}};
+ $("#ctrlMonsTanca").onclick=async()=>{const tit=CTRL_TRIM?`Tancar els mons del ${etqLot}?`:"Tancar tots els mons?";if(await dialeg({titol:tit,ok:CTRL_TRIM?`Sí, tanca ${etqLot}`:"Sí, tanca'ls tots",icona:"llibre",cos:`<p>${CTRL_TRIM?`Els ${msVis.length} mons del <b>${esc(etqLot)}</b>`:`Tots els mons`} sortiran amb <b>🔒 TANCAT</b> a la portada i els usuaris no hi podran entrar fins que en tornis a activar algun.</p><p>Les estrelles del rànquing es mantenen intactes.</p>`})){const nou=new Set(tancats);msVis.forEach(m=>nou.add(m.id));ctrlCanvia({mons_tancats:[...nou]},CTRL_TRIM?`Mons del ${etqLot} tancats`:"Tots els mons tancats")}};
  el.querySelectorAll("[data-ctrl-mon]").forEach(b=>b.onclick=()=>{const id=b.dataset.ctrlMon,nou=new Set(tancats);if(nou.has(id))nou.delete(id);else nou.add(id);
   ctrlCanvia({mons_tancats:[...nou]},`${nomAssig(id)}: ${nou.has(id)?"tancat 🔒":"obert ✓"}`)})}
 async function toggleMonCtrl(id){if(!id)return;if(DEMO){toast("No disponible en demo","avis");return}
@@ -3934,7 +3934,7 @@ function kpisInici(tok,silenci=false){
   const A=(resum&&resum.ara)||{},B=resum&&resum.abans,ex=estatXatCtrl(ctrl||{});
   const xPill=`<span id="kpiXatPill">${ex.obertAra?pillEstat("be","Xat obert ara"):ex.xatAct?pillEstat("avis","Tancat per horari"):pillEstat("malament","Tancat manualment")}</span>`;
   $("#iniciKpis").innerHTML=filaKpis([
-   {t:"Nens actius",v:A.nens??"—",p:deltaKpi(A,B,"nens")},
+   {t:"Usuaris actius",v:A.nens??"—",p:deltaKpi(A,B,"nens")},
    {t:"Sessions",v:A.sessions??"—",p:deltaKpi(A,B,"sessions")},
    {t:"Temps d'estudi",v:fmtM(A.minuts),p:deltaKpi(A,B,"minuts")},
    {t:"Nota mitjana",v:pcVal(A.nota),p:deltaKpi(A,B,"nota")},
@@ -4061,7 +4061,7 @@ function pintaAlertesTaula(){
 async function vistaNensSeccio(c){
  const tok=++TOK,ll=[["llista","Llista"],["benestar","Benestar"],["pins","PINs"],["missatges","Missatges al nen"]],tab=ll.some(x=>x[0]===TAB)?TAB:"llista";
  TAB=tab;escriuUrl(false);
- c.innerHTML=htmlPestanyes(ll,tab,"Seccions de Nens")+`<div id="nensCos">${tab!=="missatges"&&tab!=="pins"&&LOGS_DIES===DIES?"":esqTaula()}</div>`;
+ c.innerHTML=htmlPestanyes(ll,tab,"Seccions d'Usuaris")+`<div id="nensCos">${tab!=="missatges"&&tab!=="pins"&&LOGS_DIES===DIES?"":esqTaula()}</div>`;
  lligaPestanyes(c,ll);
  if(tab==="missatges"){await vistaMissatgesNen($("#nensCos"),tok);return}
  if(tab==="pins"){await vistaNensPins($("#nensCos"),tok);return}
@@ -4130,7 +4130,7 @@ async function vistaMissatgesNen(cos,tok){
   {cat:"pauses",on:"Portada i mons",ef:"acompanya",tit:"🔒 Anunci inicial del joc amagat (Arkanoid)",cls:"p-pla",
    prev:`<b>HI HA UN JOC AMAGAT A BONA NOTA!</b><br>Sabies que dins Bona Nota s'hi amaga <b>Arkanoid Bona Nota</b>? Estudia <b>${arkMin} minuts</b> i suma <b>+${arkPts} ⭐</b> avui i apareixerà una invitació sorpresa!<div class="mn-bts"><span class="mn-bt">🚀 Entesos, anem a estudiar!</span><span class="mn-bt sec">Recorda-m'ho demà</span></div>`,
    quan:`<b>1 sol cop per alumne</b> en entrar a la portada (o a l'inici d'un món si entra directe), sempre que Arkanoid estigui obert, la invitació activa i l'anunci encès (ara mateix: <b>${arkOb&&arkAct&&arkAn?"ACTIU":"desactivat"}</b>). Mai de nit ni en mode tast.`,
-   perque:`Explicar als nens que el joc amagat existeix i com es guanya estudiant, sense posar cap botó fix ni compte enrere que distregui.`},
+   perque:`Explicar als usuaris que el joc amagat existeix i com es guanya estudiant, sense posar cap botó fix ni compte enrere que distregui.`},
   {cat:"pauses",on:"Dins dels mons",ef:"acompanya",tit:"🎮 Invitació a Arkanoid (pausa merescuda)",cls:"p-pla",
    prev:`<b>Pausa arcade merescuda, Pau!</b><br>Portes <b>${arkMin} minuts</b> estudiant i has sumat <b>+${arkPts} ⭐</b> avui! T'has guanyat <b>${arkPausaEx} minuts</b> a <b>Arkanoid Bona Nota</b> (màx. ${arkMax} min/dia) amb el <b>🎓 Bonus d'Estudiant</b>.<div class="mn-bts"><span class="mn-bt">🎮 Juga ${arkPausaEx} min a Arkanoid ▶</span><span class="mn-bt sec">📚 Continuo estudiant</span></div>`,
    quan:`Màxim <b>1 cop al dia</b> en un moment segur (inici o final de test/joc) en complir <b>${arkMin} min + ${arkPts} ⭐</b> (ràtio <b>${arkRatio}:1</b>, màx. <b>${arkMax} min/dia</b>; vigília: <b>${arkVig}</b>). Ara mateix: <b>${!arkOb?"🔒 Paralitzat":arkAct?"ACTIVA":"apagada"}</b> a Control ràpid.`,
@@ -4169,7 +4169,7 @@ async function vistaMissatgesNen(cos,tok){
    perque:`Donar metes clares i motivadores sense caixes sorpresa ni pressió: comença amb 7 animals i 10 perfils (1 de cada categoria) i evoluciona a mesura que aprèn.`},
   {cat:"xat",on:"Només a /admin/",ef:"privat",tit:"🔒 Què NO veu mai el nen (100% privat per a l'adult)",cls:"",
    prev:`<b>Cap semàfor ni etiqueta sobre el nen:</b> l'alumne <b>mai no veu</b> el semàfor de Benestar (🟢/🟡/🔴/🔵), ni avisos de «respon massa de pressa», «frustració per suspesos», «marató», «inactiu» ni si està amagat del rànquing públic.`,
-   quan:`Sempre: tots els indicadors diagnòstics de <b>Nens → Benestar</b>, <b>Inici → Alertes</b> i la visibilitat del rànquing viuen exclusivament dins d'<code>/admin/</code>.`,
+   quan:`Sempre: tots els indicadors diagnòstics de <b>Usuaris → Benestar</b>, <b>Inici → Alertes</b> i la visibilitat del rànquing viuen exclusivament dins d'<code>/admin/</code>.`,
    perque:`Per disseny (<code>BON-US.md</code>): les mètriques serveixen perquè l'adult acompanyi més bé, mai per jutjar ni etiquetar l'infant davant seu o de la colla.`}
  ];
  const render=()=>{
@@ -4229,7 +4229,7 @@ async function vistaMonsLlista(cos,tk){
    return `<button type="button" class="nen-b" data-obre-mon="${esc(r.id)}">${pillMon(r.id)}</button> <span class="xip">${etTrim(r.trim)}</span>${r.labN?` <button type="button" class="pill ${r.labActiu?"ok":"neutre"}" style="cursor:pointer;border:0" data-obre-mon="${esc(r.id)}" data-obre-tab="lab" data-lab-pill="${esc(r.id)}" data-lab-on="${esc(txtOn)}" data-lab-off="${esc(txtOff)}" title="Obre el control del laboratori visual (${r.labN} fitxes) · ${r.labDone} completats · ${r.labProg} en curs">${r.labActiu?txtOn:txtOff}</button>`:""}`;
   }},
   {k:"obert",t:"Estat",cls:"nw",v:r=>r.obert?1:0,csv:r=>r.obert?"Obert":"Tancat",h:r=>`<button class="sw" type="button" role="switch" data-mon-sw="${esc(r.id)}" aria-label="Estat de ${esc(r.nom)}" aria-checked="${r.obert}"${nd}><i></i><span>${r.obert?"Obert":"Tancat"}</span></button>`},
-  {k:"nens",t:"Nens actius",num:true},
+  {k:"nens",t:"Usuaris actius",num:true},
   {k:"nota",t:"Nota mitjana",num:true,h:r=>r.nota==null?`<span class="muted">—</span>`:`${cpc(r.nota)} <span class="muted">(${r.tests})</span>`},
   {k:"encert",t:"Encert",num:true,h:r=>r.encert==null?`<span class="muted">—</span>`:`${cpc(r.encert)} <span class="muted">(${r.respostes})</span>`},
   {k:"temps",t:"Temps",num:true,h:r=>r.temps?fmtT(r.temps):`<span class="muted">0 min</span>`},
@@ -4382,7 +4382,7 @@ async function pintaMonResum(monId,tok){
   if(tok!==TOK||ELEM!==monId||!$("#monKpis"))return;
   const A=(resum&&resum.ara)||{},B=resum&&resum.abans;
   $("#monKpis").innerHTML=filaKpis([
-   {t:"Nens actius",v:A.nens??"—",p:deltaKpi(A,B,"nens")},
+   {t:"Usuaris actius",v:A.nens??"—",p:deltaKpi(A,B,"nens")},
    {t:"Temps d'estudi",v:fmtM(A.minuts),p:deltaKpi(A,B,"minuts")},
    {t:"Nota mitjana",v:pcVal(A.nota),p:deltaKpi(A,B,"nota")},
    {t:"Encert preguntes",v:pcVal(A.encert),p:deltaKpi(A,B,"encert")}
@@ -4411,7 +4411,7 @@ async function pintaMonResum(monId,tok){
   });
   const cols=[
    {k:"ord",t:"Tema",v:r=>r.ord,h:r=>`<span class="q-t">${esc(r.tit)}</span>`},
-   {k:"nens",t:"Nens",num:true},
+   {k:"nens",t:"Usuaris",num:true},
    {k:"ap",t:"Aprovats",num:true,h:r=>r.ambTest?`${r.ap} <span class="muted">de ${r.ambTest}</span>`:`<span class="muted">—</span>`},
    {k:"nota",t:"Nota mitjana",num:true,h:r=>r.nota==null?`<span class="muted">—</span>`:cpc(r.nota)},
    {k:"intents",t:"Tests",num:true},
@@ -4502,7 +4502,7 @@ async function pintaMonDomini(monId,tok){
   ${card("monMatriu","c-12","diana","🗺️ Preparació de la classe (Matriu Alumnes × Temes)","Estat acumulat real de cada alumne en aquest món: % de preparació per a l'examen (60% temes aprovats · 20% repàs al dia · 20% pràctica Lab/Boss/Examen), semàfor per tema i resum de classe.",`<div id="tMatriu" aria-busy="true"><div class="esq esq-f"></div><div class="esq esq-f"></div></div>`)}
   ${card("domini","c-12","diana","Domini per tema (període)","Quants temes té aprovats cada nen i la millor nota de test a cada tema en el període seleccionat. Clica un nen per obrir-ne la fitxa.",`<div id="tDom" aria-busy="true"><div class="esq esq-f"></div><div class="esq esq-f"></div></div>`)}
   ${card("fallades","c-12","creu","Preguntes més fallades","Top 20 d'aquest món, amb l'opció equivocada que més trien (parany).",`<div id="tFal" aria-busy="true"><div class="esq esq-f"></div><div class="esq esq-f"></div></div>`)}
-  ${card("pendents","c-12","reinicia","Errors pendents de repàs","Temes d'aquest món on els nens amb PIN acumulen més errors per repassar al núvol.",`<div id="tRep" aria-busy="true"><div class="esq esq-f"></div><div class="esq esq-f"></div></div>`)}
+  ${card("pendents","c-12","reinicia","Errors pendents de repàs","Temes d'aquest món on els usuaris amb PIN acumulen més errors per repassar al núvol.",`<div id="tRep" aria-busy="true"><div class="esq esq-f"></div><div class="esq esq-f"></div></div>`)}
   ${card("monDifCard","c-12","llamp","Dificultat real d'aquest món","Encert real de les preguntes d'aquest món en tests i exàmens dels últims 365 dies.",`<div id="tMonDif" aria-busy="true"><div class="esq esq-f"></div><div class="esq esq-f"></div></div>`)}
  </div>`;
  const pDom=Promise.all([rpcT("bn_admin_domini",{p_assig:monId,p_nom:null}).catch(e=>({__err:e})),preguntes()]);
@@ -4601,7 +4601,7 @@ async function pintaMonObertes(monId,tok){
  tp.dataset.estat="carrega";
  tp.innerHTML=`<div class="pila">
   ${card("monObeLlista","c-12","llapis","Respostes obertes del món","Totes les preguntes obertes i punts de control del quadern registrats en el període. Clica una fila per llegir-ne el detall complet al panell lateral.",`<div id="tMonObe" aria-busy="true"><div class="esq esq-f"></div><div class="esq esq-f"></div></div>`)}
-  ${card("obertes","c-12","alerta","Respostes sospitoses per nen","Nens amb textos rebutjats, intents d'enganxar text o idees marcades no trobades en aquest món.",`<div id="tObe" aria-busy="true"><div class="esq esq-f"></div></div>`)}
+  ${card("obertes","c-12","alerta","Respostes sospitoses per nen","Usuaris amb textos rebutjats, intents d'enganxar text o idees marcades no trobades en aquest món.",`<div id="tObe" aria-busy="true"><div class="esq esq-f"></div></div>`)}
  </div>`;
  try{await Promise.all([asseguraLogs(),preguntes()])}
  catch(e){if(tok!==TOK||ELEM!==monId)return;const a=$("#tMonObe"),b=$("#tObe");if(a){a.removeAttribute("aria-busy");a.innerHTML=avisErr(`No s'han pogut carregar les respostes (${e}).`)}if(b){b.removeAttribute("aria-busy");b.innerHTML=""}return}
@@ -4858,8 +4858,8 @@ async function vistaClassificacio(cos,tk){
   if(monsOpc.length&&!monsOpc.includes(RK_MON))RK_MON=monsOpc[0];
   else if(!ASSIGS[RK_MON])RK_MON=Object.keys(ASSIGS)[0]||"socials";
   const kpis=`<div id="rkKpis">${filaKpis([
-   {t:"Nens visibles",v:rk.length},
-   {t:"Nens amagats",v:amagats.length,cls:amagats.length>0?"avis":""},
+   {t:"Usuaris visibles",v:rk.length},
+   {t:"Usuaris amagats",v:amagats.length,cls:amagats.length>0?"avis":""},
    {t:"Estrelles del període",v:totEstPer==null?"—":totEstPer},
    {t:"Missatges avui",v:xRes&&xRes.frases!=null?Math.round(+xRes.frases||0):"—",p:ex?`${pillEstat(ex.obertAra?"be":"avis")} ${xPill}`:""}
   ],4)}</div>`;
@@ -4907,7 +4907,7 @@ async function vistaClassificacio(cos,tk){
   const rkAcc=`<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="pill ${rkCfg.actiu?"info":"warn"}" id="rkTopPill">${rkCfg.actiu?(rkCfg.top>=100?"Tots visibles":`Top ${rkCfg.top}`):"En pausa"}</span><button class="btn sec petit" type="button" id="btRkAjusta" data-go-cfg="ranquing">${ic("ajust")}<span>Configura</span></button></div>`;
   cos.innerHTML=`<div class="pila">${kpis}
    ${card("rkCard","c-12","trofeu","Classificació pública","Classificació dels últims 120 dies calculada amb bn_ranking_mons. Desactiva «Visible» per amagar un nom de la portada i del xat en un clic.",eines+taulaH,rkAcc)}
-   ${card("rkAmagatsCard","c-12","ullno","Nens amagats del rànquing","No surten a la classificació pública ni al xat de la portada, però conserven el progrés i el registre d'admin. Activa l'interruptor per tornar-los a mostrar.",amH)}
+   ${card("rkAmagatsCard","c-12","ullno","Usuaris amagats del rànquing","No surten a la classificació pública ni al xat de la portada, però conserven el progrés i el registre d'admin. Activa l'interruptor per tornar-los a mostrar.",amH)}
   </div>`;
   const seg=$("#rkVista");if(seg)seg.onclick=e=>{const b=e.target.closest("button[data-rkv]");if(!b||b.dataset.rkv===RK_VISTA)return;RK_VISTA=b.dataset.rkv;pintaTot();xFocus(`#rkVista [data-rkv="${RK_VISTA}"]`)};
   const segT=$("#rkTrim");if(segT)segT.onclick=e=>{const b=e.target.closest("button[data-rkt]");if(!b)return;const v=+b.dataset.rkt||0;if(v===RK_TRIM)return;RK_TRIM=v;pintaTot();xFocus(`#rkTrim [data-rkt="${RK_TRIM}"]`)};
@@ -5103,7 +5103,7 @@ function tCalor(cal,opts={}){
  if(pEl){if(pic&&pic.v>0){pEl.hidden=false;pEl.textContent=`🔥 Pic: ${D[pic.dw-1]} ${pic.h}h`}else pEl.hidden=true}
  let h=`<div class="calor-w"><div class="calor" role="img" aria-label="Mapa de calor de l'activitat per hora i dia"><span></span>${[...Array(24)].map((_,i)=>`<span class="${i%6?"h3":""}">${i%3?"":i}</span>`).join("")}`;
  diesIdx.forEach(dw=>{h+=`<span class="dw">${D[dw-1]}</span>`;for(let hh=0;hh<24;hh++){const c=filt.find(x=>x.dw===dw&&x.h===hh),v=c?(+c.minuts||0)+(+c.accions||0):0,pc=tot?Math.round(v*1000/tot)/10:0;
-  h+=`<i title="${D[dw-1]} ${hh}:00–${hh+1}:00 · ${c?`${fmtM(c.minuts)} · ${c.accions} accions · ${c.nens} nens (${fmtD(pc)}%)`:"sense activitat"}" style="${v?`background:rgba(var(--heat),${(.14+.86*v/mx).toFixed(2)})`:""}"></i>`}});
+  h+=`<i title="${D[dw-1]} ${hh}:00–${hh+1}:00 · ${c?`${fmtM(c.minuts)} · ${c.accions} accions · ${c.nens} usuaris (${fmtD(pc)}%)`:"sense activitat"}" style="${v?`background:rgba(var(--heat),${(.14+.86*v/mx).toFixed(2)})`:""}"></i>`}});
  $("#tCal").innerHTML=h+`</div></div><div class="llegenda"><span>0</span><span class="esc" aria-hidden="true"></span><span>${fmtD(Math.round(mx))} (pic d'activitat/hora)</span></div>`;
 }
 const EVO_STAT={};let EVO_ORIG=null,EVO_FO=null;
@@ -5140,7 +5140,7 @@ function pintaEvo(id){const st=EVO_STAT[id],box=$("#"+id+"Box");if(!st||!box)ret
  const esBanda=noms.length>5&&!(Array.isArray(st.sel)&&st.sel.length>0&&st.sel.length<=5);
  const apPc=ll.length?Math.round(ll.filter(e=>+e.pc>=70).length*100/ll.length):0;
  box.innerHTML=`<div class="evo-bar"><div class="evo-filts" role="group" aria-label="Filtra per nota">${EVO_FILTS.map(x=>`<button type="button" class="evo-f" data-ef="${x.k}" aria-pressed="${x.k===f.k}">${esc(x.t)}</button>`).join("")}</div>
-  <span class="evo-res">${ll.length?`${pl(noms.length,"nen","nens")} · ${pl(ll.length,"nota","notes")}${esBanda?` · ${apPc}% aprovats · banda P25–P75`:""}`:"Cap nota en aquest filtre"}</span></div>
+  <span class="evo-res">${ll.length?`${pl(noms.length,"usuari","usuaris")} · ${pl(ll.length,"nota","notes")}${esBanda?` · ${apPc}% aprovats · banda P25–P75`:""}`:"Cap nota en aquest filtre"}</span></div>
   <div class="cv cv-evo"${ll.length?"":" hidden"}><canvas id="${esc(id)}" aria-label="Gràfic de l'evolució de les notes" role="img"></canvas></div>
   <div class="evo-buit"${ll.length?" hidden":""}>${buit("puja",`Cap nota compleix el filtre «${f.t}».`)}</div>`;
  box.querySelectorAll("[data-ef]").forEach(b=>{b.onclick=()=>{const nf=b.dataset.ef;st.filtre=nf;pintaEvo(id);
@@ -5256,10 +5256,10 @@ function tDomini(dom,elId="tDom"){const el=$("#"+elId);if(!el)return;if(!dom.len
   const files=temes.map(([t,tit])=>`<tr><td class="tm">${esc(tit)}</td>${noms.map(n=>{const c=cel(n,t),e=estat(c);
    const tip=c?`${n} · ${tit}\n${c.intents} intents de test · millor ${c.millor??"—"}% · última ${c.ultima??"—"}%${c.valoracio?` · diu «${c.valoracio}»`:""}${c.segons_estudi?` · ${Math.round(c.segons_estudi/60)} min de fitxa/targetes`:""}`:`${n} · ${tit}: encara no l'ha obert`;
    return `<td title="${esc(tip)}">${e==="no"?`<span class="dm-c buit">·</span>`:e==="fitxa"?`<span class="dm-c bfx" aria-label="només ha llegit la fitxa">F</span>`:`<span class="dm-c ${bandPc(c.millor)}">${c.millor}${c.intents>1?`<small> ×${c.intents}</small>`:""}</span>`}</td>`}).join("")}</tr>`).join("");
-  // resum del món per a la capçalera plegable: tots els nens junts
+  // resum del món per a la capçalera plegable: tots els usuaris junts
   const tot={aprovat:0,suspes:0,fitxa:0,no:0};noms.forEach(n=>temes.forEach(([t])=>tot[estat(cel(n,t))]++));const TT=Math.max(1,temes.length*noms.length),pc=Math.round(tot.aprovat*100/TT);
   const avs=noms.slice(0,5).map(n=>avatar(n,"p")).join("")+(noms.length>5?`<span class="mes">+${noms.length-5}</span>`:"");
-  h+=PL.bloc(a,`${pl(temes.length,"tema","temes")} · ${pl(noms.length,"nen","nens")}${tot.suspes?` · ${tot.suspes} per millorar`:""}`,avs,
+  h+=PL.bloc(a,`${pl(temes.length,"tema","temes")} · ${pl(noms.length,"usuari","usuaris")}${tot.suspes?` · ${tot.suspes} per millorar`:""}`,avs,
     `<span class="dm-bar" aria-hidden="true">${["aprovat","suspes","fitxa"].map(k=>tot[k]?`<i style="width:${tot[k]*100/TT}%;background:${COL[k]}"></i>`:"").join("")}</span>
      <small><span>${noms.length===1?`<b>${tot.aprovat}/${temes.length}</b> temes aprovats`:`<b>${tot.aprovat}/${TT}</b> aprovats entre tots`}</span><span>${pc}%</span></small>`,
     `<div class="dm-res">${res}</div>
@@ -5277,7 +5277,7 @@ function tFallades(fall,elId="tFal",clau="bn_admin_fal"){const el=$("#"+elId);if
  const cols=[
   {k:"text",t:"Pregunta",cls:"cur",h:r=>`<span class="q-t">${esc(r.text)}</span><span class="q-s">${r.tema?esc(r.tema)+" · ":""}bona: <span class="ok">${esc(r.bona??"?")}</span>${r.parany?` · parany: <span class="pa">${esc(r.parany)}</span>`:""} · id ${esc(r.qid)}</span>`},
   {k:"pct",t:"% d'error",num:true,h:r=>mini(r.pct,100,"bad",r.pct+"%")},
-  {k:"errors",t:"Errors",num:true,h:r=>`${r.errors} <span class="muted">de ${r.intents}</span>`},{k:"nf",t:"Nens que la fallen",num:true,h:r=>`${r.nf} <span class="muted">de ${r.nens}</span>`},
+  {k:"errors",t:"Errors",num:true,h:r=>`${r.errors} <span class="muted">de ${r.intents}</span>`},{k:"nf",t:"Usuaris que la fallen",num:true,h:r=>`${r.nf} <span class="muted">de ${r.nens}</span>`},
   {k:"seg",t:"Segons",num:true,h:r=>r.seg==null?"—":fmtD(r.seg)}];
  // ordre dels mons: el que té més errors, primer
  const assigs=[...new Set(rows.map(r=>r.assig))].sort((x,y)=>rows.filter(r=>r.assig===y).reduce((t,r)=>t+r.errors,0)-rows.filter(r=>r.assig===x).reduce((t,r)=>t+r.errors,0)),PL=plegables(clau,assigs);
@@ -5300,7 +5300,7 @@ async function tErrorsTaller(assigFix=""){const el=$("#tErr");if(!el)return;cons
  try{if(!Array.isArray(ep)||!ep.length){x.innerHTML=buit("llapis","Encara no hi ha errors del Taller de mates en aquest període.","Els registres antics no en porten.");return}
   const mx=Math.max(1,...ep.map(r=>+r.n||0));
   x.innerHTML=taula("tErrT",[{k:"gen",t:"Exercici",v:r=>TALLER_GEN[r.gen]||r.gen,h:r=>`<span class="q-t" title="${esc(r.gen)}">${esc(TALLER_GEN[r.gen]||r.gen)}</span>`},{k:"pas",t:"Pas"},
-   {k:"codi",t:"Error",v:r=>TALLER_ERR[r.codi]||r.codi,h:r=>`<span title="${esc(r.codi)}">${esc(TALLER_ERR[r.codi]||r.codi)}</span>`},{k:"n",t:"Vegades",num:true,v:r=>+r.n||0,h:r=>mini(+r.n||0,mx)},{k:"nens",t:"Nens",num:true,v:r=>+r.nens||0}],ep,{k:"n",alta:true,etiqueta:"Errors del Taller de mates"})}
+   {k:"codi",t:"Error",v:r=>TALLER_ERR[r.codi]||r.codi,h:r=>`<span title="${esc(r.codi)}">${esc(TALLER_ERR[r.codi]||r.codi)}</span>`},{k:"n",t:"Vegades",num:true,v:r=>+r.n||0,h:r=>mini(+r.n||0,mx)},{k:"nens",t:"Usuaris",num:true,v:r=>+r.nens||0}],ep,{k:"n",alta:true,etiqueta:"Errors del Taller de mates"})}
  catch(e){console.error(e);x.innerHTML=avisErr(`Aquest apartat no s'ha pogut dibuixar: ${e&&e.message||e}`)}}
 // ---- Benestar (n2540 · supabase/bn_admin_benestar.sql · docs/BON-US.md §2 i §5) ----
 // Es demana a part de la resta, com el Taller: si la funció encara no és a la base de dades o falla, només aquest apartat ho diu.
@@ -5439,7 +5439,7 @@ function htmlBenestar(d){d=oB(d);const avui=diaMad(),fa=TF.assig,k0=TF.nom.trim(
    <li><b>Fa el descans</b> (verd): fer almenys 2 de cada 3 descansos proposats (mínim 2 fets).</li>
    <li><b>Demà tinc examen</b> (gris): dies que el nen ha marcat que l'endemà tenia examen (màxim 2 per món; sense data d'admin, es compten com a vigília individual).</li>
    <li><b>Dos aparells</b> (gris): minuts de dos aparells que se solapen el mateix dia.</li>
-   <li><b>Vigília</b>: el dia abans de la data de l'examen; si no n'hi ha, quan 5 nens o més (o la meitat dels del món) fan el triple de minuts d'un dia normal, entre els dies 3 i 12 del món.</li></ul></details>`;
+   <li><b>Vigília</b>: el dia abans de la data de l'examen; si no n'hi ha, quan 5 usuaris o més (o la meitat dels del món) fan el triple de minuts d'un dia normal, entre els dies 3 i 12 del món.</li></ul></details>`;
  return avis+nens+`<h3 class="grup">Mons i vigílies d'examen</h3>`+monsH+`<h3 class="grup">Llegenda</h3>`+lleg}
 // desa (o esborra, amb v = "") la data de l'examen d'un món: bn_admin_examen_desa(p_assig, p_data) → [{assig, data}]
 async function desaExamen(a,v){if(DEMO){toast("No disponible en demo","avis");return}if(BEN_DESA)return;
@@ -5530,7 +5530,7 @@ function htmlCombos(D){
  const titolP={avui:"d'avui","7d":"dels últims 7 dies","30d":"dels últims 30 dies",curs:"de tot el curs"}[D.periode]||"";
  const kp=(k,t,v,s)=>`<div class="kpi${k?" fr-k":""}"${k?` data-font="${esc(k)}"`:""}><div class="kpi-t">${k?`<span class="punt" style="background:${colF(k)}" aria-hidden="true"></span>`:""}${t}</div><div class="kpi-v">${v}</div>${s?`<div class="kpi-s">${s}</div>`:""}</div>`;
  const nensF=k=>D.perNen.filter(n=>n.f[k]>0).length,diesF=k=>D.dies.filter(d=>D.perDia[d]&&D.perDia[d][k]>0).length;
- const kpis=`<div class="kpis">${FONTS_M3.map(k=>kp(k,esc(nomF(k)),D.tot[k]||0,D.tot[k]?`${pl(nensF(k),"nen","nens")} · ${pl(diesF(k),"dia","dies")}`:"cap en aquest període")).join("")}
+ const kpis=`<div class="kpis">${FONTS_M3.map(k=>kp(k,esc(nomF(k)),D.tot[k]||0,D.tot[k]?`${pl(nensF(k),"usuari","usuaris")} · ${pl(diesF(k),"dia","dies")}`:"cap en aquest període")).join("")}
   ${kp(null,"Totes les fonts",D.totAll,`${Math.round(D.m3*100/D.totAll)} % de combos i repàs`)}</div>`;
  const graf=D.m3?`<div class="cv"><canvas id="gCom" role="img" aria-label="Gràfic de barres apilades: estrelles de combo, triple combo, super combo i repàs de cada dia"></canvas></div>`
   :buit("foc","Cap estrella de combo, triple combo, super combo ni repàs en aquest període.",D.altres.length?"Les altres fonts són a sota.":"");
@@ -5585,22 +5585,22 @@ function htmlPendents(d,assigFix=""){const fa=assigFix||TF.assig,unSol=!!assigFi
    const pr=aR(r.preguntes).filter(q=>q&&typeof q==="object"&&!Array.isArray(q)).map(q=>({q:q.q==null||q.q===""?"—":String(q.q),n:nN(q.n)||0})).filter(q=>q.n>0).sort((x,y)=>y.n-x.n).slice(0,5);
    return {assig:a,tid,tit:tid==null?"Sense tema":titolTema(a,tid),conegut:tid!=null&&!!T&&T.has(tid),n:nN(r.n)||0,nens:nN(r.nens)||0,avui:nN(r.avui)||0,pr}})
   .filter(r=>r.n>0&&(!fa||r.assig===fa));
- const nota=!unSol&&TF.nom.trim()?`<p class="fr-nota">${ic("info")}<span>És de tota la colla: el filtre de nen no s'hi aplica (la resposta no porta noms, només quants nens).</span></p>`:"";
- if(!L.length)return {h:nota+buit("ok",fa?"Cap error pendent de repàs en aquest món.":"Cap error pendent de repàs.","Només hi surten els nens amb PIN: és el que tenen desat al núvol.")};
+ const nota=!unSol&&TF.nom.trim()?`<p class="fr-nota">${ic("info")}<span>És de tota la colla: el filtre de nen no s'hi aplica (la resposta no porta noms, només quants usuaris).</span></p>`:"";
+ if(!L.length)return {h:nota+buit("ok",fa?"Cap error pendent de repàs en aquest món.":"Cap error pendent de repàs.","Només hi surten els usuaris amb PIN: és el que tenen desat al núvol.")};
  const sumA=a=>L.filter(r=>r.assig===a).reduce((s,r)=>s+r.n,0);
  const assigs=[...new Set(L.map(r=>r.assig))].sort((x,y)=>sumA(y)-sumA(x)||nomAssig(x).localeCompare(nomAssig(y),"ca")),PL=unSol?null:plegables("bn_admin_rep",assigs);
  const N=L.reduce((s,r)=>s+r.n,0),AV=L.reduce((s,r)=>s+r.avui,0),nT=L.filter(r=>r.tid!=null).length;
  const kp=(t,v,s)=>`<div class="kpi"><div class="kpi-t">${t}</div><div class="kpi-v">${v}</div>${s?`<div class="kpi-s">${s}</div>`:""}</div>`;
  const kpis=unSol?"":`<div class="kpis" style="margin-bottom:16px">${kp("Errors pendents",N,`a ${pl(assigs.length,"món","mons")}`)}${kp("Toquen avui",AV,`${Math.round(AV*100/N)} % dels pendents`)}${kp("Temes amb errors",nT,L.length>=300?"es mostren els 300 amb més errors":"")}</div>`;
  const cols=mx=>[{k:"tema",t:"Tema",cls:"tmn",v:r=>r.tid==null?"￿":r.tit,h:r=>r.tid==null?`<span class="q-t">Sense tema</span><span class="nv-id">errors de jocs com «Troba l'error»</span>`:`<span class="q-t">${esc(r.tit)}</span>${r.conegut?"":`<span class="nv-id">no és a preguntes.json</span>`}`},
-  {k:"n",t:"Errors pendents",num:true,h:r=>`<span class="fr-l">Errors pendents</span>${mini(r.n,mx,"bad",String(r.n))}`},{k:"nens",t:"Nens",num:true,h:r=>`<span class="fr-l">Nens</span>${r.nens}`},
+  {k:"n",t:"Errors pendents",num:true,h:r=>`<span class="fr-l">Errors pendents</span>${mini(r.n,mx,"bad",String(r.n))}`},{k:"nens",t:"Usuaris",num:true,h:r=>`<span class="fr-l">Usuaris</span>${r.nens}`},
   {k:"avui",t:"Toquen avui",num:true,h:r=>`<span class="fr-l">Toquen avui</span>${r.avui?`<span class="pill warn">${r.avui}</span>`:`<span class="muted">0</span>`}`},
   {k:"pr",t:"Preguntes més repetides",cls:"tfa",ord:false,h:r=>`<span class="fr-l">Preguntes més repetides</span>`+(r.pr.length?`<ul class="nv-f">${r.pr.map(q=>`<li><b>×${q.n}</b><span class="nv-q" title="${esc(q.q)}">${esc(q.q)}</span></li>`).join("")}</ul>`:`<span class="muted">—</span>`)}];
  const h=unSol?taula("tRepT-0",cols(Math.max(1,...L.map(r=>r.n))),L,{k:"n",etiqueta:`Errors pendents de la colla · ${nomAssig(fa)}`}):assigs.map((a,i)=>{const rs=L.filter(r=>r.assig===a),n=sumA(a),av=rs.reduce((s,r)=>s+r.avui,0),nt=rs.filter(r=>r.tid!=null).length,top=rs.reduce((m,r)=>r.n>m.n?r:m,rs[0]),mx=Math.max(1,...rs.map(r=>r.n));
   return PL.bloc(a,`${pl(nt,"tema","temes")}${nt<rs.length?" i errors sense tema":""} · ${pl(n,"error pendent","errors pendents")} · ${pl(av,"toca","toquen")} avui`,"",
    `<span class="dm-bar" aria-hidden="true"><i style="width:${Math.round(top.n*100/n)}%;background:var(--bad)"></i></span><small><span class="dm-pit" title="${esc(top.tit)}">Més: <b>${esc(top.tit)}</b></span><span>${top.n}</span></small>`,
    taula("tRepT-"+i,cols(mx),rs,{k:"n",etiqueta:`Errors pendents de la colla · ${nomAssig(a)}`}))}).join("");
- const lleg=`<div class="llegenda"><span><b>×3</b>: la tenen pendent 3 nens.</span><span><b>Toquen avui</b>: el repàs del joc ja els demana (data de repàs d'avui o d'abans).</span><span><b>Sense tema</b>: errors que el joc no lliga a cap tema, com els de «Troba l'error».</span></div>`;
+ const lleg=`<div class="llegenda"><span><b>×3</b>: la tenen pendent 3 usuaris.</span><span><b>Toquen avui</b>: el repàs del joc ja els demana (data de repàs d'avui o d'abans).</span><span><b>Sense tema</b>: errors que el joc no lliga a cap tema, com els de «Troba l'error».</span></div>`;
  return {h:nota+kpis+(PL?PL.eines():"")+h+lleg,PL}}
 // ---- Dificultat real de les preguntes (supabase/bn_admin_dificultat.sql, issue #16) ----
 async function tDificultat(assigFix="",elId="tDif"){const el=$("#"+elId);if(!el)return;const tok=TOK;let d;
@@ -5677,7 +5677,7 @@ function htmlDificultat(d,assigFix="",idPrefix="tDif"){d=oB(d);const fa=assigFix
    nom:String(u.nom||u.k||"Alumne").trim(),k:String(u.k||u.nom||"").trim().toLowerCase(),motiu:String(u.motiu||""),
    ok:typeof u.ok==="boolean"?u.ok:null,origen:String(u.origen||""),ts:(nN(u.ts)||0)*1000
   }));
-  const dubTip=dubtes?`${pl(dubtes,"avís de pregunta confusa","avisos de pregunta confusa")} (${pl(dubNens,"nen","nens")}): `+[dubMotius.enunciat?`no s'entén ${dubMotius.enunciat}`:"",dubMotius.resposta?`resposta ${dubMotius.resposta}`:"",dubMotius.pista?`falta dada ${dubMotius.pista}`:""].filter(Boolean).join(" · "):"";
+  const dubTip=dubtes?`${pl(dubtes,"avís de pregunta confusa","avisos de pregunta confusa")} (${pl(dubNens,"usuari","usuaris")}): `+[dubMotius.enunciat?`no s'entén ${dubMotius.enunciat}`:"",dubMotius.resposta?`resposta ${dubMotius.resposta}`:"",dubMotius.pista?`falta dada ${dubMotius.pista}`:""].filter(Boolean).join(" · "):"";
   // mateixa regla que motor/dificultat.py --proposa: afegir si < 55 % i no és 3; revisar si és 3 i encert >= 75 %
   const estat=!suf?"pendent":dif===3&&act!==3?"afegir":act===3&&enc>=75?"revisar":act===3?"confirmada":dif===1?"facil":"normal";
   const ordE={afegir:1,revisar:2,confirmada:3,normal:4,facil:5,pendent:6}[estat]||9;
@@ -5708,7 +5708,7 @@ function htmlDificultat(d,assigFix="",idPrefix="tDif"){d=oB(d);const fa=assigFix
   ambDub.forEach(r=>{
    if(r.dubDetall.length)r.dubDetall.forEach(u=>dubRows.push(normDubRow(r.assig,r.qid,u)));
    else{const mTxt=[r.dubMotius.enunciat?`No s'entén (${r.dubMotius.enunciat})`:"",r.dubMotius.resposta?`Resposta (${r.dubMotius.resposta})`:"",r.dubMotius.pista?`Falta dada (${r.dubMotius.pista})`:""].filter(Boolean).join(" · ")||"Pregunta confusa";
-    dubRows.push({assig:r.assig,qid:r.qid,tema:r.tema||String(r.qid.split("/")[0]||"—"),text:r.text,bona:r.bona,nom:pl(r.dubNens||r.dubtes,"nen","nens"),k:"",motiu:"",motiuTxt:mTxt,ok:null,origen:"",origenTxt:"",ts:0,n:r.n,bones:r.bones,enc:r.enc,act:r.act})}
+    dubRows.push({assig:r.assig,qid:r.qid,tema:r.tema||String(r.qid.split("/")[0]||"—"),text:r.text,bona:r.bona,nom:pl(r.dubNens||r.dubtes,"usuari","usuaris"),k:"",motiu:"",motiuTxt:mTxt,ok:null,origen:"",origenTxt:"",ts:0,n:r.n,bones:r.bones,enc:r.enc,act:r.act})}
   });
  }
  dubRows.sort((x,y)=>y.ts-x.ts||x.assig.localeCompare(y.assig)||x.qid.localeCompare(y.qid));
@@ -5763,7 +5763,7 @@ function htmlDificultat(d,assigFix="",idPrefix="tDif"){d=oB(d);const fa=assigFix
   {k:"ordE",t:"Estat ⚡",cls:"nw",v:r=>r.ordE*100-Math.min(99,r.dubtes),q:r=>`${r.estat} ${r.dubtes?`dubte confusa ${r.dubTip}`:""}`,h:r=>pillE(r)+(r.dubtes?` <span class="pill warn" title="${esc(r.dubTip)}">🤔 ${r.dubtes}</span>`:"")},
   {k:"enc",t:"Encert",num:true,v:r=>r.enc??-1,h:r=>r.enc==null?`<span class="muted">0 resp.</span>`:mini(Math.round(r.enc),100,r.enc<55?"bad":"primary",`${fmtD(r.enc)}%`)+` <span class="muted">(${r.bones}/${r.n})</span>`},
   {k:"enc1",t:"1a resp.",num:true,v:r=>r.enc1??-1,h:r=>r.enc1==null?"—":`${fmtD(r.enc1)}%`},
-  {k:"nens",t:"Nens",num:true,v:r=>r.nens||r.dubNens,h:r=>r.n>0?String(r.nens):r.dubNens?`<span class="muted" title="Nens que han marcat dubte">${r.dubNens} 🤔</span>`:"0"},
+  {k:"nens",t:"Usuaris",num:true,v:r=>r.nens||r.dubNens,h:r=>r.n>0?String(r.nens):r.dubNens?`<span class="muted" title="Usuaris que han marcat dubte">${r.dubNens} 🤔</span>`:"0"},
   {k:"seg",t:"Segons",num:true,v:r=>r.seg??-1,h:r=>r.seg==null?"—":fmtD(r.seg)}];
  if(unSol){
   const lleg=`<div class="llegenda"><span><b>➕ Proposa ⚡</b>: menys del 55 % d'encert (amb ≥ ${minR} respostes) i encara no és a <code>motor/dificultat.json</code>.</span><span><b>➖ Revisa ⚡</b>: marcada ⚡ però amb ≥ 75 % d'encert.</span><span><b>🤔 N</b>: avisos de «Pregunta confusa?» marcats pels alumnes.</span><span><b>1a resp.</b>: encert comptant només el primer intent de cada nen.</span></div>`;
@@ -5785,7 +5785,7 @@ function htmlDificultat(d,assigFix="",idPrefix="tDif"){d=oB(d);const fa=assigFix
    const cosE=esDubtes?buit("ok","Cap pregunta marcada com a confusa en aquest món.","Quan un alumne premi «🤔 Pregunta confusa?» després de respondre, sortirà aquí amb el motiu."):
     esCanvis?buit("ok","Cap canvi proposat en aquest món.",`Les ${sufM} preguntes que ja tenen ≥ ${minR} respostes quadren amb motor/dificultat.json.`):
     vs.length?`<div class="buit">${ic("llamp")}<b>Encara cap pregunta d'aquest món arriba a ${minR} respostes.</b><span>S'han respost ${pl(vs.length,"pregunta diferent","preguntes diferents")} (fins a ${maxN} respostes en una mateixa pregunta). Pots prémer «Totes» per veure-les ara mateix.</span><div style="margin-top:8px"><button class="btn sec petit" type="button" data-dif-v="totes">Mostra totes les preguntes vistes (${L.length})</button></div></div>`:
-    buit("llamp","Encara no hi ha respostes de test o examen en aquest món.",a==="divisibilitat"?"Quan els nens facin els tests dels temes o l'examen apareixeran aquí (els exercicis generats del Taller es mostren a Fitxa del món → Taller).":`Calen respostes als tests dels temes o a l'examen sorpresa (mínim ${minR} per pregunta per calcular la dificultat).`);
+    buit("llamp","Encara no hi ha respostes de test o examen en aquest món.",a==="divisibilitat"?"Quan els usuaris facin els tests dels temes o l'examen apareixeran aquí (els exercicis generats del Taller es mostren a Fitxa del món → Taller).":`Calen respostes als tests dels temes o a l'examen sorpresa (mínim ${minR} per pregunta per calcular la dificultat).`);
    return PL.bloc(a,metaE,migE,dretaE,cosE);
   }
   const afM=rs.filter(r=>r.estat==="afegir").length,rvM=rs.filter(r=>r.estat==="revisar").length,dfM=rs.filter(r=>r.dif===3).length,dbM=rs.filter(r=>r.dubtes>0).length,
@@ -5820,7 +5820,7 @@ async function vistaConfig(c){
    if(tk!==TOK||VISTA!=="config"||TAB!=="horaris")return;
    X=Object.assign(X||{resum:{},msgs:[],sil:[],cat:{frases:[],peces:[]},mons:[]},{cfg:Object.assign({},XCFG0,cfg&&typeof cfg==="object"?cfg:{})});
    cos.innerHTML=(DEMO?`<div class="avis" style="margin-bottom:12px">${ic("info")}<div><p style="margin:0"><b>Mode demo:</b> configuració de mostra. Les accions d'escriptura estan desactivades.</p></div></div>`:"")+
-    card("cfgHoraris","c-12","rellotge","Horaris i crèdits del xat","Els crèdits i l'horari d'obertura i tancament es calculen al servidor des del moment que deses. Les dates d'examen de cada món es configuren a Nens → Benestar.",`<div id="xCfg"></div>`);
+    card("cfgHoraris","c-12","rellotge","Horaris i crèdits del xat","Els crèdits i l'horari d'obertura i tancament es calculen al servidor des del moment que deses. Les dates d'examen de cada món es configuren a Usuaris → Benestar.",`<div id="xCfg"></div>`);
    pintaXCfg()}
   catch(e){if(tk!==TOK||!$("#cfgCos"))return;cos.innerHTML=e==="falta"?avisSQL("supabase/bn_xat.sql","Cal executar supabase/bn_xat.sql: el xat de la colla encara no està activat a la base de dades."):avisErr(`No s'ha pogut carregar la configuració (${e}).`)}
  }else if(tab==="ranquing"){
@@ -5970,7 +5970,7 @@ function pintaLlindars(cos,ctrl){
   ["rapid","Respon ràpid","Mitjana de segons molt baixa (potser endevina)",A.rapid.grav,false,
    `<label class="ll-num">&lt; ${inp("al","rapid","seg_max",A.rapid.seg_max,1,10,"Segons per pregunta")} s/preg.</label><label class="ll-num">en ≥ ${inp("al","rapid","tests_min",A.rapid.tests_min,1,10,"Mínim de tests ràpids")} tests</label>`],
   ["pregunta","Pregunta fallada","Pregunta que falla una part alta de la colla",A.pregunta.grav,false,
-   `<label class="ll-num">&gt; ${inp("al","pregunta","pct_error",A.pregunta.pct_error,20,95,"Percentatge d'error de la pregunta")} % d'error</label><label class="ll-num">amb ≥ ${inp("al","pregunta","nens_min",A.pregunta.nens_min,2,30,"Mínim de nens")} nens</label>`],
+   `<label class="ll-num">&gt; ${inp("al","pregunta","pct_error",A.pregunta.pct_error,20,95,"Percentatge d'error de la pregunta")} % d'error</label><label class="ll-num">amb ≥ ${inp("al","pregunta","nens_min",A.pregunta.nens_min,2,30,"Mínim d'usuaris")} usuaris</label>`],
   ["pendent","Temes pendents","Temes que altres companys ja han treballat",A.pendent.grav,false,
    `<label class="ll-num">≥ ${inp("al","pendent","temes_min",A.pendent.temes_min,1,20,"Mínim de temes pendents")} temes no oberts</label>`]
  ];
@@ -6538,7 +6538,7 @@ function demoPins(){
   return mod?Object.assign(base,mod):base;
  }).sort((a,b)=>(!!b.bloquejat_fins-!!a.bloquejat_fins)||(!!b.pin_temp-!!a.pin_temp)||(!!a.te_pin-!!b.te_pin)||a.k.localeCompare(b.k,"ca"));
 }
-// demo de «Al núvol» i «Nens nous»: surten del mateix registre inventat (DEMO_L), perquè quadrin amb la resta del panell.
+// demo de «Al núvol» i «Usuaris nous»: surten del mateix registre inventat (DEMO_L), perquè quadrin amb la resta del panell.
 // Àlex: perfil d'abans i dos mons · Pau: PIN antic però res desat · Hugo i Ona: sense PIN · Laia i Nora: PIN fet fa pocs dies · Gina: perfil d'avui, encara no ha jugat
 const DEMO_PERF={"àlex":{id:1,pin_v:2,vell:1,asp:1,mons:2},"jana":{id:2,pin_v:2,vell:1,asp:1},"pau":{id:3,pin_v:1,vell:1,res:1},"laia":{id:4,pin_v:2,nou:3},"nora":{id:5,pin_v:2,nou:5,asp:1},"gina":{id:6,pin_v:2,avui:1,asp:1}};
 function demoPerfil(k,primer){const P=DEMO_PERF[k];if(!P)return null;const ara=Date.now(),mit=new Date();mit.setHours(0,0,0,0);
@@ -6652,7 +6652,7 @@ function demoBenestarRpc(f,x){if(f!=="bn_admin_benestar")throw "demo";const avui
 // demo de «Combos i repàs» i «Errors pendents de la colla»: surten del mateix registre inventat (DEMO_L), perquè quadrin amb la resta del panell.
 // Les estrelles de cada sessió es compten amb el que hi va passar: repàs = 2 per error après (els de «Repàs, boss i missions»), boss = 10 si el guanya,
 // combo i super pels tests gairebé perfectes, triple per les obertes bones. El triple i el super només surten als últims 6 dies (la 2.9.0 i la 2.10.0 són noves).
-// Els errors pendents són els de «Al núvol» (demoMon) de tots els nens amb PIN i estat desat.
+// Els errors pendents són els de «Al núvol» (demoMon) de tots els usuaris amb PIN i estat desat.
 async function demoFontsRepRpc(f,x){
  if(f==="bn_admin_fonts_dia"){const p=x.p_periode||"30d",des=diaMad(demoDesde(p)),k0=String(x.p_nom||"").trim().toLowerCase(),a0=x.p_assig||"",nou=Date.now()-6*864e5,ses=new Map(),millor={};
   DEMO_L.forEach(l=>{const d=l.detall||{},k=clauNen(l);let s=ses.get(l.sessio);if(!s){s={k,nom:l.nom,assig:l.assig,dia:diaMad(l.ts),f:{}};ses.set(l.sessio,s)}
@@ -6716,7 +6716,7 @@ async function demoRpc(f,extra){const x=extra||{},p=x.p_periode||PERIODE[DIES]||
   per(ls.filter(l=>l.event==="test"),l=>clauNen(l)+"|"+l.assig+"|"+l.detall.tema).forEach(g=>{const mx=Math.max(...g.map(l=>l.detall.pc));if(LA.encallat.grav>0&&g.length>=LA.encallat.vegades&&mx<APROVAT)al.push({tipus:"encallat",gravetat:LA.encallat.grav,nom:g[0].nom,assig:g[0].assig,text:`Ha suspès «${g[0].detall.titol}» ${g.length} vegades (millor nota ${mx} %)`})});
   per(ls.filter(l=>l.event==="test"),l=>clauNen(l)+"|"+l.assig).forEach(g=>{const sp=g.map(l=>avgR(l.detall.q.map(x=>+x.split(":")[2]))).filter(x=>x!=null&&x<LA.rapid.seg_max);if(LA.rapid.grav>0&&sp.length>=LA.rapid.tests_min)al.push({tipus:"rapid",gravetat:LA.rapid.grav,nom:g[0].nom,assig:g[0].assig,text:`Respon massa ràpid: menys de ${LA.rapid.seg_max} s per pregunta en ${sp.length} tests (potser endevina)`});
    const p=g.slice(-3).map(l=>l.detall.pc);if(LA.baixa.grav>0&&p.length===3&&p[2]<p[1]&&p[1]<p[0]&&p[2]<(LA.baixa.nota_max||APROVAT))al.push({tipus:"baixa",gravetat:LA.baixa.grav,nom:g[0].nom,assig:g[0].assig,text:`Les notes de test baixen: ${p.join(" → ")} %`})});
-  if(LA.pregunta.grav>0)per(demoResp(ls),x=>x.assig+"|"+x.qid).forEach(a=>{const n=new Set(a.map(x=>x.k)).size,fa=new Set(a.filter(x=>!x.ok).map(x=>x.k)).size;if(n>=LA.pregunta.nens_min&&fa*100>n*LA.pregunta.pct_error)al.push({tipus:"pregunta",gravetat:LA.pregunta.grav,nom:null,assig:a[0].assig,text:`La pregunta ${a[0].qid} la falla el ${Math.round(100*fa/n)} % dels nens (${fa} de ${n})`})});
+  if(LA.pregunta.grav>0)per(demoResp(ls),x=>x.assig+"|"+x.qid).forEach(a=>{const n=new Set(a.map(x=>x.k)).size,fa=new Set(a.filter(x=>!x.ok).map(x=>x.k)).size;if(n>=LA.pregunta.nens_min&&fa*100>n*LA.pregunta.pct_error)al.push({tipus:"pregunta",gravetat:LA.pregunta.grav,nom:null,assig:a[0].assig,text:`La pregunta ${a[0].qid} la falla el ${Math.round(100*fa/n)} % dels usuaris (${fa} de ${n})`})});
   if(LA.pendent.grav>0){const vists={};ls.filter(l=>l.detall&&l.detall.tema).forEach(l=>{(vists[l.assig]=vists[l.assig]||new Set()).add(l.detall.tema)});
    per(ls.filter(l=>l.detall&&l.detall.tema),l=>clauNen(l)+"|"+l.assig).forEach(g=>{const fets=new Set(g.map(l=>l.detall.tema)),tot=vists[g[0].assig]?vists[g[0].assig].size:0,pend=tot-fets.size;
     if(pend>=LA.pendent.temes_min)al.push({tipus:"pendent",gravetat:LA.pendent.grav,nom:g[0].nom,assig:g[0].assig,text:`Té ${pend} ${pend===1?"tema pendent":"temes pendents"} que altres companys ja han treballat`})})}

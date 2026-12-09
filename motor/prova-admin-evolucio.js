@@ -126,7 +126,7 @@ function respon(st, f, cos) {
     };
    });
    ok(JSON.stringify(dIni.labels) === JSON.stringify(["Àlex", "Berta", "Pau", "Roc"]), "tots 4 nens visibles sense filtre");
-   ok(dIni.res === "4 nens · 7 notes", `comptador inicial («${dIni.res}»)`);
+   ok(dIni.res === "4 usuaris · 7 notes", `comptador inicial («${dIni.res}»)`);
    ok(dIni.llindars.length === 2 && dIni.llindars[0].v === 50 && dIni.llindars[1].v === 70 && /70%/.test(dIni.llindars[1].t), "línies de llindar 50% i 70% configurades");
 
    await p.click('#gEvoBox [data-ef="bones"]');
@@ -134,7 +134,7 @@ function respon(st, f, cos) {
     const ch = window.__charts.filter(c => c.id === "gEvo").pop();
     return { labels: ch.cfg.data.datasets.map(d => d.label), res: document.querySelector("#gEvoBox .evo-res").textContent.trim(), destroyed: window.__destroyed };
    });
-   ok(JSON.stringify(dBones.labels) === JSON.stringify(["Àlex", "Berta"]) && dBones.res === "2 nens · 3 notes", `filtre Bones (≥ 70%): ${dBones.res}`);
+   ok(JSON.stringify(dBones.labels) === JSON.stringify(["Àlex", "Berta"]) && dBones.res === "2 usuaris · 3 notes", `filtre Bones (≥ 70%): ${dBones.res}`);
    ok(dBones.destroyed >= 1, "destrueix la instància Chart anterior en filtrar");
 
    await p.click('#gEvoBox [data-ef="fluixes"]');
