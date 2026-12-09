@@ -917,14 +917,18 @@
     return enabled;
   }
 
+  const LAB_SVG = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex:none"><path d="M14 2v6a2 2 0 0 0 .245.96l5.51 10.08A2 2 0 0 1 18 22H6a2 2 0 0 1-1.755-2.96l5.51-10.08A2 2 0 0 0 10 8V2"/><path d="M6.453 15h11.094"/><path d="M8.5 2h7"/></svg>';
+  function netLabTxt(t) { return String(t || '').replace(/^🧪\s*/, ''); }
+
   function cartaInici() {
     if (!CFG || !enabled) return '';
     const st = readState();
+    const icHtml = (!CFG.icona || CFG.icona === '🧪') ? LAB_SVG : escHtml(CFG.icona);
     return (
       '<button type="button" class="bn-vis-card" id="bnVisualBtn" onclick="BonaNotaVisuals.obre()" aria-haspopup="dialog">' +
-      '<span class="bn-vis-ic" aria-hidden="true">' + escHtml(CFG.icona) + '</span>' +
+      '<span class="bn-vis-ic" aria-hidden="true">' + icHtml + '</span>' +
       '<span class="bn-vis-txt">' +
-      '<b>' + escHtml(CFG.titol) + '</b>' +
+      '<b>' + escHtml(netLabTxt(CFG.titol)) + '</b>' +
       '<small>' + escHtml(CFG.subtitol) + '</small>' +
       '</span>' +
       '<span id="bnVisualBadge" class="bn-vis-badge' + (st.completed ? ' fet' : '') + '">' +
@@ -959,8 +963,9 @@
     const bar = document.createElement('div');
     bar.className = 'bn-vis-joc-bar';
     bar.innerHTML =
-      '<button type="button" class="bn-vis-joc-btn" onclick="BonaNotaVisuals.obre(' + n + ')" aria-haspopup="dialog">' +
-      escHtml(CFG.botoJoc || '🧪 Obre laboratori visual') +
+      '<button type="button" class="bn-vis-joc-btn" onclick="BonaNotaVisuals.obre(' + n + ')" aria-haspopup="dialog" style="display:inline-flex;align-items:center;gap:8px">' +
+      LAB_SVG.replace('width="22" height="22"', 'width="16" height="16"') +
+      escHtml(netLabTxt(CFG.botoJoc || 'Obre laboratori visual')) +
       '</button>';
     target.prepend(bar);
   }

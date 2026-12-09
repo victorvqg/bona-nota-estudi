@@ -53,6 +53,12 @@ print("✓ admin, sprites i xat generats des de mons.json")
 
 # 3) targetes (dels més nous als més antics, al revés de mons.json)
 e = lambda t: html.escape(str(t), quote=False).replace('"', '&quot;')
+_IC = {
+    "book": '<svg class="ui-ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></svg>',
+    "game": '<svg class="ui-ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="6" x2="10" y1="11" y2="11"/><line x1="8" x2="8" y1="9" y2="13"/><line x1="15" x2="15.01" y1="12" y2="12"/><line x1="18" x2="18.01" y1="10" y2="10"/><path d="M17.32 5H6.68a4 4 0 0 0-3.978 3.59c-.006.052-.01.101-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258-.007-.05-.011-.1-.017-.151A4 4 0 0 0 17.32 5z"/></svg>',
+    "exam": '<svg class="ui-ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/></svg>',
+    "lab": '<svg class="ui-ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2v6a2 2 0 0 0 .245.96l5.51 10.08A2 2 0 0 1 18 22H6a2 2 0 0 1-1.755-2.96l5.51-10.08A2 2 0 0 0 10 8V2"/><path d="M6.453 15h11.094"/><path d="M8.5 2h7"/></svg>',
+}
 targetes = []
 for m in reversed(mons):
     i = info[str(d / "dades" / f"{m['dades']}.js")]
@@ -64,8 +70,8 @@ for m in reversed(mons):
     lab_n = lab["total"] if isinstance(lab, dict) else (lab or 0)
     lab_w = lab["world"] if isinstance(lab, dict) else i["id"]
     lab_attrs = f' data-lab-world="{e(lab_w)}" data-lab-total="{lab_n}"' if lab_n else ""
-    lab_pill = '<span class="lab-pill">🧪 LAB · +10 ⭐</span>' if lab_n else ""
-    lab_xip = f'<span class="xip-lab">🧪 Lab 0/{lab_n}</span>' if lab_n else ""
+    lab_pill = f'<span class="lab-pill">{_IC["lab"]} LAB · +10 ⭐</span>' if lab_n else ""
+    lab_xip = f'<span class="xip-lab">{_IC["lab"]} Lab 0/{lab_n}</span>' if lab_n else ""
     trim = int(m.get("trimestre") or 1)
     targetes.append(f''' <a class="as" href="{e(m['carpeta'])}/" data-clau="{e(i['clau'])}" data-id="{e(i['id'])}" data-ic="{e(m['ic'])}" data-temes="{i['n']}" data-trimestre="{trim}" data-materia="{e(m['materia'])}"{lab_attrs} style="--c1:{c1};--c2:{c2};--c3:{c3}">
   <div class="portada"><span class="tag">MÓN {e(m['mon'])}</span>{lab_pill}<span class="ic">{dibuix}</span></div>
@@ -73,7 +79,7 @@ for m in reversed(mons):
    <small class="mat">{e(m['materia'])}</small>
    <h2>{e(m['titol'])}</h2>
    <p>{e(m['desc'])}</p>
-   <div class="xips"><span>📖 {i['n']} {'fichas' if es else 'fitxes'}</span><span>🎮 {i['j']} {'juegos' if es else 'jocs'}</span><span>📝 Examen</span>{lab_xip}</div>
+   <div class="xips"><span>{_IC["book"]} {i['n']} {'fichas' if es else 'fitxes'}</span><span>{_IC["game"]} {i['j']} {'juegos' if es else 'jocs'}</span><span>{_IC["exam"]} Examen</span>{lab_xip}</div>
    <div class="avisos-mon" hidden></div>
    <div class="prog"><div class="barra"><i></i></div><small><span class="pt"></span><span class="pc"></span></small></div>
    <div class="juga"><span>JUGA ▶</span></div>
