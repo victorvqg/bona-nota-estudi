@@ -163,7 +163,7 @@ function respon(st, f, cos) {
   ok(g && g.ds.length === 4 && new Set(g.ds.map(d => d.color)).size === 4, "4 sèries, cada una d'un color");
   const K = await kpis("#tCom"), kf = f => K.find(k => k.font === f) || {};
   ok(kf("combo").v === "6" && kf("triple").v === "3" && kf("super").v === "5" && kf("repas").v === "6", "xifres del període: combo 6, triple 3, super 5, repàs 6");
-  ok(kf("combo").s === "3 nens · 2 dies" && kf("triple").s === "1 nen · 1 dia", "amb quants nens i quants dies: «3 nens · 2 dies», «1 nen · 1 dia»");
+  ok(kf("combo").s === "3 usuaris · 2 dies" && kf("triple").s === "1 usuari · 1 dia", "amb quants usuaris i quants dies: «3 usuaris · 2 dies», «1 usuari · 1 dia»");
   const tot = K.find(k => k.t === "Totes les fonts");
   ok(tot && tot.v === "53" && tot.s === "38 % de combos i repàs", "totes les fonts: 53 (38 % de combos i repàs)");
   // la resta de fonts, plegada: s'obre i dibuixa el seu gràfic

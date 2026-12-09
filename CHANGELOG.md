@@ -5,6 +5,11 @@ Com es numeren i com es puja una versió: apartat «Versions» del [README](READ
 
 Les versions fins a la 2.3.0 es van numerar després de publicar-les, a partir de l'historial de commits.
 
+## 3.6.3 · 2026-12-09
+
+### Canviat
+- **Renomenat «Nens» → «Usuaris» a tot el tauler `/admin/` i a la comparativa de `Com vaig`:** menú lateral i barra mòbil (*Usuaris*), títols, KPIs, filtres, taules i textos visibles (mantenint els enllaços `?v=nens` i les RPCs internes 100 % compatibles).
+
 ## 3.6.2 · 2026-12-09
 
 ### Eliminat

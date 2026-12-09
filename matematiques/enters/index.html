@@ -22,7 +22,7 @@ window.BN_ACT={arrel:"../../"};
 // En tornar a l'app després de més de 10 minuts amagada: a la portada recarrega sola; dins d'un món, com que el nen pot
 // estar a mig test, només surt un avís amb un botó per actualitzar quan vulgui.
 (function(){
- const C=window.BN_ACT||{},ARREL=C.arrel||"./",VER="23b8e0e384",KR="bn_act_recarrega",DEU=6e5;
+ const C=window.BN_ACT||{},ARREL=C.arrel||"./",VER="eb69aa3bd7",KR="bn_act_recarrega",DEU=6e5;
  if(location.protocol==="file:"||VER.indexOf("__")===0||!window.fetch)return;
  let fet=0,amagat=0;
  const quan=f=>document.body?f():document.addEventListener("DOMContentLoaded",f);
@@ -1021,7 +1021,7 @@ body.suau svg .fgL{animation:none!important;stroke-dashoffset:0}
 </header>
 <div id="avisNitWrap" class="avis-global-wrap"></div>
 <main id="app"></main>
-<div class="peu-pag"><a id="lkSugMon" href="../../suggeriments/?tipus=error" style="color:var(--gris);text-decoration:none;font-weight:700;font-size:12.5px;margin-right:10px">🐛 Has trobat un error?</a><small class="bn-versio">versió 3.6.2</small></div>
+<div class="peu-pag"><a id="lkSugMon" href="../../suggeriments/?tipus=error" style="color:var(--gris);text-decoration:none;font-weight:700;font-size:12.5px;margin-right:10px">🐛 Has trobat un error?</a><small class="bn-versio">versió 3.6.3</small></div>
 
 <script src="../../sprites.js?v=4a318b95"></script>
 <script src="../../assets/bonanota-visuals.js?v=90c6862f"></script>
@@ -1489,7 +1489,7 @@ const marcaDif=q=>difDe(q)===3?`<span class="dif" title="Pregunta difícil: comp
 function ratxaHtml(){const n=COMBO%5;return `<span class="ratxa" aria-label="Combo ×${COMBO}">${COMBO>=1?`🔥 ×${COMBO} `:""}${[0,1,2,3,4].map(i=>`<i class="${i<n?"on":""}"></i>`).join("")}</span>`}
 const FONTS=[["temes","📖","Tests dels temes"],["jocs","🎮","Jocs"],["examen","🏆","Examen sorpresa"],["obertes","✍️","Preguntes obertes"],["triple","✍️","Triple combo (obertes)"],["super","⚡","Super combo (difícils)"],["combo","🔥","Combos (ratxes)"],["record","🏅","Rècords millorats"],["repas","🔁","Repàs dels errors"],["missio","🎯","Missions del dia"],["boss","👾","Boss del món"]];
 // el resum d'estrelles només surt quan toques el comptador de dalt a la dreta
-// ---- «Com vas»: ràpid i bé? + comparativa anònima amb els altres nens (cap nom) ----
+// ---- «Com vas»: ràpid i bé? + comparativa anònima amb els altres usuaris (cap nom) ----
 let COMP=null,COMPT=0;
 function elMeu(){const g=resumGlobal(),min=S.temps/60;return {punts:S.punts,encert:g.encert,ritme:min>=2?Math.round(S.punts*10/min):null}}
 function carregaComp(cb){if(MODE_TAST||/^file:/.test(location.protocol)){cb&&cb();return}if(COMP&&Date.now()-COMPT<120000){cb&&cb();return}
@@ -1498,7 +1498,7 @@ function carregaComp(cb){if(MODE_TAST||/^file:/.test(location.protocol)){cb&&cb(
 function veredicte(){const m=elMeu();if(m.encert===null)return {ic:"🚀",t:"Encara no has fet cap test",s:"Fes-ne un i et diré si vas ràpid i bé."};
  const alt=(COMP||[]).slice(),ij=alt.findIndex(r=>r.punts===m.punts);if(ij>=0)alt.splice(ij,1);
  const altres=alt.filter(r=>r.temps_s>=120).map(r=>Math.round(r.punts*10/(r.temps_s/60)));
- // ràpid = més ràpid que almenys la meitat dels altres nens (si n'hi ha 2 o més); si no, 6 ⭐ cada 10 min
+ // ràpid = més ràpid que almenys la meitat dels altres usuaris (si n'hi ha 2 o més); si no, 6 ⭐ cada 10 min
  const be=m.encert>=70,rap=m.ritme!==null&&(altres.length>=2?altres.filter(x=>x<m.ritme).length*2>=altres.length:m.ritme>=6);
  if(m.ritme===null)return be?{ic:"🎯",t:"Vas bé!",s:`Encertes el ${m.encert}%. Estudia una mica més i et diré si també vas ràpid.`}:{ic:"📚",t:"Cal repassar",s:`Encertes el ${m.encert}%. Llegeix bé les fitxes abans dels tests.`};
  if(be&&rap)return {ic:"🚀",t:"Vas ràpid i bé!",s:`Encertes el ${m.encert}% i guanyes ${m.ritme} ⭐ cada 10 minuts. Crack!`};
@@ -1514,12 +1514,12 @@ function cartaComVas(){const v=veredicte(),m=elMeu();
   const enc=altres.filter(r=>r.encert!==null).map(r=>r.encert),rit=altres.filter(r=>r.temps_s>=120).map(r=>Math.round(r.punts*10/(r.temps_s/60)));
   const pe=pct(enc,m.encert),pr=pct(rit,m.ritme);
   const punts=(vals,mv,fmt)=>{const all=[...vals.map(v=>[v,0]),[mv,1]].filter(x=>x[0]!==null),mx=Math.max(1,...all.map(x=>x[0]));return `<div class="cv-pista">${all.map(([v,jo])=>`<i class="${jo?"jo":""}" style="left:${Math.round(v*96/mx)}%" title="${jo?"Tu":""}"></i>`).join("")}</div>`};
-  h+=`<div class="cv-comp"><p class="prog" style="margin:10px 0 4px">Comparat amb els altres ${n-1} nens que fan ${ASSIG.nom} (sense noms):</p>
+  h+=`<div class="cv-comp"><p class="prog" style="margin:10px 0 4px">Comparat amb els altres ${n-1} usuaris que fan ${ASSIG.nom} (sense noms):</p>
   <div class="cv-fila"><span>${med} Estrelles</span><b>${pos}r de ${n}</b>${punts(altres.map(r=>r.punts),m.punts)}</div>
   ${pe!==null?`<div class="cv-fila"><span>🎯 Encert</span><b>millor que el ${pe}%</b>${punts(enc,m.encert)}</div>`:""}
   ${pr!==null?`<div class="cv-fila"><span>⚡ Rapidesa</span><b>més ràpid que el ${pr}%</b>${punts(rit,m.ritme)}</div>`:""}
-  <p class="prog" style="margin:6px 0 0;font-size:12.5px">🟡 ets tu · ⚪ els altres nens (ningú veu el nom de ningú)</p></div>`}
- else if(!/^file:/.test(location.protocol))h+=`<p class="prog" style="margin:8px 0 0">${COMP===null?"La comparativa amb els altres nens encara no està activada.":"Encara no hi ha prou nens per comparar-te. Aviat!"}</p>`;
+  <p class="prog" style="margin:6px 0 0;font-size:12.5px">🟡 ets tu · ⚪ els altres usuaris (ningú veu el nom de ningú)</p></div>`}
+ else if(!/^file:/.test(location.protocol))h+=`<p class="prog" style="margin:8px 0 0">${COMP===null?"La comparativa amb els altres usuaris encara no està activada.":"Encara no hi ha prou nens per comparar-te. Aviat!"}</p>`;
  return h+`</div>`}
 function tancaEstrelles(){const d=document.getElementById("popEst"),bt=document.getElementById("punts");if(d)d.remove();if(bt)bt.setAttribute("aria-expanded","false")}
 function obreEstrelles(e){if(e)e.stopPropagation();if(MODE_TAST){convidaPin("En el mode tast anònim no es compten estrelles ni rànquing.");return}const bt=document.getElementById("punts");let d=document.getElementById("popEst");if(d){tancaEstrelles();return}

@@ -87,7 +87,7 @@ function respon(st, f) {
    const { ctx, p, errors } = await obre("/admin/");
    await p.waitForSelector("#tAlertes table", { state: "attached" });
    const menu = await p.$$eval("#nav .nav-b", b => b.map(x => x.textContent.trim()).join(" · "));
-   ok(menu === "Inici · Control ràpid · Nens · Mons · Activitat · Rànquing · Xat · Bústia · Còpies", `menú: ${menu}`);
+   ok(menu === "Inici · Control ràpid · Usuaris · Mons · Activitat · Rànquing · Xat · Bústia · Còpies", `menú: ${menu}`);
    const ordre = await p.$$eval("#contingut .graella > section, #contingut .graella > div", s => s.map(x => x.id).filter(Boolean));
    ok(ordre.indexOf("alertes") > -1 && !ordre.includes("control"), `Alertes a Inici i Control ràpid fora d'Inici (${ordre.join(", ")})`);
    await p.click('#nav [data-v="control"]');
