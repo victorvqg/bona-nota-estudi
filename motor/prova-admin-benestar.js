@@ -169,7 +169,7 @@ function respon(st, f, cos) {
   ok(td.includes("per la data de l'examen") && (await p.$eval('#tBen .bs-mon[data-a="divisibilitat"] input[type=date]', i => i.value)) === D(3), "Mates: la data d'examen a la casella i la vigília per la data");
   ok(!!(await mon("biogeo")) && !!(await mon("catala")) && (await txt('#tBen .bs-mon[data-a="biogeo"]')).includes("Sense activitat en aquest període") && !(await p.$eval('#tBen .bs-mon[data-a="biogeo"] input[type=date]', i => i.disabled)), "els mons sense activitat al període també hi són, per posar-los la data");
   await p.click('#tBen [data-obre-nen="pau"]'); await p.waitForSelector(".perfil h2");
-  ok((await txt("#titol")) === "Fitxa del nen" && (await txt(".perfil h2")) === "Pau", "el nom obre la fitxa del nen");
+  ok((await txt("#titol")) === "Fitxa de l'usuari" && (await txt(".perfil h2")) === "Pau", "el nom obre la fitxa de l'usuari");
   await p.click('#nav [data-v="nens"]'); await p.click('[data-vtab="benestar"]'); await llest();
   ok(crides.filter(x => x.f === "bn_admin_benestar").length === 1, "tornar a Benestar no torna a cridar (en memòria fins a tornar a carregar)");
   // filtre d'assignatura: només aquell món i els seus senyals (i els generals), sense cap crida nova
