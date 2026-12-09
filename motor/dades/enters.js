@@ -1,7 +1,7 @@
 const ASSIG={
  id:"enters",
  nom:"Matemàtiques", tema:"Tema 3: Els nombres enters", curs:"1r ESO", ic:"🌡️",
- color:["#0c4a6e","#2563eb","#38bdf8"],
+ color:["#1e3a8a","#1d4ed8","#38bdf8"],
  peu:"Bona Nota · Matemàtiques 1r ESO · Tema 3: Els nombres enters",
  visual:{
   world:"enters",

@@ -1,7 +1,7 @@
 const ASSIG={
  id:"angles",
  nom:"Anglès", tema:"Tema 2: That's Entertainment", curs:"1r ESO", ic:"🎬",
- color:["#831843","#db2777","#fbbf24"],
+ color:["#3b0764","#7e22ce","#e879f9"],
  peu:"Bona Nota · Anglès 1r ESO · Tema 2: That's Entertainment",
  veuFrases:"en-GB",   // el botó Escolta de les frases amb buits llegeix en anglès
  veuContingut:"en-GB", // veu bilingüe: a fitxes, targetes, tests i obertes, el que és en anglès sona en anglès i la resta en català

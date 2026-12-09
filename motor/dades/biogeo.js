@@ -1,7 +1,7 @@
 const ASSIG={
  id:"biogeo",
  nom:"Biologia i Geologia", tema:"Bloc 1: Univers, Terra i cèl·lula", curs:"1r ESO", ic:"🔭",
- color:["#1e3a8a","#2563eb","#0ea5e9"],
+ color:["#064e3b","#047857","#34d399"],
  peu:"Bona Nota · Apunts de Biologia i Geologia: la ciència i l'Univers · la Terra i la cèl·lula",
  blocs:[{titol:"🔭 La ciència i l'Univers",n:7},{titol:"🌍 La Terra i la cèl·lula",n:4}],
  jocs:[

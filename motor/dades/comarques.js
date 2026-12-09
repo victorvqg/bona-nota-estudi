@@ -6,7 +6,7 @@ const DEMNOM={B:"Barcelona",G:"Girona",L:"Lleida",T:"Tarragona"};
 
 const ASSIG={
  id:"comarques", destacat:"mapa43", nom:"Socials", tema:"Les comarques de Catalunya", curs:"1r ESO", ic:"🗺️",
- color:["#7c2d12","#c2410c","#f59e0b"],
+ color:["#78350f","#b45309","#fbbf24"],
  peu:"Bona Nota · Material «Les comarques de Catalunya i les seves capitals» (resum, esquema, examen i guia oral)",
  blocs:[{titol:"🧩 Què és una comarca",n:2},{titol:"📍 Les quatre demarcacions",n:4},{titol:"🧠 Trucs per no fallar",n:1}],
  jocs:[

@@ -4,7 +4,7 @@ const ASSIG={
  id:"historias",
  llengua:"es",
  nom:"Lengua Castellana", tema:"U4 · Contar historias", curs:"1.º ESO", ic:"💬",
- color:["#064e3b","#047857","#fbbf24"],
+ color:["#881337","#be123c","#fb7185"],
  peu:"Bona Nota · Lengua Castellana 1.º ESO · U4 · Contar historias: el cómic, la narración, el narrador, el adjetivo, la sinonimia y el uso de la v",
  blocs:[
   {titol:"💬 El cómic",n:2},

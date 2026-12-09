@@ -3,7 +3,7 @@ const ASSIG={
  nom:"Matemàtiques", tema:"Tema 2: Divisibilitat", curs:"1r ESO", ic:"🔢",
  foto:false,               // 📷 correcció de la foto del quadern arxivada (posa true quan ANTHROPIC_API_KEY estigui configurada a bn-corregeix)
  repasExtra:"rp-barreja",  // en acabar el repàs dels errors, botó per fer el repàs barrejat
- color:["#134e4a","#0d9488","#84cc16"],
+ color:["#1e3a8a","#1d4ed8","#38bdf8"],
  peu:"Bona Nota · Apunts de Matemàtiques · Tema 2: Divisibilitat (múltiples, divisors, criteris, primers, factors, MCM i MCD)",
  blocs:[{titol:"➗ Divisibilitat i criteris",n:3},{titol:"🧩 Primers i factors",n:2},{titol:"🤝 MCM, MCD i problemes",n:3}],
  jocs:[
