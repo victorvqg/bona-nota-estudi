@@ -5,6 +5,13 @@ Com es numeren i com es puja una versió: apartat «Versions» del [README](READ
 
 Les versions fins a la 2.3.0 es van numerar després de publicar-les, a partir de l'historial de commits.
 
+## 3.6.1 · 2026-12-09
+
+### Canviat
+- **Pantalla d'Exàmens més neta (`motor/plantilla-estudi-interactiu.html`, `motor/eines/ui-es.js`):**
+  - Eliminat el botó redundant `PDF entregat` de les targetes de Versió A/B (queden només *Comença* i *En blanc (A4)*).
+  - Afegida icona SVG vermella de **PDF** al desplegable *«Els meus exàmens entregats»* i als seus botons de descàrrega, i completades les traduccions al castellà (*En blanco (A4)*, *Último intento*, *Mis exámenes entregados*).
+
 ## 3.6.0 · 2026-12-09
 
 ### Afegit

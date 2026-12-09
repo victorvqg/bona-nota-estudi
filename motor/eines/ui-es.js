@@ -67,7 +67,7 @@ const UIES=[
  ["Mode Examen Real · 50 min · 10 punts","Modo Examen Real · 50 min · 10 puntos"],["Examen real","Examen real"],["Examen de la unitat","Examen de la unidad"],
  [/(\d+) versions \(A\/B\) · 50 min · 10 punts · imprimible A4 i diagnòstic A–E/g,"$1 versiones (A/B) · 50 min · 10 puntos · imprimible A4 y diagnóstico A–E"],
  ["Preparat","Listo"],[/^(\d+) fets$/g,"$1 hechos"],[/^Versió ([AB])$/g,"Versión $1"],["No fet","Sin hacer"],["Entregat · pendent de correcció","Entregado · pendiente de corrección"],[/Última nota: /g,"Última nota: "],
- [/^Comença \((\d+) min\) ▶$/g,"Empezar ($1 min) ▶"],["🖨️ Imprimeix A4","🖨️ Imprimir A4"],["📊 Veure informe i reforç","📊 Ver informe y refuerzo"],
+ [/^Comença \((\d+) min\) ▶$/g,"Empezar ($1 min) ▶"],["🖨️ Imprimeix A4","🖨️ Imprimir A4"],["🖨️ En blanc (A4)","🖨️ En blanco (A4)"],["Últim intent:","Último intento:"],["Els meus exàmens entregats","Mis exámenes entregados"],["Predicció:","Predicción:"],["Temps:","Tiempo:"],["📊 Veure informe i reforç","📊 Ver informe y refuerzo"],
  [/🗺️ Mapa de l'examen \+ Semàfor \((\d+)\/(\d+) dominats\)/g,"🗺️ Mapa del examen + Semáforo ($1/$2 dominados)"],["Prova sense mirar:","Prueba sin mirar:"],
  ["Ho sé","Lo sé"],["Dubto","Dudo"],[/🔀 Parelles que es confonen \((\d+)\)/g,"🔀 Parejas que se confunden ($1)"],
  [/🎯 Com es contesta per treure nota màxima \((\d+)\)/g,"🎯 Cómo se contesta para sacar nota máxima ($1)"],

@@ -22,7 +22,7 @@ window.BN_ACT={arrel:"../../"};
 // En tornar a l'app després de més de 10 minuts amagada: a la portada recarrega sola; dins d'un món, com que el nen pot
 // estar a mig test, només surt un avís amb un botó per actualitzar quan vulgui.
 (function(){
- const C=window.BN_ACT||{},ARREL=C.arrel||"./",VER="7eda617aff",KR="bn_act_recarrega",DEU=6e5;
+ const C=window.BN_ACT||{},ARREL=C.arrel||"./",VER="51b139817d",KR="bn_act_recarrega",DEU=6e5;
  if(location.protocol==="file:"||VER.indexOf("__")===0||!window.fetch)return;
  let fet=0,amagat=0;
  const quan=f=>document.body?f():document.addEventListener("DOMContentLoaded",f);
@@ -1021,7 +1021,7 @@ body.suau svg .fgL{animation:none!important;stroke-dashoffset:0}
 </header>
 <div id="avisNitWrap" class="avis-global-wrap"></div>
 <main id="app"></main>
-<div class="peu-pag"><a id="lkSugMon" href="../../suggeriments/?tipus=error" style="color:var(--gris);text-decoration:none;font-weight:700;font-size:12.5px;margin-right:10px">🐛 Has trobat un error?</a><small class="bn-versio">versión 3.6.0</small></div>
+<div class="peu-pag"><a id="lkSugMon" href="../../suggeriments/?tipus=error" style="color:var(--gris);text-decoration:none;font-weight:700;font-size:12.5px;margin-right:10px">🐛 Has trobat un error?</a><small class="bn-versio">versión 3.6.1</small></div>
 
 <script src="../../sprites.js?v=4a318b95"></script>
 <script>
@@ -1773,7 +1773,7 @@ const UIES=[
  ["Mode Examen Real · 50 min · 10 punts","Modo Examen Real · 50 min · 10 puntos"],["Examen real","Examen real"],["Examen de la unitat","Examen de la unidad"],
  [/(\d+) versions \(A\/B\) · 50 min · 10 punts · imprimible A4 i diagnòstic A–E/g,"$1 versiones (A/B) · 50 min · 10 puntos · imprimible A4 y diagnóstico A–E"],
  ["Preparat","Listo"],[/^(\d+) fets$/g,"$1 hechos"],[/^Versió ([AB])$/g,"Versión $1"],["No fet","Sin hacer"],["Entregat · pendent de correcció","Entregado · pendiente de corrección"],[/Última nota: /g,"Última nota: "],
- [/^Comença \((\d+) min\) ▶$/g,"Empezar ($1 min) ▶"],["🖨️ Imprimeix A4","🖨️ Imprimir A4"],["📊 Veure informe i reforç","📊 Ver informe y refuerzo"],
+ [/^Comença \((\d+) min\) ▶$/g,"Empezar ($1 min) ▶"],["🖨️ Imprimeix A4","🖨️ Imprimir A4"],["🖨️ En blanc (A4)","🖨️ En blanco (A4)"],["Últim intent:","Último intento:"],["Els meus exàmens entregats","Mis exámenes entregados"],["Predicció:","Predicción:"],["Temps:","Tiempo:"],["📊 Veure informe i reforç","📊 Ver informe y refuerzo"],
  [/🗺️ Mapa de l'examen \+ Semàfor \((\d+)\/(\d+) dominats\)/g,"🗺️ Mapa del examen + Semáforo ($1/$2 dominados)"],["Prova sense mirar:","Prueba sin mirar:"],
  ["Ho sé","Lo sé"],["Dubto","Dudo"],[/🔀 Parelles que es confonen \((\d+)\)/g,"🔀 Parejas que se confunden ($1)"],
  [/🎯 Com es contesta per treure nota màxima \((\d+)\)/g,"🎯 Cómo se contesta para sacar nota máxima ($1)"],
@@ -2470,14 +2470,14 @@ function pintaExamen(obreMapa){
  const vs=EXAMENS.versions||[],mp=EXAMENS.mapaExamen||[],par=EXAMENS.parellesConfusio||[],ct=EXAMENS.comEsContesta||[],sem=S.semafor||{};
  const intents=Array.isArray(S.examensV2)?S.examensV2:[];
  let h=`<div class="ex-cap"><h2>${ICO.examen} ${EXAMENS.unitat||"Examen de la unitat"}</h2><span class="ex-badge">Mode Examen Real · 50 min · 10 punts</span></div>`;
+ const icoPdf=`<svg class="ico-pdf" width="20" height="22" viewBox="0 0 24 26" fill="none" aria-hidden="true" style="vertical-align:-4px;margin-right:6px;flex:none"><path d="M4 2h10l6 6v15a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2Z" fill="#fff" stroke="#dc2626" stroke-width="1.8"/><path d="M14 2v6h6" stroke="#dc2626" stroke-width="1.8" stroke-linejoin="round"/><rect x="3" y="13" width="18" height="8.5" rx="2" fill="#dc2626"/><text x="12" y="19.3" text-anchor="middle" fill="#fff" font-size="6.8" font-weight="900" font-family="system-ui,sans-serif">PDF</text></svg>`;
  h+=`<div class="ex-grid">${vs.map(v=>{
-  const ulIdx=intents.map((x,i)=>x.examen_id===v.id?i:-1).filter(i=>i>=0).pop();
-  const ul=ulIdx!=null?intents[ulIdx]:null;
+  const ul=[...intents].reverse().find(x=>x.examen_id===v.id);
   const est=ul?(ul.d?`Últim intent: ${ul.d}`:"Entregat"):"No fet";
-  return `<div class="ex-card"><div class="ex-card-cap"><span class="ex-ver">Versió ${v.versio||"A"}</span><span class="ex-meta">${v.duradaMin||50} min · ${v.puntuacioTotal||10} p. · ${est}</span></div><h3>${v.titol||`Examen · Versió ${v.versio||"A"}`}</h3><p>${v.avís||"Sense apunts. Contesta totes les parts de cada pregunta i revisa el checklist abans d'entregar."}</p><div class="ex-acc"><button class="btn" type="button" onclick="obreExamenV2('${v.id}','real')">Comença (${v.duradaMin||50} min) ▶</button><button class="btn sec" type="button" onclick="obreExamenV2('${v.id}','print')">🖨️ En blanc (A4)</button>${ul?`<button class="btn sec" type="button" onclick="BonaNotaExamens.imprimeix('${v.id}',true,${ulIdx})">📄 PDF entregat</button>`:""}</div></div>`;
+  return `<div class="ex-card"><div class="ex-card-cap"><span class="ex-ver">Versió ${v.versio||"A"}</span><span class="ex-meta">${v.duradaMin||50} min · ${v.puntuacioTotal||10} p. · ${est}</span></div><h3>${v.titol||`Examen · Versió ${v.versio||"A"}`}</h3><p>${v.avís||"Sense apunts. Contesta totes les parts de cada pregunta i revisa el checklist abans d'entregar."}</p><div class="ex-acc"><button class="btn" type="button" onclick="obreExamenV2('${v.id}','real')">Comença (${v.duradaMin||50} min) ▶</button><button class="btn sec" type="button" onclick="obreExamenV2('${v.id}','print')">🖨️ En blanc (A4)</button></div></div>`;
  }).join("")}</div>`;
  if(intents.length){
-  h+=`<details class="ex-det"><summary><span>📄 Els meus exàmens entregats (${intents.length})</span></summary><div class="ex-mapa">${intents.map((x,i)=>`<div class="ex-mp-row"><div class="ex-mp-txt"><b>Versió ${x.versio||"A"} · ${x.d||"—"}</b><small>Predicció: ${x.prediccio!=null?x.prediccio+"/10":"—"}${x.durada_s?` · Temps: ${Math.floor(x.durada_s/60)} min`:""}</small></div><button class="btn sec" type="button" onclick="BonaNotaExamens.imprimeix('${x.examen_id}',true,${i})">📄 PDF</button></div>`).reverse().join("")}</div></details>`;
+  h+=`<details class="ex-det"><summary><span style="display:inline-flex;align-items:center">${icoPdf}Els meus exàmens entregats (${intents.length})</span></summary><div class="ex-mapa">${intents.map((x,i)=>`<div class="ex-mp-row"><div class="ex-mp-txt"><b>Versió ${x.versio||"A"} · ${x.d||"—"}</b><small>Predicció: ${x.prediccio!=null?x.prediccio+"/10":"—"}${x.durada_s?` · Temps: ${Math.floor(x.durada_s/60)} min`:""}</small></div><button class="btn sec" type="button" onclick="BonaNotaExamens.imprimeix('${x.examen_id}',true,${i})" style="display:inline-flex;align-items:center">${icoPdf}PDF</button></div>`).reverse().join("")}</div></details>`;
  }
  if(mp.length){
   const fetsSem=mp.filter(x=>sem[x.id]==="ok").length;
