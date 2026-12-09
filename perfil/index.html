@@ -22,7 +22,7 @@ window.BN_ACT={arrel:"../",tornaAuto:true};
 // En tornar a l'app després de més de 10 minuts amagada: a la portada recarrega sola; dins d'un món, com que el nen pot
 // estar a mig test, només surt un avís amb un botó per actualitzar quan vulgui.
 (function(){
- const C=window.BN_ACT||{},ARREL=C.arrel||"./",VER="545eb37aaf",KR="bn_act_recarrega",DEU=6e5;
+ const C=window.BN_ACT||{},ARREL=C.arrel||"./",VER="bb8257a40c",KR="bn_act_recarrega",DEU=6e5;
  if(location.protocol==="file:"||VER.indexOf("__")===0||!window.fetch)return;
  let fet=0,amagat=0;
  const quan=f=>document.body?f():document.addEventListener("DOMContentLoaded",f);
@@ -59,6 +59,7 @@ window.BN_ACT={arrel:"../",tornaAuto:true};
 })();
 /* ACTUALITZA:fi */
 </script>
+<script>(function(){try{var j=(localStorage.getItem('bn_jugador')||'').trim(),t=sessionStorage.getItem('bn_tast')==='1'||/[?&]tast\b/.test(location.search);if(!j||t)document.documentElement.classList.add('bn-sense-sessio')}catch(e){}})()</script>
 <link rel="preload" href="../assets/fonts/nunito-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../assets/fonts/press-start-2p-latin.woff2" as="font" type="font/woff2" crossorigin>
 <style>
@@ -80,6 +81,8 @@ a{-webkit-tap-highlight-color:transparent}
 .salta{position:fixed;top:-60px;left:14px;z-index:200;background:var(--groc);color:#1e1b4b;font-weight:900;font-size:15px;padding:10px 18px;border-radius:12px;text-decoration:none;box-shadow:0 4px 0 var(--vermell);transition:transform .15s}
 .salta:focus{transform:translateY(74px)}
 .spr{display:inline-block;width:1.15em;height:auto;vertical-align:-.2em;shape-rendering:crispEdges;image-rendering:pixelated}
+[hidden]{display:none!important}
+html.bn-sense-sessio #app{display:none!important}
 .amagat-f{display:none!important}
 .fora-vista,.fora-vista *,.fora-vista::before,.fora-vista::after{animation-play-state:paused!important}
 
