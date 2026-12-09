@@ -22,7 +22,7 @@ window.BN_ACT={arrel:"../../"};
 // En tornar a l'app després de més de 10 minuts amagada: a la portada recarrega sola; dins d'un món, com que el nen pot
 // estar a mig test, només surt un avís amb un botó per actualitzar quan vulgui.
 (function(){
- const C=window.BN_ACT||{},ARREL=C.arrel||"./",VER="bb8257a40c",KR="bn_act_recarrega",DEU=6e5;
+ const C=window.BN_ACT||{},ARREL=C.arrel||"./",VER="2297d1357a",KR="bn_act_recarrega",DEU=6e5;
  if(location.protocol==="file:"||VER.indexOf("__")===0||!window.fetch)return;
  let fet=0,amagat=0;
  const quan=f=>document.body?f():document.addEventListener("DOMContentLoaded",f);
@@ -205,6 +205,7 @@ h2.sec:first-child{margin-top:4px}
 .tile{background:var(--card);border-radius:var(--r);padding:16px;cursor:pointer;box-shadow:var(--om);transition:transform .15s,box-shadow .15s;position:relative;display:flex;flex-direction:column;gap:6px;min-height:150px}
 .tile:hover{transform:translateY(-3px);box-shadow:0 10px 24px #0f172a1f}
 .tile .ic{width:48px;height:48px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:26px}
+.tile .ic .ui-ic,.cap-tema .ic .ui-ic{width:26px;height:26px;color:#334155;display:block}
 .tile b{font-size:16.5px;line-height:1.25}
 .tile small{color:var(--suau);font-weight:600}
 .tile .peu{margin-top:auto;display:flex;align-items:center;gap:8px}
@@ -858,7 +859,7 @@ body.suau svg .fgL{animation:none!important;stroke-dashoffset:0}
 <main id="app"></main>
 <div class="peu-pag"><a id="lkSugMon" href="../../suggeriments/?tipus=error" style="color:var(--gris);text-decoration:none;font-weight:700;font-size:12.5px;margin-right:10px">🐛 Has trobat un error?</a><small class="bn-versio">versió 2.97.1</small></div>
 
-<script src="../../sprites.js?v=86443eb8"></script>
+<script src="../../sprites.js?v=4a318b95"></script>
 <script>
 // Bona Nota · Estudi interactiu · dades de LES COMARQUES DE CATALUNYA (Socials 1r ESO)
 // Font: material «Les comarques de Catalunya» (resum, esquema, examen, full de respostes, orals i connexions)
@@ -1893,10 +1894,11 @@ function benvinguda(nomPre){
 
 // ====================== INICI ======================
 function tileTema(t,i){
- if(MODE_TAST&&i>0)return `<div class="tile tast-bloc" role="button" tabindex="0" onclick="obre(${i})"><div class="ic" style="background:${t.col}1f">${t.ic}</div><span class="num">🔒 PIN</span><b>${t.titol}</b><small>${t.font}</small><div class="peu"><span class="etq">Amb nom i PIN</span></div></div>`;
+ const icT=t.ic==="🌫️"&&window.bnUiIc?bnUiIc("cloud-fog"):t.ic;
+ if(MODE_TAST&&i>0)return `<div class="tile tast-bloc" role="button" tabindex="0" onclick="obre(${i})"><div class="ic" style="background:${t.col}1f">${icT}</div><span class="num">🔒 PIN</span><b>${t.titol}</b><small>${t.font}</small><div class="peu"><span class="etq">Amb nom i PIN</span></div></div>`;
  const m=millor(t.id),f=m??0,ap=m!==null&&m>=APROVA;
- if(MODE_TAST)return `<div class="tile" role="button" tabindex="0" onclick="obre(0)"><div class="ic" style="background:${t.col}1f">${t.ic}</div>${ap?`<span class="segell">${m>=90?"🏆":"✅"}</span>`:`<span class="num etq-mostra">👀 Mostra</span>`}<b>${t.titol}</b><small>${t.font}</small><div class="peu"><div class="barra"><i style="width:${f}%"></i></div><span class="pc">${m===null?"—":f+"%"}</span></div></div>`;
- return `<div class="tile" role="button" tabindex="0" onclick="obre(${i})"><div class="ic" style="background:${t.col}1f">${t.ic}</div>${ap?`<span class="segell">${m>=90?"🏆":"✅"}</span>`:`<span class="num">${i+1}/${T.length}</span>`}<b>${t.titol}</b><small>${t.font}</small><div class="peu"><div class="barra"><i style="width:${f}%"></i></div><span class="pc">${m===null?"—":f+"%"}</span></div></div>`;
+ if(MODE_TAST)return `<div class="tile" role="button" tabindex="0" onclick="obre(0)"><div class="ic" style="background:${t.col}1f">${icT}</div>${ap?`<span class="segell">${m>=90?"🏆":"✅"}</span>`:`<span class="num etq-mostra">👀 Mostra</span>`}<b>${t.titol}</b><small>${t.font}</small><div class="peu"><div class="barra"><i style="width:${f}%"></i></div><span class="pc">${m===null?"—":f+"%"}</span></div></div>`;
+ return `<div class="tile" role="button" tabindex="0" onclick="obre(${i})"><div class="ic" style="background:${t.col}1f">${icT}</div>${ap?`<span class="segell">${m>=90?"🏆":"✅"}</span>`:`<span class="num">${i+1}/${T.length}</span>`}<b>${t.titol}</b><small>${t.font}</small><div class="peu"><div class="barra"><i style="width:${f}%"></i></div><span class="pc">${m===null?"—":f+"%"}</span></div></div>`;
 }
 function seguentPendent(){return T.findIndex(t=>{const m=millor(t.id);return m===null||m<APROVA})}
 function blocHtml(b,i0){return `<section class="bloc-g" data-n="${b.n}"><h2 class="sec">${b.titol}</h2><div class="grid" data-n="${b.n}">${T.slice(i0,i0+b.n).map((t,k)=>tileTema(t,i0+k)).join("")}</div></section>`}
@@ -1983,7 +1985,7 @@ function pintaTema(){
  tancaActivitat();window.scrollTo(0,0);
  const t=tema,e=ET(t.id),idx=T.indexOf(t);
  app.innerHTML=`<div class="tema-nav"><button class="tn-btn" type="button" onclick="vista('temes')">← Temes</button><div style="display:flex;gap:6px"><button class="tn-btn" type="button" ${idx===0?"disabled":""} onclick="obre(${idx-1})" aria-label="Tema anterior">‹ Anterior</button><button class="tn-btn" type="button" ${idx>=T.length-1?"disabled":""} onclick="obre(${idx+1})" aria-label="Tema següent">Següent ›</button></div></div>
- <div class="cap-tema"><div class="ic" style="background:${t.col}22">${t.ic}</div><div><div class="prog">Tema ${idx+1} de ${T.length} · ${t.font}</div><h2>${t.titol}</h2></div></div>
+ <div class="cap-tema"><div class="ic" style="background:${t.col}22">${t.ic==="🌫️"&&window.bnUiIc?bnUiIc("cloud-fog"):t.ic}</div><div><div class="prog">Tema ${idx+1} de ${T.length} · ${t.font}</div><h2>${t.titol}</h2></div></div>
  <div class="passos" role="tablist" aria-label="Passos del tema">${[["fitxa",ICO.fitxa+" Fitxa",e.fitxa],["targetes",ICO.targetes+" Targetes",e.fc>=t.fc.length],["test",ICO.test+" Test",e.intents.length>0]].map(([k,n,f])=>`<button role="tab" aria-selected="${pest==k?'true':'false'}" class="${pest==k?'on':''} ${f?'fet':''}" onclick="pest='${k}';pintaTema()">${n}</button>`).join("")}</div><div id="zona"></div>`;
  if(pest=="fitxa")fitxa();else if(pest=="targetes")targetes(0);else{REPAS=false;test(barreja(t.q.map((x,i)=>i)).slice(0,MODE_TAST?Math.min(NTEST_TAST,t.q.length):NTEST),0,0,t.id)}
 }
