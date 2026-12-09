@@ -22,7 +22,7 @@ window.BN_ACT={arrel:"../../"};
 // En tornar a l'app després de més de 10 minuts amagada: a la portada recarrega sola; dins d'un món, com que el nen pot
 // estar a mig test, només surt un avís amb un botó per actualitzar quan vulgui.
 (function(){
- const C=window.BN_ACT||{},ARREL=C.arrel||"./",VER="e435335e57",KR="bn_act_recarrega",DEU=6e5;
+ const C=window.BN_ACT||{},ARREL=C.arrel||"./",VER="19d2c255f2",KR="bn_act_recarrega",DEU=6e5;
  if(location.protocol==="file:"||VER.indexOf("__")===0||!window.fetch)return;
  let fet=0,amagat=0;
  const quan=f=>document.body?f():document.addEventListener("DOMContentLoaded",f);
@@ -1021,7 +1021,7 @@ body.suau svg .fgL{animation:none!important;stroke-dashoffset:0}
 </header>
 <div id="avisNitWrap" class="avis-global-wrap"></div>
 <main id="app"></main>
-<div class="peu-pag"><a id="lkSugMon" href="../../suggeriments/?tipus=error" style="color:var(--gris);text-decoration:none;font-weight:700;font-size:12.5px;margin-right:10px">🐛 Has trobat un error?</a><small class="bn-versio">versión 2.103.0</small></div>
+<div class="peu-pag"><a id="lkSugMon" href="../../suggeriments/?tipus=error" style="color:var(--gris);text-decoration:none;font-weight:700;font-size:12.5px;margin-right:10px">🐛 Has trobat un error?</a><small class="bn-versio">versión 2.104.0</small></div>
 
 <script src="../../sprites.js?v=4a318b95"></script>
 <script>
@@ -2755,6 +2755,7 @@ function pintaExamen(obreMapa){
  const exTest=JOCS.filter(t=>t[0]==="examen"||t[0]==="examreal");
  h+=`<h2 class="sec">⚡ Simulacre ràpid (tipus test)</h2><div class="grid">${tilesJocs(exTest)}</div>`;
  app.innerHTML=h;
+ if(window.BonaNotaExamens&&typeof BonaNotaExamens.sincronitzaHistorial==="function")BonaNotaExamens.sincronitzaHistorial(()=>pintaExamen(obreMapa));
 }
 const JOCS=[...ASSIG.jocs.map(j=>[j.id,j.ic,j.titol,j.sub,j.col]),["examen","🏆","Examen sorpresa","15 preguntes de tot","#fee2e2"],["examreal","📝","Examen de veritat","10 preguntes · nota sobre 10","#e0e7ff"]];
 function tilesJocs(llista){return (llista||JOCS).map(([id,ic,t,s,c])=>{if(MODE_TAST&&!jocObertTast(id))return `<div class="tile tast-bloc" role="button" tabindex="0" onclick="joc('${id}')"><div class="ic" style="background:${c}">${ic}</div><b>${t}</b><small>${s}</small><div class="peu"><span class="etq">🔒 Amb nom i PIN</span></div></div>`;const r=S.jocs[id]||[];const ul=r.length?r[r.length-1]:null;if(MODE_TAST)return `<div class="tile" role="button" tabindex="0" onclick="joc('${id}')"><div class="ic" style="background:${c}">${ic}</div><b>${t}</b><small>${s}</small><div class="peu"><span class="etq ${ul!==null?'ap':'etq-mostra'}">${ul===null?"👀 Mostra":`Provat ${r.length}×`}</span>${ul!==null?`<span class="pc" style="margin-left:auto">${ul}%</span>`:""}</div></div>`;return `<div class="tile" role="button" tabindex="0" onclick="joc('${id}')"><div class="ic" style="background:${c}">${ic}</div><b>${t}</b><small>${s}</small><div class="peu"><span class="etq ${ul!==null?'ap':''}">${ul===null?"Nou":`Jugat ${r.length}×`}</span>${ul!==null?`<span class="pc" style="margin-left:auto">${ul}%</span>`:""}</div></div>`}).join("")}
@@ -4994,6 +4995,7 @@ function analitica(){if(MODE_TAST){app.innerHTML=`<h2 class="sec">${ICO.analitic
  </table><p class="prog" style="margin:8px 0 0"><span class="semaf" style="background:#22c55e"></span>80% o més · <span class="semaf" style="background:#f59e0b"></span>50-79% · <span class="semaf" style="background:#ef4444"></span>menys del 50% · <span class="semaf" style="background:#cbd5e1"></span>sense fer</p></div>
  <h2 class="sec">❌ Preguntes que més falla</h2><div class="box"><p class="prog" style="margin:0 0 8px">🔁 Al repàs: <b>${repTots().length}</b> preguntes pendents (${repPendents().length} per avui) · 🏅 apreses del tot: <b>${S.apresos||0}</b></p>${errs.length?`<ol class="llista-err">${errs.slice(0,8).map(([q,c,t])=>`<li>${q} <span class="etq">${t.ic} ${t.titol}</span> <b>×${c}</b></li>`).join("")}</ol>`:`<p class="prog" style="margin:0">Encara cap error registrat. 👌</p>`}</div>
  <h2 class="sec">${ICO.obertes} Preguntes obertes</h2><div class="box">${obN?`<table class="an"><tr><th>Pregunta</th><th>Tema</th><th>Idees</th></tr>${OB.map((o,n)=>n in S.ob?`<tr role="button" tabindex="0" style="cursor:pointer" onclick="obertes(${n})"><td>${o.q.length>80?o.q.slice(0,78)+"…":o.q}</td><td>${o.t}</td><td><span class="semaf" style="background:${color(S.ob[n])}"></span><b>${S.ob[n]}%</b></td></tr>`:"").join("")}</table>`:`<p class="prog" style="margin:0">Encara no n'ha fet cap.</p>`}</div>
+ ${TE_EXAMENS&&Array.isArray(S.examensV2)&&S.examensV2.length?`<h2 class="sec">${ICO.examen} Exàmens reals (A/B)</h2><div class="box"><table class="an"><tr><th>Versió</th><th>Data</th><th>Predicció</th><th>Nota</th><th>Estat</th></tr>${S.examensV2.slice().reverse().map((x,idx)=>`<tr${x.nota!=null?` role="button" tabindex="0" style="cursor:pointer" onclick="BonaNotaExamens&&BonaNotaExamens.mostraInforme('${x.examen_id}')"`:""}><td><b>Versió ${x.versio||"A"}</b></td><td>${x.d||"—"}</td><td>${x.prediccio!=null?x.prediccio+"/10":"—"}</td><td><b>${x.nota!=null?x.nota+"/"+(x.nota_max||10):"—"}</b></td><td>${x.nota!=null?"Corregit 📊":"Pendent"}</td></tr>`).join("")}</table></div>`:""}
  <h2 class="sec">${ICO.jocs} Jocs i examen</h2><div class="box"><table class="an"><tr><th>Joc</th><th>Vegades</th><th>Millor</th><th>Últim</th></tr>${JOCS.map(([id,ic,t])=>{const r=S.jocs[id]||[];return `<tr><td>${ic} ${t}</td><td>${r.length}</td><td>${r.length?Math.max(...r)+"%":"—"}</td><td>${r.length?r[r.length-1]+"%":"—"}</td></tr>`}).join("")}</table></div>
  <p class="prog" style="text-align:center">Cada nom té el seu progrés, guardat amb el seu nom i PIN. Data: ${new Date().toLocaleDateString("ca-ES")}.</p>
  <div class="fila">${btSuau()}</div>`;

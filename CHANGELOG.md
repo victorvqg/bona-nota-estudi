@@ -5,6 +5,13 @@ Com es numeren i com es puja una versió: apartat «Versions» del [README](READ
 
 Les versions fins a la 2.3.0 es van numerar després de publicar-les, a partir de l'historial de commits.
 
+## 2.104.0 · 2026-12-09
+
+### Afegit
+- **Backend Supabase d'Exàmens Reals (`supabase/bn_examens_v2.sql` · `FASE-05`):** taules privades i 100% additives `bn_priv.examens_intents`, `bn_priv.examens_config` i **`bn_priv.examens_solucionaris`** (exclusivament admin-only via `bn_priv.admin_ok`), més les RPCs d'alumne (`bn_examens_estat`, `bn_examen_desa` sense auto-nota, `bn_examen_historial`) i d'admin (`bn_admin_examens`, `bn_admin_examen_desa_paper`, `bn_admin_examen_edita`, `bn_admin_examen_config`, `bn_admin_examen_solucionari`).
+- **Prova automàtica Postgres (`motor/prova-examens-sql.js`):** 16 comprovacions en PGlite (idempotència, seguretat del solucionari, entrega amb PIN, bloqueig de versions en calent, entrada Paper A4 i KPIs).
+- **Sincronització núvol i resum a `Com vaig`:** `assets/bonanota-examens.js` sincronitza entregues i intents corregits per `/admin/`, i `Com vaig` mostra el bloc d'Exàmens Reals només en mons nous amb intents.
+
 ## 2.103.0 · 2026-12-09
 
 ### Afegit
