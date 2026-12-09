@@ -5,6 +5,12 @@ Com es numeren i com es puja una versió: apartat «Versions» del [README](READ
 
 Les versions fins a la 2.3.0 es van numerar després de publicar-les, a partir de l'historial de commits.
 
+## 2.102.0 · 2026-12-09
+
+### Afegit
+- **Informe Final, Diagnòstic A–E i Full de Reforç automàtic (`assets/bonanota-examens.js` · `FASE-03`):** pantalla d'informe per a intents corregits pel backend/admin amb nota `/10`, desviació respecte a la predicció, mapa visual d'errors A–E, resum pregunta per pregunta, **Full de reforç personalitzat** (*Parelles que es confonen* per errors D, *Com es contesta* per errors B, punts del mapa fallats i botó d'impressió A4), mantenint **zero solucionari** a la banda de l'alumne.
+- **Prova automàtica `motor/prova-examens.js`:** verifica càlcul sobre 10, desviació, diagnòstic A–E, filtratge del reforç i absència de solucionari al client.
+
 ## 2.101.0 · 2026-12-09
 
 ### Afegit
