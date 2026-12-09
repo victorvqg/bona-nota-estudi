@@ -35,18 +35,18 @@ const L_CA={
  gateSegueix:"← Seguir revisant",
  gateConfirma:"Entregar examen ✓",
  entregatTit:"Examen entregat!",
- entregatSub:"Les teves respostes s'han guardat correctament. La correcció oficial i el diagnòstic A–E els revisarà el pare/mare o professor des del panell d'administració.",
+ entregatSub:"Les teves respostes s'han guardat correctament. Descarrega o imprimeix el PDF amb les teves respostes per poder-lo corregir externament.",
  prediccioLbl:"La teva predicció",
  tempsLbl:"Temps utilitzat",
  contestadesLbl:"Preguntes contestades",
  estatLbl:"Estat",
- pendentCorr:"Pendent de correcció",
+ pendentCorr:"Entregat · llest per corregir",
  corregintTit:"✨ Corregint el teu examen…",
  corregintSub:"Les teves respostes ja estan guardades. Estem calculant la nota sobre 10 i el mapa d'errors A–E (5–10 segons).",
  corregintEst:"Corregint automàticament…",
  limitDia:"Has arribat al límit diari de correccions automàtiques. Les teves respostes estan guardades i les revisarà el pare/mare o professor.",
  tornaLobby:"← Tornar als exàmens",
- imprRespostes:"🖨️ Imprimeix les meves respostes (A4)",
+ imprRespostes:"📄 Descarrega / Imprimeix PDF de l'examen",
  a4Nom:"Nom:",
  a4Data:"Data:",
  a4Nota:"Nota:",
@@ -91,18 +91,18 @@ const L_ES={
  gateSegueix:"← Seguir revisando",
  gateConfirma:"Entregar examen ✓",
  entregatTit:"¡Examen entregado!",
- entregatSub:"Tus respuestas se han guardado correctamente. La corrección oficial y el diagnóstico A–E los revisará el padre/madre o profesor desde el panel de administración.",
+ entregatSub:"Tus respuestas se han guardado correctamente. Descarga o imprime el PDF con tus respuestas para poder corregirlo externamente.",
  prediccioLbl:"Tu predicción",
  tempsLbl:"Tiempo utilizado",
  contestadesLbl:"Preguntas contestadas",
  estatLbl:"Estado",
- pendentCorr:"Pendiente de corrección",
+ pendentCorr:"Entregado · listo para corregir",
  corregintTit:"✨ Corrigiendo tu examen…",
  corregintSub:"Tus respuestas ya están guardadas. Estamos calculando la nota sobre 10 y el mapa de errores A–E (5–10 segundos).",
  corregintEst:"Corrigiendo automáticamente…",
  limitDia:"Has llegado al límite diario de correcciones automáticas. Tus respuestas están guardadas y las revisará el padre/madre o profesor.",
  tornaLobby:"← Volver a los exámenes",
- imprRespostes:"🖨️ Imprimir mis respuestas (A4)",
+ imprRespostes:"📄 Descargar / Imprimir PDF del examen",
  a4Nom:"Nombre:",
  a4Data:"Fecha:",
  a4Nota:"Nota:",
@@ -124,6 +124,7 @@ const L_ES={
 };
 
 let ST=null; // estat actiu de la sessió d'examen
+let ULTIM_REG=null; // últim intent entregat a la sessió per exportar PDF al moment
 
 function L(){return (typeof EXAMENS!=="undefined"&&EXAMENS&&EXAMENS.llengua==="es")?L_ES:L_CA}
 function clauSessio(verId){const mon=(typeof ASSIG!=="undefined"&&ASSIG&&ASSIG.id)||"mon";return `bn_exv2_draft_${mon}_${verId}`}
@@ -452,8 +453,10 @@ function entrega(){
   contestades:c.fetes,
   total:c.total,
   respostes:Object.assign({},ST.res),
+  nom:(typeof S!=="undefined"&&S&&S.nom&&S.nom!=="Visitant")?S.nom:"",
   d:new Date().toISOString().slice(0,10)
  };
+ ULTIM_REG=registre;
  if(typeof S!=="undefined"&&S){
   S.examensV2=Array.isArray(S.examensV2)?S.examensV2:[];
   S.examensV2.push(registre);
@@ -472,37 +475,38 @@ function entrega(){
    <div><small>${esc(t.estatLbl)}</small><b id="exv2DoneEst">${esc(t.pendentCorr)}</b></div>
   </div>
   <div class="exv2-brief-acc">
-   <button class="btn" type="button" onclick="BonaNotaExamens.surt()">${esc(t.tornaLobby)}</button>
-   <button class="btn sec" type="button" onclick="BonaNotaExamens.imprimeix('${esc(ver.id)}',true)">${esc(t.imprRespostes)}</button>
+   <button class="btn" type="button" id="exv2BtPdf" onclick="BonaNotaExamens.imprimeix('${esc(ver.id)}',true)">${esc(t.imprRespostes)}</button>
+   <button class="btn sec" type="button" onclick="BonaNotaExamens.surt()">${esc(t.tornaLobby)}</button>
   </div>
  </div>`;
 
  if(typeof rpc==="function"&&typeof pinDe==="function"&&typeof ASSIG!=="undefined"&&S&&S.nom&&!(typeof MODE_TAST!=="undefined"&&MODE_TAST)&&!(typeof MODE_DEMO!=="undefined"&&MODE_DEMO)){
   const pin=pinDe(S.nom);
-  if(pin)rpc("bn_examen_desa",{p_nom:S.nom,p_pin:pin,p_assig:ASSIG.id,p_payload:registre}).then(async r=>{
-   if(!r||!r.ok||!r.id)return;
-   registre.id=r.id;
-   if(typeof guarda==="function")guarda();
-   const setEst=(ic,tit,sub,est)=>{
-    const eIc=document.getElementById("exv2DoneIc"),eT=document.getElementById("exv2DoneTit"),eS=document.getElementById("exv2DoneSub"),eE=document.getElementById("exv2DoneEst");
-    if(eIc)eIc.textContent=ic;if(eT)eT.textContent=tit;if(eS)eS.textContent=sub;if(eE)eE.textContent=est;
-   };
-   setEst("✨",t.corregintTit,t.corregintSub,t.corregintEst);
-   const ia=await sollicitaCorreccioIA(registre,pin);
-   if(ia.ok){
-    if(document.getElementById("exv2DoneEst"))mostraInforme(registre);
-   }else{
-    setEst("✅",t.entregatTit,ia.codi==="limit"?t.limitDia:t.entregatSub,t.pendentCorr);
-   }
+  if(pin)rpc("bn_examen_desa",{p_nom:S.nom,p_pin:pin,p_assig:ASSIG.id,p_payload:registre}).then(r=>{
+   if(r&&r.ok&&r.id){registre.id=r.id;if(typeof guarda==="function")guarda()}
   }).catch(()=>{});
  }
 }
 
-// ====================== 6. IMPRESSIÓ A4 NETA (3 PÀGINES) ======================
+// ====================== 6. EXPORTACIÓ PDF / IMPRESSIÓ A4 NETA ======================
 function liniesHtml(n){let h="";for(let i=0;i<(n||3);i++)h+='<div class="exv2-a4-linia"></div>';return h}
-function imprimeix(verId,ambRespostes){
+function imprimeix(verId,ambRespostes,idxIntent){
  const ver=trobaVersio(verId);if(!ver)return;
- const t=L(),res=(ambRespostes&&ST&&ST.ver.id===ver.id)?ST.res:{};
+ let reg=null;
+ if(typeof idxIntent==="number"&&typeof S!=="undefined"&&S&&Array.isArray(S.examensV2)&&S.examensV2[idxIntent]){
+  reg=S.examensV2[idxIntent];
+ }else if(ambRespostes){
+  if(ULTIM_REG&&ULTIM_REG.examen_id===ver.id)reg=ULTIM_REG;
+  else if(ST&&ST.ver&&ST.ver.id===ver.id)reg={examen_id:ver.id,versio:ver.versio||"A",prediccio:ST.pred,durada_s:ST.elapsed,respostes:ST.res,d:new Date().toISOString().slice(0,10)};
+  else if(typeof S!=="undefined"&&S&&Array.isArray(S.examensV2))reg=[...S.examensV2].reverse().find(x=>x.examen_id===ver.id)||null;
+ }
+ const nom=(reg&&reg.nom)||(typeof S!=="undefined"&&S&&S.nom&&S.nom!=="Visitant"?S.nom:"");
+ const regOut=Object.assign({examen_id:ver.id,versio:ver.versio||"A",nom,d:new Date().toISOString().slice(0,10)},reg||{});
+ if(typeof window!=="undefined"&&window.BonaNotaExamenPDF&&typeof window.BonaNotaExamenPDF.obre==="function"){
+  const llengua=(typeof EXAMENS!=="undefined"&&EXAMENS&&EXAMENS.llengua)||"ca";
+  if(window.BonaNotaExamenPDF.obre(ver,regOut,{llengua,ambRespostes:!!ambRespostes,ambCasellesCorreccio:!!ambRespostes}))return;
+ }
+ const t=L(),res=(ambRespostes&&regOut.respostes)?regOut.respostes:{};
  let host=document.getElementById("exv2PrintSheet");
  if(!host){host=document.createElement("div");host.id="exv2PrintSheet";host.className="exv2-print-sheet";document.body.appendChild(host)}
  const checks=(ver.checklistPreEntrega&&ver.checklistPreEntrega.length)?ver.checklistPreEntrega:[
@@ -510,7 +514,6 @@ function imprimeix(verId,ambRespostes){
   "Si demanen 4 coses, n'he posat 4?",
   "On diu «per què», hi ha un «perquè» a la meva resposta?"
  ];
- const nom=(typeof S!=="undefined"&&S&&S.nom&&S.nom!=="Visitant")?S.nom:"";
  host.innerHTML=`
   <div class="exv2-a4-cap">
    <div><h1>${esc(ver.titol||"Examen")}</h1><p>${esc(ver.avís||"")}</p></div>

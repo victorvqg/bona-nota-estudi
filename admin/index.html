@@ -819,6 +819,7 @@ tr.ll-off td:first-child,tr.ll-off .ll-nums{opacity:.55}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js"></script>
 <script src="../sprites.js?v=4a318b95"></script>
+<script src="../assets/bonanota-examen-pdf.js"></script>
 </head>
 <body>
 <a class="salta" href="#contingut">Salta al contingut</a>
@@ -871,7 +872,7 @@ tr.ll-off td:first-child,tr.ll-off .ll-nums{opacity:.55}
 <script>
 // ====================== CONFIGURACIÓ ======================
 const DEMO=/[?&]demo\b/.test(location.search);
-const VERSIO_ADMIN="3.5.4";
+const VERSIO_ADMIN="3.6.0";
 window.addEventListener("error",e=>{const b=document.getElementById("errG");if(b){b.style.display="flex";b.textContent="⚠ Error del tauler (envia-ho a Claude): "+(e.message||e)+(e.lineno?" · línia "+e.lineno:"")}});
 window.addEventListener("unhandledrejection",e=>{const b=document.getElementById("errG");if(b){b.style.display="flex";b.textContent="⚠ Error del tauler (envia-ho a Claude): "+((e.reason&&e.reason.message)||e.reason)}});
 // a localhost, fora el service worker d'abans (si n'hi havia un de vell, podia deixar /admin en blanc)
@@ -6869,33 +6870,27 @@ async function vistaBustia(c){
  pintaLlista();
 }
 
-// ====================== EXÀMENS REALS (FASE-06 · CONTROL TOTAL + SOLUCIONARI PRIVAT) ======================
-const EX_AE_INFO={
- A:["No ho sabia","Repassar fitxes i punts del mapa fallats"],
- B:["Incomplet","Treballar «Com es contesta» i checklist pre-entrega"],
- C:["No ha entès la pregunta","Llegir cada enunciat dues vegades"],
- D:["Confusió de conceptes","Treballar «Parelles que es confonen»"],
- E:["Forma o ortografia","Repassar regles d'ortografia i revisió final"]
-};
+// ====================== EXÀMENS REALS (PDF-03 · ENTREGUES I EXPORTACIÓ PDF A4) ======================
+let EX_CATALOG=null;
 let EX_DEMO_DATA={
  intents:[
-  {id:901,ts:new Date(Date.now()-3600e3*2).toISOString(),k:"ona",nom:"Ona",assig:"historias",examen_id:"historias-u4-a",versio:"A",mode:"real",prediccio:7.5,nota:8.25,nota_max:10,durada_s:2420,mode_correccio:"pares",checklist_ok:true,errors_ae:{A:0,B:1,C:0,D:1,E:0},respostes:{p1:"Narrador interno, porque cuenta en primera persona: «subimos», «mis».",p4_sn:"no",p4_pq:"El autor escribe la obra y el narrador es la voz ficticia."},detall:[]},
-  {id:902,ts:new Date(Date.now()-3600e3*18).toISOString(),k:"pau",nom:"Pau",assig:"historias",examen_id:"historias-u4-a",versio:"A",mode:"real",prediccio:8.5,nota:null,nota_max:10,durada_s:2780,mode_correccio:"pendent",checklist_ok:true,errors_ae:{A:0,B:0,C:0,D:0,E:0},respostes:{p1:"Interno porque habla en primera persona.",p2:"El nudo empieza cuando se rompe el hilo."},detall:[]},
-  {id:903,ts:new Date(Date.now()-3600e3*46).toISOString(),k:"nora",nom:"Nora",assig:"historias",examen_id:"historias-u4-b",versio:"B",mode:"paper",prediccio:7,nota:9.0,nota_max:10,durada_s:0,mode_correccio:"pares",checklist_ok:true,errors_ae:{A:0,B:0,C:0,D:0,E:1},respostes:{},detall:[]}
+  {id:901,ts:new Date(Date.now()-3600e3*2).toISOString(),k:"ona",nom:"Ona",assig:"historias",examen_id:"historias-u4-a",versio:"A",mode:"real",prediccio:7.5,durada_s:2420,checklist_ok:true,respostes:{p1:"Narrador interno, porque cuenta en primera persona: «subimos», «mis».",p4_sn:"no",p4_pq:"El autor escribe la obra y el narrador es la voz ficticia.",p6_f0:"unas serpientes largas",p6_t0:"2",p10_l0:"b",p10_r0:"Terminación -aba.",p11_t0:"abogado"}},
+  {id:902,ts:new Date(Date.now()-3600e3*18).toISOString(),k:"pau",nom:"Pau",assig:"historias",examen_id:"historias-u4-a",versio:"A",mode:"real",prediccio:8.5,durada_s:2780,checklist_ok:true,respostes:{p1:"Interno porque habla en primera persona.",p2:"El nudo empieza cuando se rompe el hilo."}},
+  {id:903,ts:new Date(Date.now()-3600e3*46).toISOString(),k:"nora",nom:"Nora",assig:"historias",examen_id:"historias-u4-b",versio:"B",mode:"real",prediccio:7,durada_s:2100,checklist_ok:true,respostes:{p1:"Narrador externo en tercera persona."}}
  ],
  config:[
-  {assig:"historias",versio_a_oberta:true,versio_b_oberta:true,ia_activa:false,estrelles_actives:true}
- ],
- solucionaris:[
-  {examen_id:"historias-u4-a",assig:"historias",versio:"A",ts:new Date().toISOString(),solucionari:{
-   titol:"Solucionari privat · Castellano U4 · Versió A (Només Admin)",
-   preguntes:[
-    {num:1,punts:1,criteris:[{txt:"Identifica narrador intern",p:0.4},{txt:"Explica 1a persona",p:0.3},{txt:"Copia 2 paraules del text",p:0.3}],model:"Es un narrador interno, porque cuenta la historia en primera persona: «subimos», «mis».",errorTipic:"Dir només «interno» sense copiar paraules del text (Error B)."},
-    {num:4,punts:0.75,criteris:[{txt:"Respon No",p:0.25},{txt:"Distingeix autor vs narrador",p:0.5}],model:"No es cierto. El autor es la persona real que escribe el libro, y el narrador es la voz que cuenta la historia.",errorTipic:"Confondre autor real amb narrador protagonista (Error D)."}
-   ]
-  }}
+  {assig:"historias",versio_a_oberta:true,versio_b_oberta:true}
  ]
 };
+
+async function carregaCatalegExamens(){
+ if(EX_CATALOG)return EX_CATALOG;
+ try{
+  const r=await fetch("examens.json",{cache:"no-cache"});
+  EX_CATALOG=r.ok?await r.json():{};
+ }catch(e){EX_CATALOG={}}
+ return EX_CATALOG;
+}
 
 async function rpcExamens(nomRpc,params){
  const r=await fetch(API.replace("bn_admin_logs",nomRpc),{method:"POST",headers:{apikey:KEY,"Content-Type":"application/json"},body:JSON.stringify(Object.assign({p_email:CRED.e,p_pass:CRED.p},params||{}))});
@@ -6905,409 +6900,123 @@ async function rpcExamens(nomRpc,params){
  return j;
 }
 
-function exComputaResum(intents){
- const cor=intents.filter(x=>x.nota!=null);
- const pend=intents.length-cor.length;
- const verA=intents.filter(x=>x.versio==="A").length,verB=intents.filter(x=>x.versio==="B").length,pap=intents.filter(x=>x.mode==="paper").length;
- const mitj=cor.length?Math.round(cor.reduce((a,x)=>a+Number(x.nota),0)/cor.length*100)/100:null;
- const apr=cor.length?Math.round(cor.filter(x=>Number(x.nota)>=5).length*1000/cor.length)/10:null;
- const desvs=cor.filter(x=>x.prediccio!=null).map(x=>Number(x.nota)-Number(x.prediccio));
- const desv=desvs.length?Math.round(desvs.reduce((a,b)=>a+b,0)/desvs.length*100)/100:null;
- const ae={A:0,B:0,C:0,D:0,E:0};
- intents.forEach(x=>{const e=x.errors_ae||{};["A","B","C","D","E"].forEach(k=>{ae[k]+=Number(e[k])||0})});
- return {kpis:{total:intents.length,corregits:cor.length,pendents:pend,ver_a:verA,ver_b:verB,paper:pap,nota_mitjana:mitj,aprovats_pc:apr,desviacio_mitjana:desv},errors_ae:ae};
+async function exObrePdf(x){
+ const cat=await carregaCatalegExamens();
+ const ver=(cat&&cat[x.examen_id])||{id:x.examen_id,titol:`${nomAssig(x.assig)} · ${x.examen_id}`,versio:x.versio||"A",llengua:"ca",preguntes:[]};
+ if(window.BonaNotaExamenPDF&&typeof window.BonaNotaExamenPDF.obre==="function"){
+  const ok=window.BonaNotaExamenPDF.obre(ver,x,{llengua:ver.llengua||"ca",ambRespostes:true,ambCasellesCorreccio:true});
+  if(!ok)toast("Permet finestres emergents per obrir el PDF de l'examen","err");
+ }else{
+  toast("No s'ha carregat el mòdul de PDF","err");
+ }
 }
 
 async function vistaExamensSeccio(c){
- const tabAct=(TAB==="errors"||TAB==="paper"||TAB==="control")?TAB:"intents";
+ const tabAct=TAB==="control"?"control":"intents";
  c.innerHTML=esqTaula();
- let data=null,sols=[];
+ let data=null;
  if(DEMO){
-  const r=exComputaResum(EX_DEMO_DATA.intents);
-  data={intents:EX_DEMO_DATA.intents,kpis:r.kpis,errors_ae:r.errors_ae,config:EX_DEMO_DATA.config};
-  sols=EX_DEMO_DATA.solucionaris;
+  data={intents:EX_DEMO_DATA.intents,config:EX_DEMO_DATA.config};
  }else{
   try{
    data=await rpcExamens("bn_admin_examens",{p_dies:DIES,p_assig:null,p_nom:null});
-   const sr=await rpcExamens("bn_admin_examen_solucionari",{p_accio:"llista"}).catch(()=>({solucionaris:[]}));
-   sols=(sr&&sr.solucionaris)||[];
   }catch(err){
-   c.innerHTML=err==="falta"?avisSQL("supabase/bn_examens_v2.sql","La secció d'Exàmens Reals encara no està activada a la base de dades. Executa aquest fitxer SQL idempotent a Supabase per activar intents, configuració i solucionaris privats."):avisErr(`No s'ha pogut carregar Exàmens (${err}).`);
+   c.innerHTML=err==="falta"?avisSQL("supabase/bn_examens_v2.sql","La secció d'Exàmens encara no està activada a la base de dades."):avisErr(`No s'ha pogut carregar Exàmens (${err}).`);
    return;
   }
  }
- const intents=data.intents||[],k=data.kpis||{},ae=data.errors_ae||{A:0,B:0,C:0,D:0,E:0},cfg=data.config||[];
- let domK=null,domV=0;["A","B","C","D","E"].forEach(x=>{if((+ae[x]||0)>domV){domV=+ae[x];domK=x}});
+ const intents=data.intents||[],cfg=data.config||[];
  const fmtN=v=>v==null?"—":String(v).replace(".",",");
+ const fmtMin=s=>s&&s>0?`${Math.floor(s/60)} min`:"—";
+ const verA=intents.filter(x=>x.versio==="A").length,verB=intents.filter(x=>x.versio==="B").length;
+ const preds=intents.filter(x=>x.prediccio!=null).map(x=>Number(x.prediccio));
+ const predMitj=preds.length?Math.round(preds.reduce((a,b)=>a+b,0)/preds.length*100)/100:null;
+ const temps=intents.filter(x=>x.durada_s>0).map(x=>Number(x.durada_s));
+ const tempsMitj=temps.length?Math.round(temps.reduce((a,b)=>a+b,0)/temps.length):0;
 
  const kpisHtml=`<div class="kpis kpis-4" style="margin-bottom:14px">
-  <div class="kpi"><span class="kpi-t">Exàmens fets</span><span class="kpi-v">${k.total||0}</span><div class="kpi-p"><span class="kpi-s">A: ${k.ver_a||0} · B: ${k.ver_b||0} · Paper: ${k.paper||0}</span>${k.pendents?`<span class="pill warn">${k.pendents} pendents</span>`:""}</div></div>
-  <div class="kpi"><span class="kpi-t">Nota mitjana</span><span class="kpi-v">${k.nota_mitjana!=null?fmtN(k.nota_mitjana)+"/10":"—"}</span><div class="kpi-p"><span class="kpi-s">${k.aprovats_pc!=null?`${fmtN(k.aprovats_pc)}% aprovats`:"Sense corregits"}</span></div></div>
-  <div class="kpi"><span class="kpi-t">Calibratge (Real − Pred.)</span><span class="kpi-v">${k.desviacio_mitjana!=null?(k.desviacio_mitjana>0?"+":"")+fmtN(k.desviacio_mitjana):"—"}</span><div class="kpi-p"><span class="kpi-s">${k.desviacio_mitjana==null?"Sense dades":k.desviacio_mitjana>0?"Subestimen una mica":k.desviacio_mitjana<0?"Tendeixen a sobreestimar":"Predicció clavada"}</span></div></div>
-  <div class="kpi"><span class="kpi-t">Error dominant (A–E)</span><span class="kpi-v">${domK?`${domK} (${domV})`:"—"}</span><div class="kpi-p"><span class="kpi-s">${domK?esc(EX_AE_INFO[domK][0]):"Cap error registrat"}</span></div></div>
+  <div class="kpi"><span class="kpi-t">Exàmens entregats</span><span class="kpi-v">${intents.length}</span><div class="kpi-p"><span class="kpi-s">A: ${verA} · B: ${verB}</span></div></div>
+  <div class="kpi"><span class="kpi-t">Predicció mitjana</span><span class="kpi-v">${predMitj!=null?fmtN(predMitj)+"/10":"—"}</span><div class="kpi-p"><span class="kpi-s">Nota que creien treure</span></div></div>
+  <div class="kpi"><span class="kpi-t">Temps mitjà</span><span class="kpi-v">${fmtMin(tempsMitj)}</span><div class="kpi-p"><span class="kpi-s">Durada en pantalla</span></div></div>
+  <div class="kpi"><span class="kpi-t">Correcció externa</span><span class="kpi-v">PDF A4</span><div class="kpi-p"><span class="kpi-s">Enunciats + respostes + A–E</span></div></div>
  </div>`;
 
  const tabsHtml=`<div class="seg" role="tablist" aria-label="Seccions d'exàmens" style="margin-bottom:14px">
-  ${[["intents","Intents i correcció"],["errors","Mapa d'errors A–E"],["paper","Entrada Paper A4"],["control","Control i Solucionaris"]].map(([id,t])=>`<button type="button" role="tab" aria-pressed="${tabAct===id}" data-extab="${id}">${t}</button>`).join("")}
+  ${[["intents","Entregues i PDF"],["control","Control de versions"]].map(([id,t])=>`<button type="button" role="tab" aria-pressed="${tabAct===id}" data-extab="${id}">${t}</button>`).join("")}
  </div>`;
 
  let cos="";
  if(tabAct==="intents"){
-  cos=card("exIntents","","examen","Intents i correcció","Clica qualsevol fila per obrir el panell lateral, veure les respostes i posar la nota i els errors A–E.",`
+  cos=card("exIntents","","examen","Exàmens entregats (exportació PDF per corregir externament)","Prem «📄 PDF» a qualsevol entrega per obrir l'examen complet amb les respostes de l'alumne i les caselles de puntuació llest per imprimir o desar en PDF.",`
    <div class="tb-bar" style="margin-bottom:10px">
     <div class="cerca">${ic("cerca")}<input id="exCerca" type="search" placeholder="Cerca alumne o examen…"></div>
-    <select id="exFiltEst"><option value="tots">Tots els estats</option><option value="pendent">Pendents de corregir</option><option value="corregit">Corregits</option></select>
     <button type="button" class="btn sec petit" id="exCsv">${ic("baixar")}<span>Exporta CSV</span></button>
    </div>
    <div id="exTaulaHost"></div>`);
- }else if(tabAct==="errors"){
-  const totAe=Object.values(ae).reduce((a,b)=>a+(+b||0),0);
-  cos=card("exErrors","","alerta","Mapa d'errors A–E","Distribució acumulada dels 5 tipus d'error pedagògic en el període seleccionat.",`
-   <div style="display:flex;flex-direction:column;gap:10px">
-    ${["A","B","C","D","E"].map(x=>{
-     const v=+ae[x]||0,pc=totAe?Math.round(v*100/totAe):0;
-     return `<div style="display:grid;grid-template-columns:34px minmax(160px,1.2fr) minmax(90px,1fr) 64px;gap:10px;align-items:center;padding:8px 10px;border-radius:var(--r1);background:var(--card2);border:1px solid var(--border)">
-      <span class="pill ${x===domK?"bad":"info"}" style="justify-content:center">${x}</span>
-      <div><b>${esc(EX_AE_INFO[x][0])}</b><div class="muted" style="font-size:12px">${esc(EX_AE_INFO[x][1])}</div></div>
-      <div style="height:10px;background:var(--border);border-radius:999px;overflow:hidden"><i style="display:block;height:100%;width:${pc}%;background:var(--primary);border-radius:999px"></i></div>
-      <div style="text-align:right;font-weight:700">${v} <span class="muted" style="font-weight:500">(${pc}%)</span></div>
-     </div>`;
-    }).join("")}
-   </div>`);
- }else if(tabAct==="paper"){
-  const optsMon=Object.entries(ASSIGS).map(([id,n])=>`<option value="${esc(id)}">${esc(n)} (${esc(id)})</option>`).join("");
-  cos=card("exPaper","","llapis","Entrada ràpida d'examen fet en Paper A4","Registra en menys d'1 minut la nota i el diagnòstic A–E d'un examen corregit en paper.",`
-   <form id="exPaperForm" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px">
-    <label style="display:flex;flex-direction:column;gap:4px;font-weight:600">Alumne<input name="nom" required placeholder="Ex.: Ona"></label>
-    <label style="display:flex;flex-direction:column;gap:4px;font-weight:600">Món<select name="assig">${optsMon}</select></label>
-    <label style="display:flex;flex-direction:column;gap:4px;font-weight:600">ID d'examen<input name="examen_id" required value="nou-u1-a" pattern="[a-z0-9_-]{1,80}"></label>
-    <label style="display:flex;flex-direction:column;gap:4px;font-weight:600">Versió<select name="versio"><option value="A">Versió A</option><option value="B">Versió B</option></select></label>
-    <label style="display:flex;flex-direction:column;gap:4px;font-weight:600">Predicció (/10)<input name="prediccio" type="number" step="0.25" min="0" max="10" placeholder="7.5"></label>
-    <label style="display:flex;flex-direction:column;gap:4px;font-weight:600">Nota real (/10)<input name="nota" type="number" step="0.25" min="0" max="10" required placeholder="8.25"></label>
-    <div style="grid-column:1/-1;display:flex;flex-wrap:wrap;gap:10px;align-items:center">
-     ${["A","B","C","D","E"].map(x=>`<label style="display:flex;align-items:center;gap:6px;font-weight:600">Error ${x}<input name="ae_${x}" type="number" min="0" max="20" value="0" style="width:68px"></label>`).join("")}
-    </div>
-    <div style="grid-column:1/-1;display:flex;justify-content:flex-end"><button type="submit" class="btn">Desa examen en paper</button></div>
-   </form>`);
  }else{
   const cfgMap=new Map(cfg.map(x=>[x.assig,x]));
   const monsCfg=Object.entries(ASSIGS).map(([id,n])=>{
-   const r=cfgMap.get(id)||{assig:id,versio_a_oberta:true,versio_b_oberta:true,ia_activa:false,estrelles_actives:true};
+   const r=cfgMap.get(id)||{assig:id,versio_a_oberta:true,versio_b_oberta:true};
    return `<tr><td><b>${esc(n)}</b> <small class="muted">(${esc(id)})</small></td>
     <td><button type="button" class="btn petit ${r.versio_a_oberta?"":"sec"}" data-excfg="${esc(id)}" data-k="versio_a_oberta" data-v="${!r.versio_a_oberta}">${r.versio_a_oberta?"Oberta ✓":"Tancada 🔒"}</button></td>
     <td><button type="button" class="btn petit ${r.versio_b_oberta?"":"sec"}" data-excfg="${esc(id)}" data-k="versio_b_oberta" data-v="${!r.versio_b_oberta}">${r.versio_b_oberta?"Oberta ✓":"Tancada 🔒"}</button></td>
-    <td><button type="button" class="btn petit ${r.ia_activa?"":"sec"}" data-excfg="${esc(id)}" data-k="ia_activa" data-v="${!r.ia_activa}">${r.ia_activa?"Activa ✨":"Desactivada"}</button></td>
-    <td><button type="button" class="btn petit ${r.estrelles_actives?"":"sec"}" data-excfg="${esc(id)}" data-k="estrelles_actives" data-v="${!r.estrelles_actives}">${r.estrelles_actives?"Sí ⭐":"No"}</button></td>
    </tr>`;
   }).join("");
-  cos=`<div class="graella">
-   ${card("exCtrl","c-12","config","Control en temps real per món","Obre o tanca les versions A i B, la IA i les estrelles en calent sense redesplegar.",`
-    <div style="overflow-x:auto"><table class="t" style="width:100%;border-collapse:collapse"><thead><tr><th style="text-align:left;padding:8px">Món</th><th style="text-align:left;padding:8px">Versió A</th><th style="text-align:left;padding:8px">Versió B</th><th style="text-align:left;padding:8px">IA</th><th style="text-align:left;padding:8px">Estrelles</th></tr></thead><tbody>${monsCfg}</tbody></table></div>`)}
-   ${card("exSol","c-12","ull","Solucionaris privats (100% Backend-Only)","Aquests solucionaris només existeixen a la base de dades privada (bn_priv.examens_solucionaris) i MAI s'envien a l'alumne.",`
-    <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:14px">
-     <label class="btn petit" style="cursor:pointer">📤 Puja fitxer de solucionari (.json)<input type="file" id="exSolFile" accept=".json,application/json" style="display:none"></label>
-     <small class="muted">Accepta 1 versió o un paquet amb Versió A + B juntes (format <code>bn-solucionari-v1</code>).</small>
-    </div>
-    ${sols.length?`<div style="display:flex;flex-direction:column;gap:8px;margin-bottom:14px">${sols.map(s=>`<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;border-radius:var(--r1);background:var(--card2);border:1px solid var(--border)"><div><b>${esc(s.examen_id)}</b> <span class="pill info">Versió ${esc(s.versio)}</span> <span class="muted">${esc(nomAssig(s.assig))}</span></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn petit" data-exsol-veure="${esc(s.examen_id)}">👁️ Veure solucionari</button><button type="button" class="btn sec petit" data-exsol-print="${esc(s.examen_id)}">🖨️ Imprimeix A4</button></div></div>`).join("")}</div>`:`<p class="muted">Encara no hi ha cap solucionari privat desat. Puja un fitxer <code>.json</code> o enganxa'l aquí sota.</p>`}
-    <details><summary style="cursor:pointer;font-weight:600;padding:6px 0">+ Enganxar o actualitzar solucionari privat (JSON)</summary>
-     <form id="exSolForm" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:10px">
-      <label style="display:flex;flex-direction:column;gap:4px;font-weight:600">ID d'examen<input name="examen_id" required placeholder="historias-u4-a" pattern="[a-z0-9_-]{1,80}"></label>
-      <label style="display:flex;flex-direction:column;gap:4px;font-weight:600">Món<input name="assig" required placeholder="historias" pattern="[a-z0-9_-]{1,40}"></label>
-      <label style="display:flex;flex-direction:column;gap:4px;font-weight:600">Versió<select name="versio"><option value="A">A</option><option value="B">B</option></select></label>
-      <label style="grid-column:1/-1;display:flex;flex-direction:column;gap:4px;font-weight:600">JSON del solucionari<textarea name="sol" rows="4" required style="font-family:ui-monospace,monospace;padding:8px;border:1px solid var(--border2);border-radius:var(--r1);background:var(--card);color:var(--text)" placeholder='{"preguntes":[{"num":1,"punts":1,"criteris":[{"txt":"...","p":1}],"model":"...","errorTipic":"..."}]}'></textarea></label>
-      <div style="grid-column:1/-1;display:flex;justify-content:flex-end"><button type="submit" class="btn petit">Desa solucionari privat</button></div>
-     </form>
-    </details>`)}
-  </div>`;
+  cos=card("exCtrl","c-12","config","Control de versions A / B per món","Obre o tanca les versions A i B en temps real sense redesplegar.",`
+   <div style="overflow-x:auto"><table class="t" style="width:100%;border-collapse:collapse"><thead><tr><th style="text-align:left;padding:8px">Món</th><th style="text-align:left;padding:8px">Versió A</th><th style="text-align:left;padding:8px">Versió B</th></tr></thead><tbody>${monsCfg}</tbody></table></div>`);
  }
 
  c.innerHTML=kpisHtml+tabsHtml+cos;
-
  c.querySelectorAll("[data-extab]").forEach(b=>b.onclick=()=>{TAB=b.dataset.extab;escriuUrl(true);vistaExamensSeccio(c)});
 
-  const llegeixSolucionari=async id=>{
-   if(DEMO){const f=EX_DEMO_DATA.solucionaris.find(s=>s.examen_id===id);return f&&f.solucionari||null}
-   try{const r=await rpcExamens("bn_admin_examen_solucionari",{p_accio:"llegeix",p_examen_id:id});return r&&r.ok?r.solucionari:null}catch(e){return null}
-  };
-  const exImprimeixSolA4=(id,solObj)=>{
-   const ps=Array.isArray(solObj&&solObj.preguntes)?solObj.preguntes:[];
-   const totP=Math.round(ps.reduce((a,p)=>a+(Number(p.punts)||0),0)*100)/100;
-   const win=window.open("","_blank");
-   if(!win){toast("Permet finestres emergents per imprimir el solucionari","err");return}
-   win.document.write(`<!DOCTYPE html><html lang="ca"><head><meta charset="UTF-8"><title>Solucionari · ${esc(id)}</title><style>
-    body{font-family:system-ui,-apple-system,sans-serif;color:#0f172a;max-width:820px;margin:18px auto;padding:0 16px;font-size:13px;line-height:1.45}
-    .cap{background:#eff6ff;border:1.5px solid #bfdbfe;border-radius:10px;padding:12px 16px;margin-bottom:12px}
-    .cap h1{margin:0 0 4px;font-size:18px;color:#1e3a8a}
-    .cap p{margin:0;color:#475569;font-size:12px}
-    .ae{border:1px solid #cbd5e1;border-radius:8px;padding:8px 12px;margin-bottom:14px;font-size:12px;background:#f8fafc}
-    .q{border:1px solid #cbd5e1;border-radius:8px;padding:10px 12px;margin-bottom:10px;break-inside:avoid}
-    .qcap{display:flex;justify-content:space-between;gap:8px;margin-bottom:6px}
-    .mod{background:#f0fdf4;border-left:4px solid #16a34a;padding:6px 10px;margin:6px 0;border-radius:4px}
-    .err{background:#fef2f2;border-left:4px solid #dc2626;padding:6px 10px;margin:6px 0;border-radius:4px}
-    .deu{background:#fffbeb;border-left:4px solid #d97706;padding:6px 10px;margin:6px 0;border-radius:4px}
-    .full{page-break-before:always;margin-top:18px}
-    table{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:8px}
-    th,td{border:1px solid #cbd5e1;padding:6px 8px;text-align:center}
-    th{background:#f1f5f9}
-    .bar{display:flex;justify-content:flex-end;margin-bottom:10px}
-    @media print{.noprint{display:none!important}body{margin:0;padding:8mm}}
-   </style></head><body>
-    <div class="bar noprint"><button onclick="window.print()" style="padding:8px 14px;font-weight:700;cursor:pointer">🖨️ Imprimeix / Desa PDF</button></div>
-    <div class="cap"><h1>${esc(solObj.titol||`Solucionari · ${id}`)}</h1><p>Només per a pares, mares i professorat · Puntueu idees, no paraules exactes.</p></div>
-    <div class="ae"><b>Tipus d'error (marqueu-ne un per pregunta fallada):</b> <b>A</b> no ho sabia · <b>B</b> no he contestat tot · <b>C</b> no he entès la pregunta · <b>D</b> he confós dos conceptes · <b>E</b> forma o ortografia.</div>
-    ${ps.map(p=>`<div class="q">
-     <div class="qcap"><b>${esc(p.num)}. [${esc(String(p.punts||0).replace(".",","))} p.]</b><span>${Array.isArray(p.criteris)?p.criteris.map(cr=>`${esc(cr.txt)} (${esc(String(cr.p).replace(".",","))})`).join(" · "):""}</span></div>
-     ${p.model?`<div class="mod"><b>Resposta model:</b> ${esc(p.model)}</div>`:""}
-     ${p.errorTipic?`<div class="err"><b>Error típic:</b> ${esc(p.errorTipic)}</div>`:""}
-     ${p.alsDeures?`<div class="deu"><b>Als deures…</b> ${esc(p.alsDeures)}</div>`:""}
-    </div>`).join("")}
-    <div class="full">
-     <h2>Full de correcció · ${esc(id)}</h2>
-     <table><thead><tr><th>Pregunta</th><th>Punts possibles</th><th>Punts obtinguts</th><th>A</th><th>B</th><th>C</th><th>D</th><th>E</th></tr></thead>
-     <tbody>${ps.map(p=>`<tr><td>${esc(p.num)}</td><td>${esc(String(p.punts||0).replace(".",","))}</td><td></td><td>☐</td><td>☐</td><td>☐</td><td>☐</td><td>☐</td></tr>`).join("")}
-     <tr><th>Total</th><th>${esc(String(totP).replace(".",","))}</th><th></th><th colspan="5" style="text-align:left">Nota que creia que trauria: ______ · Diferència: ______</th></tr></tbody></table>
-    </div>
-   </body></html>`);
-   win.document.close();
-  };
-
-  if(tabAct==="intents"){
+ if(tabAct==="intents"){
   const pintaT=()=>{
-   const q=($("#exCerca").value||"").trim().toLowerCase(),est=$("#exFiltEst").value;
-   const fl=intents.filter(x=>{
-    if(est==="pendent"&&x.nota!=null)return false;
-    if(est==="corregit"&&x.nota==null)return false;
-    if(q&&!`${x.nom} ${x.assig} ${x.examen_id}`.toLowerCase().includes(q))return false;
-    return true;
-   });
-   $("#exTaulaHost").innerHTML=fl.length?`<div style="overflow-x:auto"><table class="t" style="width:100%;border-collapse:collapse"><thead><tr><th style="text-align:left;padding:8px">Alumne</th><th style="text-align:left;padding:8px">Món / Examen</th><th style="text-align:left;padding:8px">Ver.</th><th style="text-align:left;padding:8px">Mode</th><th style="text-align:right;padding:8px">Pred.</th><th style="text-align:right;padding:8px">Nota</th><th style="text-align:left;padding:8px">Estat</th><th style="text-align:left;padding:8px">Data</th></tr></thead><tbody>${fl.map(x=>`<tr class="clic" data-ex-id="${x.id}" tabindex="0" style="cursor:pointer;border-top:1px solid var(--border)"><td style="padding:8px"><b>${esc(x.nom)}</b></td><td style="padding:8px">${esc(nomAssig(x.assig))} <small class="muted">${esc(x.examen_id)}</small></td><td style="padding:8px"><span class="pill info">${esc(x.versio)}</span></td><td style="padding:8px">${x.mode==="paper"?"🖨️ Paper":"💻 Pantalla"}</td><td style="padding:8px;text-align:right">${x.prediccio!=null?fmtN(x.prediccio):"—"}</td><td style="padding:8px;text-align:right"><b>${x.nota!=null?fmtN(x.nota)+"/10":"—"}</b></td><td style="padding:8px">${x.nota!=null?(x.mode_correccio==="ia"?`<span class="pill ok">✨ IA</span>`:`<span class="pill ok">Corregit</span>`):`<span class="pill warn">Pendent</span>`}</td><td style="padding:8px" class="muted">${esc(String(x.ts||"").slice(0,10))}</td></tr>`).join("")}</tbody></table></div>`:`<p class="muted">Cap intent d'examen amb aquests filtres.</p>`;
+   const q=($("#exCerca").value||"").trim().toLowerCase();
+   const fl=intents.filter(x=>!q||`${x.nom} ${x.assig} ${x.examen_id}`.toLowerCase().includes(q));
+   $("#exTaulaHost").innerHTML=fl.length?`<div style="overflow-x:auto"><table class="t" style="width:100%;border-collapse:collapse"><thead><tr><th style="text-align:left;padding:8px">Alumne</th><th style="text-align:left;padding:8px">Món / Examen</th><th style="text-align:left;padding:8px">Ver.</th><th style="text-align:right;padding:8px">Pred.</th><th style="text-align:right;padding:8px">Temps</th><th style="text-align:left;padding:8px">Data</th><th style="text-align:right;padding:8px">Accions</th></tr></thead><tbody>${fl.map(x=>`<tr class="clic" data-ex-id="${x.id}" tabindex="0" style="cursor:pointer;border-top:1px solid var(--border)"><td style="padding:8px"><b>${esc(x.nom)}</b></td><td style="padding:8px">${esc(nomAssig(x.assig))} <small class="muted">${esc(x.examen_id)}</small></td><td style="padding:8px"><span class="pill info">${esc(x.versio||"A")}</span></td><td style="padding:8px;text-align:right">${x.prediccio!=null?fmtN(x.prediccio)+"/10":"—"}</td><td style="padding:8px;text-align:right" class="muted">${fmtMin(x.durada_s)}</td><td style="padding:8px" class="muted">${esc(String(x.ts||"").slice(0,10))}</td><td style="padding:8px;text-align:right"><button type="button" class="btn petit" data-ex-pdf="${x.id}">📄 PDF</button></td></tr>`).join("")}</tbody></table></div>`:`<p class="muted">Cap examen entregat amb aquest filtre.</p>`;
   };
   pintaT();
-  $("#exCerca").oninput=pintaT;$("#exFiltEst").onchange=pintaT;
+  $("#exCerca").oninput=pintaT;
   $("#exCsv").onclick=()=>{
-   const linies=[["id","data","alumne","mon","examen_id","versio","mode","prediccio","nota","A","B","C","D","E"].join(",")];
-   intents.forEach(x=>{const e=x.errors_ae||{};linies.push([x.id,String(x.ts||"").slice(0,10),`"${String(x.nom||"").replace(/"/g,'""')}"`,x.assig,x.examen_id,x.versio,x.mode,x.prediccio??"",x.nota??"",e.A||0,e.B||0,e.C||0,e.D||0,e.E||0].join(","))});
+   const linies=[["id","data","alumne","mon","examen_id","versio","prediccio","durada_s"].join(",")];
+   intents.forEach(x=>linies.push([x.id,String(x.ts||"").slice(0,10),`"${String(x.nom||"").replace(/"/g,'""')}"`,x.assig,x.examen_id,x.versio||"A",x.prediccio??"",x.durada_s??""].join(",")));
    const blob=new Blob([linies.join("\n")],{type:"text/csv;charset=utf-8"}),a=document.createElement("a");
    a.href=URL.createObjectURL(blob);a.download="bona-nota-examens.csv";a.click();
   };
   $("#exTaulaHost").onclick=async e=>{
+   const btPdf=e.target.closest("[data-ex-pdf]");
+   if(btPdf){
+    const x=intents.find(i=>String(i.id)===btPdf.dataset.exPdf);
+    if(x)exObrePdf(x);
+    return;
+   }
    const tr=e.target.closest("tr[data-ex-id]");if(!tr)return;
    const x=intents.find(i=>String(i.id)===tr.dataset.exId);if(!x)return;
-   const solObj=await llegeixSolucionari(x.examen_id);
-   const ps=Array.isArray(solObj&&solObj.preguntes)?solObj.preguntes:[];
-   const detMap=new Map((Array.isArray(x.detall)?x.detall:[]).map(d=>[Number(d.num),d]));
-   const respPerPreg=num=>{
-    const r=x.respostes||{};
-    const ent=Object.entries(r).filter(([k,v])=>(k===`p${num}`||k.startsWith(`p${num}_`))&&String(v||"").trim());
-    return ent.length?ent.map(([k,v])=>`<div><b>${esc(k)}:</b> ${esc(v)}</div>`).join(""):`<span class="muted">Sense resposta digital</span>`;
-   };
-   const rubricaHtml=ps.length?`<div id="exRubrica" style="display:flex;flex-direction:column;gap:10px;margin-bottom:14px">
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h3 style="margin:0;font-size:14px">Rúbrica clicable (${ps.length} preguntes)</h3><button type="button" class="btn sec petit" id="exBtPrintSol">🖨️ Solucionari A4</button></div>
-    ${ps.map(p=>{
-     const dPrev=detMap.get(Number(p.num))||{};
-     const crits=Array.isArray(p.criteris)?p.criteris:[];
-     return `<div class="ex-rub-q" data-qnum="${p.num}" data-qmax="${p.punts||0}" data-qpts="${dPrev.punts!=null?dPrev.punts:0}" data-qmapa="${esc(p.mapaId||"")}" style="padding:10px;border-radius:var(--r1);border:1px solid var(--border);background:var(--card2)">
-      <div style="display:flex;justify-content:space-between;gap:8px;margin-bottom:6px"><b>P${esc(p.num)}</b><span class="pill info"><span class="ex-rub-qp">${dPrev.punts!=null?fmtN(dPrev.punts):"0"}</span> / ${fmtN(p.punts||0)} p.</span></div>
-      <div style="padding:6px 8px;border-radius:6px;background:var(--card);border:1px solid var(--border);font-size:12.5px;margin-bottom:6px">${respPerPreg(p.num)}</div>
-      ${p.model?`<div style="padding:6px 8px;border-radius:6px;background:var(--ok-bg);color:var(--ok);font-size:12.5px;margin-bottom:6px"><b>Model:</b> ${esc(p.model)}</div>`:""}
-      ${p.errorTipic?`<div style="padding:5px 8px;border-radius:6px;background:var(--bad-bg);color:var(--bad);font-size:12px;margin-bottom:6px"><b>Error típic:</b> ${esc(p.errorTipic)}</div>`:""}
-      ${crits.length?`<div style="display:flex;flex-direction:column;gap:4px;margin-bottom:6px">${crits.map((cr,ci)=>`<label style="display:flex;align-items:center;gap:6px;font-size:12.5px;cursor:pointer"><input type="checkbox" class="ex-rub-chk" data-p="${cr.p||0}" ${dPrev.punts!=null&&Number(dPrev.punts)>=Number(p.punts||0)?"checked":""}><span>${esc(cr.txt)} <b>(+${fmtN(cr.p)})</b></span></label>`).join("")}</div>`:""}
-      <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center">
-       <select class="ex-rub-ae" style="min-height:30px;padding:3px 8px;font-size:12px" aria-label="Tipus d'error P${p.num}">
-        <option value="">✓ Sense error</option>
-        ${["A","B","C","D","E"].map(k=>`<option value="${k}"${dPrev.error_cat===k?" selected":""}>Error ${k} (${esc(EX_AE_INFO[k][0])})</option>`).join("")}
-       </select>
-       <input type="text" class="ex-rub-nota" placeholder="Comentari breu per a l'alumne (sense solució)…" value="${esc(dPrev.nota_profe||"")}" style="flex:1;min-width:140px;min-height:30px;padding:4px 8px;font-size:12px">
-      </div>
-     </div>`;
-    }).join("")}
-   </div>`:`<h3 style="margin:0 0 8px;font-size:14px">Respostes de l'alumne</h3><div style="margin-bottom:14px">${x.respostes&&Object.keys(x.respostes).length?Object.entries(x.respostes).map(([rk,rv])=>`<div style="padding:7px 9px;border-radius:var(--r1);background:var(--card2);border:1px solid var(--border);margin-bottom:6px"><b>${esc(rk)}:</b> ${esc(rv)}</div>`).join(""):`<p class="muted">Sense respostes digitals (mode paper o buit).</p>`}</div><p class="muted" style="font-size:12px;margin:0 0 12px">💡 Puja el solucionari privat de <b>${esc(x.examen_id)}</b> a la pestanya «Control i Solucionaris» per activar la rúbrica clicable automàtica.</p>`;
-
-   const aeCur=x.errors_ae||{A:0,B:0,C:0,D:0,E:0};
-   const potIa=x.mode!=="paper"&&(x.respostes&&Object.keys(x.respostes).length>0||DEMO);
-   obrePanell({titol:`${x.nom} · ${x.examen_id} (${x.versio})`,cos:`
-    <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px">
+   const resEntries=x.respostes&&typeof x.respostes==="object"?Object.entries(x.respostes).filter(([,v])=>String(v||"").trim()):[];
+   obrePanell({titol:`${x.nom} · ${x.examen_id} (${x.versio||"A"})`,cos:`
+    <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px">
      <span class="pill info">Predicció: ${x.prediccio!=null?fmtN(x.prediccio)+"/10":"—"}</span>
-     <span id="exPanNota" class="pill ${x.nota!=null?"ok":"warn"}">Nota: ${x.nota!=null?fmtN(x.nota)+"/10":"Pendent"}${x.mode_correccio==="ia"?" · ✨ IA":""}</span>
-     <span class="pill neutre">${x.mode==="paper"?"Paper A4":"Pantalla"}</span>
+     <span class="pill neutre">Temps: ${fmtMin(x.durada_s)}</span>
+     <span class="pill neutre">${esc(String(x.ts||"").slice(0,10))}</span>
     </div>
-    ${potIa?`<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 12px;border-radius:var(--r1);background:var(--card2);border:1px solid var(--border);margin-bottom:12px">
-     <button type="button" class="btn petit" id="exBtIa">✨ Corregeix amb IA</button>
-     <span id="exIaEst" class="muted" style="font-size:12px">Avalua amb Claude segons el solucionari privat i emplena la rúbrica.</span>
-    </div>`:""}
-    ${rubricaHtml}
-    <h3 style="margin:0 0 8px;font-size:14px">Nota final i resum A–E (només Admin)</h3>
-    <form id="exCorrForm" style="display:flex;flex-direction:column;gap:10px">
-     <label style="display:flex;flex-direction:column;gap:4px;font-weight:600">Nota final (/10)<input name="nota" id="exNotaIn" type="number" step="0.01" min="0" max="10" required value="${x.nota!=null?x.nota:""}"></label>
-     <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:6px">
-      ${["A","B","C","D","E"].map(k=>`<label style="display:flex;flex-direction:column;gap:2px;font-size:12px;font-weight:700">${k}<input name="ae_${k}" id="exAe_${k}" type="number" min="0" max="20" value="${aeCur[k]||0}"></label>`).join("")}
-     </div>
-     <div style="display:flex;justify-content:space-between;gap:8px;margin-top:6px">
-      <button type="button" class="btn perill-sec petit" id="exBtDel">Esborra intent</button>
-      <button type="submit" class="btn petit">Desa correcció</button>
-     </div>
-    </form>`});
-
-   const btPS=$("#exBtPrintSol");if(btPS&&solObj)btPS.onclick=()=>exImprimeixSolA4(x.examen_id,solObj);
-   const recalculaRubrica=ev=>{
-    const qs=$$("#exRubrica .ex-rub-q");if(!qs.length)return;
-    const tocChk=ev&&ev.target&&ev.target.classList&&ev.target.classList.contains("ex-rub-chk");
-    let tot=0;const aeC={A:0,B:0,C:0,D:0,E:0};
-    qs.forEach(q=>{
-     let sum=Number(q.dataset.qpts)||0;
-     if(!ev||tocChk&&ev.target.closest(".ex-rub-q")===q){
-      sum=Math.round([...q.querySelectorAll(".ex-rub-chk:checked")].reduce((a,cb)=>a+(Number(cb.dataset.p)||0),0)*100)/100;
-      q.dataset.qpts=String(sum);
-     }
-     const sp=q.querySelector(".ex-rub-qp");if(sp)sp.textContent=fmtN(sum);
-     tot+=sum;
-     const cat=q.querySelector(".ex-rub-ae")?.value;if(cat&&aeC[cat]!=null)aeC[cat]++;
-    });
-    const nIn=$("#exNotaIn");if(nIn)nIn.value=String(Math.min(10,Math.round(tot*100)/100));
-    ["A","B","C","D","E"].forEach(k=>{const el=$(`#exAe_${k}`);if(el)el.value=String(aeC[k])});
-   };
-   const rub=$("#exRubrica");if(rub){rub.onchange=recalculaRubrica}
-
-   const aplicaResultatIa=res=>{
-    x.nota=res.nota;x.errors_ae=res.errors_ae||{A:0,B:0,C:0,D:0,E:0};x.detall=Array.isArray(res.detall)?res.detall:[];x.mode_correccio="ia";
-    const dMap=new Map(x.detall.map(d=>[Number(d.num),d]));
-    $$("#exRubrica .ex-rub-q").forEach(q=>{
-     const d=dMap.get(Number(q.dataset.qnum));if(!d)return;
-     const pts=Math.round((Number(d.punts)||0)*100)/100,mx=Number(q.dataset.qmax)||0;
-     q.dataset.qpts=String(pts);
-     const sp=q.querySelector(".ex-rub-qp");if(sp)sp.textContent=fmtN(pts);
-     const sel=q.querySelector(".ex-rub-ae");if(sel)sel.value=d.error_cat||"";
-     const inp=q.querySelector(".ex-rub-nota");if(inp)inp.value=d.nota_profe||"";
-     let rem=pts+0.001;
-     q.querySelectorAll(".ex-rub-chk").forEach(cb=>{
-      const cp=Number(cb.dataset.p)||0;
-      if(pts>=mx&&mx>0){cb.checked=true}
-      else if(pts<=0){cb.checked=false}
-      else if(cp<=rem){cb.checked=true;rem-=cp}
-      else{cb.checked=false}
-     });
-    });
-    const nIn=$("#exNotaIn");if(nIn)nIn.value=String(x.nota);
-    ["A","B","C","D","E"].forEach(k=>{const el=$(`#exAe_${k}`);if(el)el.value=String(x.errors_ae[k]||0)});
-    const pNota=$("#exPanNota");if(pNota){pNota.className="pill ok";pNota.textContent=`Nota: ${fmtN(x.nota)}/10 · ✨ IA`}
-    pintaT();
-   };
-
-   const btIa=$("#exBtIa");
-   if(btIa)btIa.onclick=async()=>{
-    const est=$("#exIaEst");
-    btIa.disabled=true;btIa.textContent="✨ Corregint amb Claude…";
-    if(est)est.textContent="Llegint solucionari privat i avaluant cada pregunta…";
-    try{
-     let res;
-     if(DEMO){
-      await new Promise(r=>setTimeout(r,350));
-      const det=ps.length?ps.map((p,idx)=>{
-       const mx=Number(p.punts)||1,full=idx===0;
-       const pts=full?Math.round(mx*0.7*100)/100:mx;
-       return {num:Number(p.num),mapaId:p.mapaId||null,punts:pts,max:mx,error_cat:full?"B":null,nota_profe:full?"Bona idea, però falta copiar dues paraules exactes del text.":"Ben justificat i complet!"};
-      }):[{num:1,mapaId:"2C",punts:0.7,max:1,error_cat:"B",nota_profe:"Falta copiar dues paraules del text."}];
-      const suma=Math.round(det.reduce((a,d)=>a+d.punts,0)*100)/100;
-      const aeS={A:0,B:0,C:0,D:0,E:0};det.forEach(d=>{if(d.error_cat&&aeS[d.error_cat]!=null)aeS[d.error_cat]++});
-      res={ok:true,nota:Math.min(10,suma),errors_ae:aeS,detall:det};
-     }else{
-      const iaUrl=API.replace(/\/rest\/v1\/rpc\/.*$/,"/functions/v1/bn-corregeix-examen");
-      const r=await fetch(iaUrl,{method:"POST",headers:{apikey:KEY,"Content-Type":"application/json"},body:JSON.stringify({mode:"admin",intent_id:x.id,email:CRED.e,pass:CRED.p})});
-      res=await r.json().catch(()=>({ok:false,codi:`HTTP ${r.status}`}));
-     }
-     if(!res||!res.ok){
-      const msgs={sense_solucionari:"Falta pujar el solucionari privat d'aquest examen a «Control i Solucionaris».",no_configurat:"Falta configurar ANTHROPIC_API_KEY a Supabase.",admin:"Sessió d'administrador caducada.",no_trobat:"Intent no trobat."};
-      throw msgs[res&&res.codi]||(res&&res.missatge)||(res&&res.codi)||"error_desconegut";
-     }
-     aplicaResultatIa(res);
-     btIa.disabled=false;btIa.textContent="✨ Torna a corregir amb IA";
-     if(est)est.textContent=DEMO?"Simulació IA aplicada (demo). Pots retocar i desar.":"Desat automàticament. Pots retocar qualsevol criteri i clicar «Desa correcció».";
-     toast(`✨ Corregit amb IA (${fmtN(res.nota)}/10)`);
-    }catch(err){
-     btIa.disabled=false;btIa.textContent="✨ Corregeix amb IA";
-     if(est)est.textContent=`No s'ha pogut corregir: ${err}`;
-     toast(`Error IA: ${err}`,"err");
-    }
-   };
-
-   $("#exCorrForm").onsubmit=async ev=>{
-    ev.preventDefault();const fd=new FormData(ev.target);
-    const nota=Number(fd.get("nota")),aeN={A:+fd.get("ae_A")||0,B:+fd.get("ae_B")||0,C:+fd.get("ae_C")||0,D:+fd.get("ae_D")||0,E:+fd.get("ae_E")||0};
-    const qs=$$("#exRubrica .ex-rub-q");
-    const detall=qs.length?qs.map(q=>{
-     const sum=Math.round((Number(q.dataset.qpts)||0)*100)/100;
-     const cat=q.querySelector(".ex-rub-ae")?.value||null;
-     const np=(q.querySelector(".ex-rub-nota")?.value||"").trim()||null;
-     return {num:Number(q.dataset.qnum),mapaId:q.dataset.qmapa||null,punts:sum,max:Number(q.dataset.qmax)||0,error_cat:cat,nota_profe:np};
-    }):(x.detall||[]);
-    if(DEMO){x.nota=nota;x.errors_ae=aeN;x.detall=detall;x.mode_correccio="pares";tancaPanell();toast(`Correcció desada (${fmtN(nota)}/10)`);vistaExamensSeccio(c);return}
-    try{await rpcExamens("bn_admin_examen_edita",{p_id:x.id,p_accio:"corregeix",p_payload:{nota,errors_ae:aeN,detall,mode_correccio:"pares"}});tancaPanell();toast("Correcció desada");vistaExamensSeccio(c)}catch(err){toast(`Error: ${err}`,"err")}
-   };
+    <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px">
+     <button type="button" class="btn petit" id="exPanPdf">📄 Descarrega / Imprimeix PDF (A4)</button>
+     <button type="button" class="btn perill-sec petit" id="exBtDel">Esborra intent</button>
+    </div>
+    <h3 style="margin:0 0 8px;font-size:14px">Respostes enviades (${resEntries.length} camps)</h3>
+    <div>${resEntries.length?resEntries.map(([rk,rv])=>`<div style="padding:7px 9px;border-radius:var(--r1);background:var(--card2);border:1px solid var(--border);margin-bottom:6px;font-size:13px"><b>${esc(rk)}:</b> ${esc(rv)}</div>`).join(""):`<p class="muted">Sense respostes digitals registrades.</p>`}</div>`});
+   $("#exPanPdf").onclick=()=>exObrePdf(x);
    $("#exBtDel").onclick=async()=>{
     if(DEMO){EX_DEMO_DATA.intents=EX_DEMO_DATA.intents.filter(i=>i.id!==x.id);tancaPanell();toast("Intent esborrat");vistaExamensSeccio(c);return}
     try{await rpcExamens("bn_admin_examen_edita",{p_id:x.id,p_accio:"esborra"});tancaPanell();toast("Intent esborrat");vistaExamensSeccio(c)}catch(err){toast(`Error: ${err}`,"err")}
    };
   };
- }else if(tabAct==="paper"){
-  $("#exPaperForm").onsubmit=async ev=>{
-   ev.preventDefault();const fd=new FormData(ev.target);
-   const payload={nom:fd.get("nom"),assig:fd.get("assig"),examen_id:fd.get("examen_id"),versio:fd.get("versio"),prediccio:fd.get("prediccio")?Number(fd.get("prediccio")):null,nota:Number(fd.get("nota")),errors_ae:{A:+fd.get("ae_A")||0,B:+fd.get("ae_B")||0,C:+fd.get("ae_C")||0,D:+fd.get("ae_D")||0,E:+fd.get("ae_E")||0}};
-   if(DEMO){EX_DEMO_DATA.intents.unshift(Object.assign({id:Date.now(),ts:new Date().toISOString(),k:String(payload.nom).toLowerCase(),mode:"paper",nota_max:10,durada_s:0,mode_correccio:"pares",checklist_ok:true,respostes:{},detall:[]},payload));toast("Examen en paper desat (demo)");TAB="intents";vistaExamensSeccio(c);return}
-   try{await rpcExamens("bn_admin_examen_desa_paper",{p_payload:payload});toast("Examen en paper registrat");TAB="intents";vistaExamensSeccio(c)}catch(err){toast(`Error: ${err}`,"err")}
-  };
- }else if(tabAct==="control"){
+ }else{
   c.querySelectorAll("[data-excfg]").forEach(b=>b.onclick=async()=>{
    const assig=b.dataset.excfg,k=b.dataset.k,v=b.dataset.v==="true";
-   if(DEMO){let r=EX_DEMO_DATA.config.find(x=>x.assig===assig);if(!r){r={assig,versio_a_oberta:true,versio_b_oberta:true,ia_activa:false,estrelles_actives:true};EX_DEMO_DATA.config.push(r)}r[k]=v;toast(`Configuració de ${assig} actualitzada`);vistaExamensSeccio(c);return}
+   if(DEMO){let r=EX_DEMO_DATA.config.find(x=>x.assig===assig);if(!r){r={assig,versio_a_oberta:true,versio_b_oberta:true};EX_DEMO_DATA.config.push(r)}r[k]=v;toast(`Configuració de ${assig} actualitzada`);vistaExamensSeccio(c);return}
    try{await rpcExamens("bn_admin_examen_config",{p_assig:assig,p_patch:{[k]:v}});toast("Configuració actualitzada");vistaExamensSeccio(c)}catch(err){toast(`Error: ${err}`,"err")}
   });
-  const desaSolItem=async(exId,assig,ver,solObj)=>{
-   if(DEMO){EX_DEMO_DATA.solucionaris=EX_DEMO_DATA.solucionaris.filter(s=>s.examen_id!==exId);EX_DEMO_DATA.solucionaris.push({examen_id:exId,assig,versio:ver,ts:new Date().toISOString(),solucionari:solObj});return}
-   await rpcExamens("bn_admin_examen_solucionari",{p_accio:"desa",p_examen_id:exId,p_assig:assig,p_versio:ver,p_solucionari:solObj});
-  };
-  const fIn=$("#exSolFile");
-  if(fIn)fIn.onchange=async ev=>{
-   const f=ev.target.files&&ev.target.files[0];if(!f)return;
-   try{
-    const parsed=JSON.parse(await f.text());
-    const llista=Array.isArray(parsed.versions)?parsed.versions:[parsed];
-    let n=0;
-    for(const item of llista){
-     const exId=item.examen_id||item.id,assig=item.assig||parsed.assig,ver=String(item.versio||"A").toUpperCase();
-     if(!exId||!assig||!Array.isArray(item.preguntes))throw "Falta examen_id, assig o preguntes";
-     await desaSolItem(exId,assig,ver,item);n++;
-    }
-    toast(`${n} solucionari${n===1?"":"s"} privat${n===1?"":"s"} pujat${n===1?"":"s"} correctament`);
-    vistaExamensSeccio(c);
-   }catch(err){toast(`No s'ha pogut importar el JSON (${err})`,"err")}
-   ev.target.value="";
-  };
-  c.querySelectorAll("[data-exsol-veure]").forEach(b=>b.onclick=async()=>{
-   const id=b.dataset.exsolVeure,solObj=await llegeixSolucionari(id);
-   if(!solObj){toast("Solucionari no trobat","err");return}
-   const ps=Array.isArray(solObj.preguntes)?solObj.preguntes:[];
-   obrePanell({titol:`🔒 Solucionari · ${id}`,cos:`<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px"><p class="muted" style="margin:0;font-size:12.5px">Només visible a /admin/. Mai enviat a l'alumne.</p><button type="button" class="btn sec petit" id="exSolPanPrint">🖨️ Imprimeix A4</button></div>
-    ${ps.map(p=>`<div style="padding:10px 12px;border-radius:var(--r1);border:1px solid var(--border);margin-bottom:10px;background:var(--card2)">
-     <div style="display:flex;justify-content:space-between;margin-bottom:6px"><b>Pregunta ${esc(p.num)}</b><span class="pill info">${esc(p.punts||"")} p.</span></div>
-     ${Array.isArray(p.criteris)?`<ul style="margin:0 0 6px;padding-left:18px;font-size:12.5px">${p.criteris.map(cr=>`<li>${esc(cr.txt)} (<b>${esc(cr.p)} p.</b>)</li>`).join("")}</ul>`:""}
-     ${p.model?`<div style="padding:7px 9px;border-radius:6px;background:var(--ok-bg);color:var(--ok);font-size:13px;margin-bottom:6px"><b>Resposta model:</b> ${esc(p.model)}</div>`:""}
-     ${p.errorTipic?`<div style="padding:7px 9px;border-radius:6px;background:var(--bad-bg);color:var(--bad);font-size:12.5px"><b>Error típic:</b> ${esc(p.errorTipic)}</div>`:""}
-     ${p.alsDeures?`<div style="padding:7px 9px;border-radius:6px;background:var(--warn-bg);color:var(--warn);font-size:12.5px;margin-top:6px"><b>Als deures…</b> ${esc(p.alsDeures)}</div>`:""}
-    </div>`).join("")}`});
-   const bp=$("#exSolPanPrint");if(bp)bp.onclick=()=>exImprimeixSolA4(id,solObj);
-  });
-  c.querySelectorAll("[data-exsol-print]").forEach(b=>b.onclick=async()=>{
-   const id=b.dataset.exsolPrint,solObj=await llegeixSolucionari(id);
-   if(!solObj){toast("Solucionari no trobat","err");return}
-   exImprimeixSolA4(id,solObj);
-  });
-  const sf=$("#exSolForm");
-  if(sf)sf.onsubmit=async ev=>{
-   ev.preventDefault();const fd=new FormData(ev.target);
-   let parsed;try{parsed=JSON.parse(fd.get("sol"))}catch(e){toast("JSON no vàlid","err");return}
-   const exId=fd.get("examen_id"),assig=fd.get("assig"),ver=fd.get("versio");
-   try{await desaSolItem(exId,assig,ver,parsed);toast("Solucionari privat desat");vistaExamensSeccio(c)}catch(err){toast(`Error: ${err}`,"err")}
-  };
  }
 }
 

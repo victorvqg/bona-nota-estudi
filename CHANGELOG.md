@@ -5,6 +5,18 @@ Com es numeren i com es puja una versió: apartat «Versions» del [README](READ
 
 Les versions fins a la 2.3.0 es van numerar després de publicar-les, a partir de l'historial de commits.
 
+## 3.6.0 · 2026-12-09
+
+### Afegit
+- **Pla Mestre SDD d'Exportació en PDF A4 per a correcció externa (`docs/SDD-EXAMEN-PDF-EXTERN.md` · `PDF-01`–`PDF-03`):**
+  - **Motor compartit de PDF A4 ([assets/bonanota-examen-pdf.js](assets/bonanota-examen-pdf.js)):** renderitza en A4 fidel els **11 arquetips de preguntes** amb enunciats, text base, respostes de l'alumne (o *(Sense resposta)*), capçalera formal (*Alumne, Data, Temps, Predicció, Nota*), caselles `___ / X p.` + `☐ A B C D E` i **Full de correcció** final, amb nom de fitxer automàtic (`Examen_<Alumne>_<examen_id>_<Data>`), 0 dependències externes i 0 solucionari.
+  - **Índex públic [`admin/examens.json`](admin/examens.json):** generat automàticament per `motor/tot.py` des de `motor/examens/*.json` perquè `/admin/` generi exactament el mateix PDF A4.
+  - **Historial d'entregues amb botó `📄 PDF`** a la pestanya `Examen` de l'alumne (`motor/plantilla-estudi-interactiu.html`).
+
+### Canviat
+- **Flux alumne (`assets/bonanota-examens.js`):** desactivada la correcció IA automàtica en entregar; la pantalla d'entrega posa com a acció principal **«📄 Descarrega / Imprimeix PDF de l'examen»** per poder corregir externament.
+- **Panell `/admin/?v=examens` (`admin/index.html`):** simplificat a 2 pestanyes netes (**Entregues i PDF** amb botó directe `📄 PDF` en 1 clic a cada fila, lectura ràpida, esborrat i CSV + **Control de versions A/B**), eliminant la correcció manual, la rúbrica, el botó IA i els solucionaris dins `/admin/`.
+
 ## 3.5.4 · 2026-12-09
 
 ### Corregit
