@@ -201,7 +201,7 @@ print(f"✓ versió {trobat.group(1)} al peu de la portada i dels mons, al taule
 #    i, si no coincideixen, es recarrega sola), versio.json i el service worker (app instal·lable i sense connexió).
 gsap_sw = [f"lib/gsap/{f}" for f in ["gsap.min.js", "MotionPathPlugin.min.js", "SplitText.min.js", "Physics2DPlugin.min.js", "CustomEase.min.js"]]
 v_vis = hashlib.sha1((arrel / "assets" / "bonanota-visuals.js").read_bytes()).hexdigest()[:8]
-fitxers_sw = ["./", "index.html", f"sprites.js?v={v_spr}", f"assets/bonanota-visuals.js?v={v_vis}", "motor/mons.json", "manifest.webmanifest", "icones/icona-192.png", "icones/icona-512.png", "perfil/", "pares/", "suggeriments/", "jocs/arkanoid/"] + gsap_sw + [m["carpeta"] + "/" for m in mons]
+fitxers_sw = ["./", "index.html", f"sprites.js?v={v_spr}", f"assets/bonanota-visuals.js?v={v_vis}", "assets/fonts/nunito-latin.woff2", "assets/fonts/press-start-2p-latin.woff2", "motor/mons.json", "manifest.webmanifest", "icones/icona-192.png", "icones/icona-512.png", "perfil/", "pares/", "suggeriments/", "jocs/arkanoid/"] + gsap_sw + [m["carpeta"] + "/" for m in mons]
 pagines = ["index.html", "perfil/index.html", "pares/index.html", "suggeriments/index.html", "jocs/arkanoid/index.html"] + [m["carpeta"] + "/index.html" for m in mons]
 h = hashlib.sha1()
 for f in ["index.html", "sprites.js"] + pagines[1:]:
