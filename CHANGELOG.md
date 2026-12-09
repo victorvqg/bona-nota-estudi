@@ -5,6 +5,11 @@ Com es numeren i com es puja una versió: apartat «Versions» del [README](READ
 
 Les versions fins a la 2.3.0 es van numerar després de publicar-les, a partir de l'historial de commits.
 
+## 3.6.2 · 2026-12-09
+
+### Eliminat
+- **Pestanya «Exàmens» del panell `/admin/` (`docs/SDD-RETIRADA-ADMIN-EXAMENS.md`):** retirada de `admin/index.html` (el menú torna a **9 botons** nets; les visites antigues a `?v=examens` redirigeixen suaument a *Inici*) i eliminat l'índex auxiliar `admin/examens.json` de `motor/tot.py`. El flux d'exàmens reals i exportació en PDF A4 per a l'alumne (i les dades a Supabase) es mantenen 100 % intactes.
+
 ## 3.6.1 · 2026-12-09
 
 ### Canviat

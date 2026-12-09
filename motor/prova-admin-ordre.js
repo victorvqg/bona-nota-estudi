@@ -87,7 +87,7 @@ function respon(st, f) {
    const { ctx, p, errors } = await obre("/admin/");
    await p.waitForSelector("#tAlertes table", { state: "attached" });
    const menu = await p.$$eval("#nav .nav-b", b => b.map(x => x.textContent.trim()).join(" · "));
-   ok(menu === "Inici · Control ràpid · Nens · Mons · Exàmens · Activitat · Rànquing · Xat · Bústia · Còpies", `menú: ${menu}`);
+   ok(menu === "Inici · Control ràpid · Nens · Mons · Activitat · Rànquing · Xat · Bústia · Còpies", `menú: ${menu}`);
    const ordre = await p.$$eval("#contingut .graella > section, #contingut .graella > div", s => s.map(x => x.id).filter(Boolean));
    ok(ordre.indexOf("alertes") > -1 && !ordre.includes("control"), `Alertes a Inici i Control ràpid fora d'Inici (${ordre.join(", ")})`);
    await p.click('#nav [data-v="control"]');
@@ -129,12 +129,12 @@ function respon(st, f) {
    ok(p.url().includes("v=copies") && !p.url().includes("tab=copies") && (await p.isHidden("#periodeWrap")), "?v=config&tab=copies porta a la secció Còpies (?v=copies) amb el període amagat");
    await ctx.close();
   }
-  console.log("4) Mòbil: barra inferior amb 10 botons");
+  console.log("4) Mòbil: barra inferior amb 9 botons");
   for (const w of [360, 390]) {
    const { ctx, p, errors } = await obre("/admin/", { viewport: { width: w, height: 760 } });
    await p.waitForSelector("#navInf button");
    const n = await p.$$eval("#navInf button", b => b.filter(x => x.offsetParent).length);
-   ok(n === 10 && await p.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth), `${w} px: 10 botons a la barra de baix i cap scroll horitzontal`);
+   ok(n === 9 && await p.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth), `${w} px: 9 botons a la barra de baix i cap scroll horitzontal`);
    ok(errors.length === 0, "cap error de JS");
    await ctx.close();
   }

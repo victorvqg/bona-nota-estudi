@@ -819,7 +819,6 @@ tr.ll-off td:first-child,tr.ll-off .ll-nums{opacity:.55}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js"></script>
 <script src="../sprites.js?v=4a318b95"></script>
-<script src="../assets/bonanota-examen-pdf.js"></script>
 </head>
 <body>
 <a class="salta" href="#contingut">Salta al contingut</a>
@@ -872,7 +871,7 @@ tr.ll-off td:first-child,tr.ll-off .ll-nums{opacity:.55}
 <script>
 // ====================== CONFIGURACIÓ ======================
 const DEMO=/[?&]demo\b/.test(location.search);
-const VERSIO_ADMIN="3.6.1";
+const VERSIO_ADMIN="3.6.2";
 window.addEventListener("error",e=>{const b=document.getElementById("errG");if(b){b.style.display="flex";b.textContent="⚠ Error del tauler (envia-ho a Claude): "+(e.message||e)+(e.lineno?" · línia "+e.lineno:"")}});
 window.addEventListener("unhandledrejection",e=>{const b=document.getElementById("errG");if(b){b.style.display="flex";b.textContent="⚠ Error del tauler (envia-ho a Claude): "+((e.reason&&e.reason.message)||e.reason)}});
 // a localhost, fora el service worker d'abans (si n'hi havia un de vell, podia deixar /admin en blanc)
@@ -1374,12 +1373,12 @@ window.bnAdminAvisVersio=avisVersioNova;
 
 // ====================== MENÚ, GESTOR D'ADREÇA WEB I CAPÇALERA ======================
 // «sessions» es diu Activitat (fase 3 del pla de l'admin) però conserva l'id a l'adreça (?v=sessions) perquè els enllaços vells funcionin
-const MENU=[["inici","Inici","inici"],["control","Control ràpid","ajust","Control"],["nens","Nens","nens"],["mons","Mons","llibre"],["examens","Exàmens","examen"],["sessions","Activitat","sessions"],["ranquing","Rànquing","trofeu"],["xat","Xat","xat"],["bustia","Bústia","correu"],["copies","Còpies","copies"]];
-const VISTES_OK=new Set(["inici","control","nens","mons","examens","sessions","ranquing","xat","bustia","copies","config"]);
+const MENU=[["inici","Inici","inici"],["control","Control ràpid","ajust","Control"],["nens","Nens","nens"],["mons","Mons","llibre"],["sessions","Activitat","sessions"],["ranquing","Rànquing","trofeu"],["xat","Xat","xat"],["bustia","Bústia","correu"],["copies","Còpies","copies"]];
+const VISTES_OK=new Set(["inici","control","nens","mons","sessions","ranquing","xat","bustia","copies","config"]);
 const PERIODES=[[1,"Avui","avui"],[7,"7 dies","7d"],[30,"30 dies","30d"],[365,"Curs","curs"]];
 const DIES_DE_P={avui:1,"7d":7,"30d":30,curs:365};
 const P_DE_DIES={1:"avui",7:"7d",30:"30d",365:"curs"};
-const TABS_DEF={nens:"llista",mons:"llista",examens:"intents",sessions:"sessions",ranquing:"classificacio",config:"horaris"};
+const TABS_DEF={nens:"llista",mons:"llista",sessions:"sessions",ranquing:"classificacio",config:"horaris"};
 const FITXA_TABS={resum:"tb-resum","tb-resum":"tb-resum",grafics:"tb-graf",graf:"tb-graf","tb-graf":"tb-graf",apr:"tb-apr","tb-apr":"tb-apr",aprenentatge:"tb-apr",ses:"tb-ses","tb-ses":"tb-ses",sessions:"tb-ses",nuv:"tb-nuv","tb-nuv":"tb-nuv",nuvol:"tb-nuv"};
 const FITXA_SLUG={"tb-resum":"resum","tb-graf":"grafics","tb-apr":"apr","tb-ses":"ses","tb-nuv":"nuv"};
 const MON_TABS={resum:"mtb-resum","mtb-resum":"mtb-resum",domini:"mtb-domini","mtb-domini":"mtb-domini",errors:"mtb-domini",obertes:"mtb-obertes","mtb-obertes":"mtb-obertes",taller:"mtb-taller","mtb-taller":"mtb-taller",lab:"mtb-lab","mtb-lab":"mtb-lab"};
@@ -1511,7 +1510,7 @@ const LF=()=>LOGS.filter(l=>(!TF.assig||l.assig===TF.assig)&&(!TF.nom||clauNen(l
 async function pinta(){
  GRAF.forEach(g=>g.destroy());GRAF=[];temaGrafics();
  marcaMenu();
- const titols={inici:"Inici",control:"Control ràpid",nens:ELEM?"Fitxa del nen":"Nens",mons:ELEM?"Fitxa del món":"Mons",examens:"Exàmens",sessions:"Activitat",ranquing:"Rànquing",xat:"Xat",bustia:"Bústia",copies:"Còpies",config:"Configuració"};
+ const titols={inici:"Inici",control:"Control ràpid",nens:ELEM?"Fitxa del nen":"Nens",mons:ELEM?"Fitxa del món":"Mons",sessions:"Activitat",ranquing:"Rànquing",xat:"Xat",bustia:"Bústia",copies:"Còpies",config:"Configuració"};
  $("#titol").textContent=titols[VISTA]||"Inici";
  const c=$("#contingut");
  if(VISTA==="inici")return vistaInici(c);
@@ -1522,7 +1521,6 @@ async function pinta(){
  if(VISTA==="nens")return vistaNensSeccio(c);
  if(VISTA==="mons"&&ELEM)return detallMon(c,ELEM);
  if(VISTA==="mons")return vistaMonsSeccio(c);
- if(VISTA==="examens")return vistaExamensSeccio(c);
  if(VISTA==="sessions")return vistaSessionsSeccio(c);
  if(VISTA==="ranquing")return vistaRanquingSeccio(c);
  if(VISTA==="xat")return vistaXatModeracio(c);
@@ -6868,156 +6866,6 @@ async function vistaBustia(c){
   if(BUS_OBRE_ID!=null){const obId=BUS_OBRE_ID;BUS_OBRE_ID=null;if(items.some(x=>+x.id===+obId))obreDetall(obId)}
  };
  pintaLlista();
-}
-
-// ====================== EXÀMENS REALS (PDF-03 · ENTREGUES I EXPORTACIÓ PDF A4) ======================
-let EX_CATALOG=null;
-let EX_DEMO_DATA={
- intents:[
-  {id:901,ts:new Date(Date.now()-3600e3*2).toISOString(),k:"ona",nom:"Ona",assig:"historias",examen_id:"historias-u4-a",versio:"A",mode:"real",prediccio:7.5,durada_s:2420,checklist_ok:true,respostes:{p1:"Narrador interno, porque cuenta en primera persona: «subimos», «mis».",p4_sn:"no",p4_pq:"El autor escribe la obra y el narrador es la voz ficticia.",p6_f0:"unas serpientes largas",p6_t0:"2",p10_l0:"b",p10_r0:"Terminación -aba.",p11_t0:"abogado"}},
-  {id:902,ts:new Date(Date.now()-3600e3*18).toISOString(),k:"pau",nom:"Pau",assig:"historias",examen_id:"historias-u4-a",versio:"A",mode:"real",prediccio:8.5,durada_s:2780,checklist_ok:true,respostes:{p1:"Interno porque habla en primera persona.",p2:"El nudo empieza cuando se rompe el hilo."}},
-  {id:903,ts:new Date(Date.now()-3600e3*46).toISOString(),k:"nora",nom:"Nora",assig:"historias",examen_id:"historias-u4-b",versio:"B",mode:"real",prediccio:7,durada_s:2100,checklist_ok:true,respostes:{p1:"Narrador externo en tercera persona."}}
- ],
- config:[
-  {assig:"historias",versio_a_oberta:true,versio_b_oberta:true}
- ]
-};
-
-async function carregaCatalegExamens(){
- if(EX_CATALOG)return EX_CATALOG;
- try{
-  const r=await fetch("examens.json",{cache:"no-cache"});
-  EX_CATALOG=r.ok?await r.json():{};
- }catch(e){EX_CATALOG={}}
- return EX_CATALOG;
-}
-
-async function rpcExamens(nomRpc,params){
- const r=await fetch(API.replace("bn_admin_logs",nomRpc),{method:"POST",headers:{apikey:KEY,"Content-Type":"application/json"},body:JSON.stringify(Object.assign({p_email:CRED.e,p_pass:CRED.p},params||{}))});
- if(r.status===404)throw "falta";
- const j=await r.json().catch(()=>null);
- if(!r.ok)throw (j&&j.message)||`HTTP ${r.status}`;
- return j;
-}
-
-async function exObrePdf(x){
- const cat=await carregaCatalegExamens();
- const ver=(cat&&cat[x.examen_id])||{id:x.examen_id,titol:`${nomAssig(x.assig)} · ${x.examen_id}`,versio:x.versio||"A",llengua:"ca",preguntes:[]};
- if(window.BonaNotaExamenPDF&&typeof window.BonaNotaExamenPDF.obre==="function"){
-  const ok=window.BonaNotaExamenPDF.obre(ver,x,{llengua:ver.llengua||"ca",ambRespostes:true,ambCasellesCorreccio:true});
-  if(!ok)toast("Permet finestres emergents per obrir el PDF de l'examen","err");
- }else{
-  toast("No s'ha carregat el mòdul de PDF","err");
- }
-}
-
-async function vistaExamensSeccio(c){
- const tabAct=TAB==="control"?"control":"intents";
- c.innerHTML=esqTaula();
- let data=null;
- if(DEMO){
-  data={intents:EX_DEMO_DATA.intents,config:EX_DEMO_DATA.config};
- }else{
-  try{
-   data=await rpcExamens("bn_admin_examens",{p_dies:DIES,p_assig:null,p_nom:null});
-  }catch(err){
-   c.innerHTML=err==="falta"?avisSQL("supabase/bn_examens_v2.sql","La secció d'Exàmens encara no està activada a la base de dades."):avisErr(`No s'ha pogut carregar Exàmens (${err}).`);
-   return;
-  }
- }
- const intents=data.intents||[],cfg=data.config||[];
- const fmtN=v=>v==null?"—":String(v).replace(".",",");
- const fmtMin=s=>s&&s>0?`${Math.floor(s/60)} min`:"—";
- const verA=intents.filter(x=>x.versio==="A").length,verB=intents.filter(x=>x.versio==="B").length;
- const preds=intents.filter(x=>x.prediccio!=null).map(x=>Number(x.prediccio));
- const predMitj=preds.length?Math.round(preds.reduce((a,b)=>a+b,0)/preds.length*100)/100:null;
- const temps=intents.filter(x=>x.durada_s>0).map(x=>Number(x.durada_s));
- const tempsMitj=temps.length?Math.round(temps.reduce((a,b)=>a+b,0)/temps.length):0;
-
- const kpisHtml=`<div class="kpis kpis-4" style="margin-bottom:14px">
-  <div class="kpi"><span class="kpi-t">Exàmens entregats</span><span class="kpi-v">${intents.length}</span><div class="kpi-p"><span class="kpi-s">A: ${verA} · B: ${verB}</span></div></div>
-  <div class="kpi"><span class="kpi-t">Predicció mitjana</span><span class="kpi-v">${predMitj!=null?fmtN(predMitj)+"/10":"—"}</span><div class="kpi-p"><span class="kpi-s">Nota que creien treure</span></div></div>
-  <div class="kpi"><span class="kpi-t">Temps mitjà</span><span class="kpi-v">${fmtMin(tempsMitj)}</span><div class="kpi-p"><span class="kpi-s">Durada en pantalla</span></div></div>
-  <div class="kpi"><span class="kpi-t">Correcció externa</span><span class="kpi-v">PDF A4</span><div class="kpi-p"><span class="kpi-s">Enunciats + respostes + A–E</span></div></div>
- </div>`;
-
- const tabsHtml=`<div class="seg" role="tablist" aria-label="Seccions d'exàmens" style="margin-bottom:14px">
-  ${[["intents","Entregues i PDF"],["control","Control de versions"]].map(([id,t])=>`<button type="button" role="tab" aria-pressed="${tabAct===id}" data-extab="${id}">${t}</button>`).join("")}
- </div>`;
-
- let cos="";
- if(tabAct==="intents"){
-  cos=card("exIntents","","examen","Exàmens entregats (exportació PDF per corregir externament)","Prem «📄 PDF» a qualsevol entrega per obrir l'examen complet amb les respostes de l'alumne i les caselles de puntuació llest per imprimir o desar en PDF.",`
-   <div class="tb-bar" style="margin-bottom:10px">
-    <div class="cerca">${ic("cerca")}<input id="exCerca" type="search" placeholder="Cerca alumne o examen…"></div>
-    <button type="button" class="btn sec petit" id="exCsv">${ic("baixar")}<span>Exporta CSV</span></button>
-   </div>
-   <div id="exTaulaHost"></div>`);
- }else{
-  const cfgMap=new Map(cfg.map(x=>[x.assig,x]));
-  const monsCfg=Object.entries(ASSIGS).map(([id,n])=>{
-   const r=cfgMap.get(id)||{assig:id,versio_a_oberta:true,versio_b_oberta:true};
-   return `<tr><td><b>${esc(n)}</b> <small class="muted">(${esc(id)})</small></td>
-    <td><button type="button" class="btn petit ${r.versio_a_oberta?"":"sec"}" data-excfg="${esc(id)}" data-k="versio_a_oberta" data-v="${!r.versio_a_oberta}">${r.versio_a_oberta?"Oberta ✓":"Tancada 🔒"}</button></td>
-    <td><button type="button" class="btn petit ${r.versio_b_oberta?"":"sec"}" data-excfg="${esc(id)}" data-k="versio_b_oberta" data-v="${!r.versio_b_oberta}">${r.versio_b_oberta?"Oberta ✓":"Tancada 🔒"}</button></td>
-   </tr>`;
-  }).join("");
-  cos=card("exCtrl","c-12","config","Control de versions A / B per món","Obre o tanca les versions A i B en temps real sense redesplegar.",`
-   <div style="overflow-x:auto"><table class="t" style="width:100%;border-collapse:collapse"><thead><tr><th style="text-align:left;padding:8px">Món</th><th style="text-align:left;padding:8px">Versió A</th><th style="text-align:left;padding:8px">Versió B</th></tr></thead><tbody>${monsCfg}</tbody></table></div>`);
- }
-
- c.innerHTML=kpisHtml+tabsHtml+cos;
- c.querySelectorAll("[data-extab]").forEach(b=>b.onclick=()=>{TAB=b.dataset.extab;escriuUrl(true);vistaExamensSeccio(c)});
-
- if(tabAct==="intents"){
-  const pintaT=()=>{
-   const q=($("#exCerca").value||"").trim().toLowerCase();
-   const fl=intents.filter(x=>!q||`${x.nom} ${x.assig} ${x.examen_id}`.toLowerCase().includes(q));
-   $("#exTaulaHost").innerHTML=fl.length?`<div style="overflow-x:auto"><table class="t" style="width:100%;border-collapse:collapse"><thead><tr><th style="text-align:left;padding:8px">Alumne</th><th style="text-align:left;padding:8px">Món / Examen</th><th style="text-align:left;padding:8px">Ver.</th><th style="text-align:right;padding:8px">Pred.</th><th style="text-align:right;padding:8px">Temps</th><th style="text-align:left;padding:8px">Data</th><th style="text-align:right;padding:8px">Accions</th></tr></thead><tbody>${fl.map(x=>`<tr class="clic" data-ex-id="${x.id}" tabindex="0" style="cursor:pointer;border-top:1px solid var(--border)"><td style="padding:8px"><b>${esc(x.nom)}</b></td><td style="padding:8px">${esc(nomAssig(x.assig))} <small class="muted">${esc(x.examen_id)}</small></td><td style="padding:8px"><span class="pill info">${esc(x.versio||"A")}</span></td><td style="padding:8px;text-align:right">${x.prediccio!=null?fmtN(x.prediccio)+"/10":"—"}</td><td style="padding:8px;text-align:right" class="muted">${fmtMin(x.durada_s)}</td><td style="padding:8px" class="muted">${esc(String(x.ts||"").slice(0,10))}</td><td style="padding:8px;text-align:right"><button type="button" class="btn petit" data-ex-pdf="${x.id}">📄 PDF</button></td></tr>`).join("")}</tbody></table></div>`:`<p class="muted">Cap examen entregat amb aquest filtre.</p>`;
-  };
-  pintaT();
-  $("#exCerca").oninput=pintaT;
-  $("#exCsv").onclick=()=>{
-   const linies=[["id","data","alumne","mon","examen_id","versio","prediccio","durada_s"].join(",")];
-   intents.forEach(x=>linies.push([x.id,String(x.ts||"").slice(0,10),`"${String(x.nom||"").replace(/"/g,'""')}"`,x.assig,x.examen_id,x.versio||"A",x.prediccio??"",x.durada_s??""].join(",")));
-   const blob=new Blob([linies.join("\n")],{type:"text/csv;charset=utf-8"}),a=document.createElement("a");
-   a.href=URL.createObjectURL(blob);a.download="bona-nota-examens.csv";a.click();
-  };
-  $("#exTaulaHost").onclick=async e=>{
-   const btPdf=e.target.closest("[data-ex-pdf]");
-   if(btPdf){
-    const x=intents.find(i=>String(i.id)===btPdf.dataset.exPdf);
-    if(x)exObrePdf(x);
-    return;
-   }
-   const tr=e.target.closest("tr[data-ex-id]");if(!tr)return;
-   const x=intents.find(i=>String(i.id)===tr.dataset.exId);if(!x)return;
-   const resEntries=x.respostes&&typeof x.respostes==="object"?Object.entries(x.respostes).filter(([,v])=>String(v||"").trim()):[];
-   obrePanell({titol:`${x.nom} · ${x.examen_id} (${x.versio||"A"})`,cos:`
-    <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px">
-     <span class="pill info">Predicció: ${x.prediccio!=null?fmtN(x.prediccio)+"/10":"—"}</span>
-     <span class="pill neutre">Temps: ${fmtMin(x.durada_s)}</span>
-     <span class="pill neutre">${esc(String(x.ts||"").slice(0,10))}</span>
-    </div>
-    <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px">
-     <button type="button" class="btn petit" id="exPanPdf">📄 Descarrega / Imprimeix PDF (A4)</button>
-     <button type="button" class="btn perill-sec petit" id="exBtDel">Esborra intent</button>
-    </div>
-    <h3 style="margin:0 0 8px;font-size:14px">Respostes enviades (${resEntries.length} camps)</h3>
-    <div>${resEntries.length?resEntries.map(([rk,rv])=>`<div style="padding:7px 9px;border-radius:var(--r1);background:var(--card2);border:1px solid var(--border);margin-bottom:6px;font-size:13px"><b>${esc(rk)}:</b> ${esc(rv)}</div>`).join(""):`<p class="muted">Sense respostes digitals registrades.</p>`}</div>`});
-   $("#exPanPdf").onclick=()=>exObrePdf(x);
-   $("#exBtDel").onclick=async()=>{
-    if(DEMO){EX_DEMO_DATA.intents=EX_DEMO_DATA.intents.filter(i=>i.id!==x.id);tancaPanell();toast("Intent esborrat");vistaExamensSeccio(c);return}
-    try{await rpcExamens("bn_admin_examen_edita",{p_id:x.id,p_accio:"esborra"});tancaPanell();toast("Intent esborrat");vistaExamensSeccio(c)}catch(err){toast(`Error: ${err}`,"err")}
-   };
-  };
- }else{
-  c.querySelectorAll("[data-excfg]").forEach(b=>b.onclick=async()=>{
-   const assig=b.dataset.excfg,k=b.dataset.k,v=b.dataset.v==="true";
-   if(DEMO){let r=EX_DEMO_DATA.config.find(x=>x.assig===assig);if(!r){r={assig,versio_a_oberta:true,versio_b_oberta:true};EX_DEMO_DATA.config.push(r)}r[k]=v;toast(`Configuració de ${assig} actualitzada`);vistaExamensSeccio(c);return}
-   try{await rpcExamens("bn_admin_examen_config",{p_assig:assig,p_patch:{[k]:v}});toast("Configuració actualitzada");vistaExamensSeccio(c)}catch(err){toast(`Error: ${err}`,"err")}
-  });
- }
 }
 
 // ====================== INICI ======================
