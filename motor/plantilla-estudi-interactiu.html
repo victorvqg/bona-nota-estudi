@@ -1566,13 +1566,11 @@ function pintaExamen(obreMapa){
  }
  const exTest=JOCS.filter(t=>t[0]==="examen"||t[0]==="examreal");
  h+=`<h2 class="sec">⚡ Simulacre ràpid (tipus test)</h2><div class="grid">${tilesJocs(exTest)}</div>`;
- h+=bossCarta();
- if(OB&&OB.length)h+=`<h2 class="sec">${ICO.obertes} Entrenament de preguntes obertes (1 a 1)</h2><div class="grid-ob">${tileObertes()}</div>`;
  app.innerHTML=h;
 }
 const JOCS=[...ASSIG.jocs.map(j=>[j.id,j.ic,j.titol,j.sub,j.col]),["examen","🏆","Examen sorpresa","15 preguntes de tot","#fee2e2"],["examreal","📝","Examen de veritat","10 preguntes · nota sobre 10","#e0e7ff"]];
 function tilesJocs(llista){return (llista||JOCS).map(([id,ic,t,s,c])=>{if(MODE_TAST&&!jocObertTast(id))return `<div class="tile tast-bloc" role="button" tabindex="0" onclick="joc('${id}')"><div class="ic" style="background:${c}">${ic}</div><b>${t}</b><small>${s}</small><div class="peu"><span class="etq">🔒 Amb nom i PIN</span></div></div>`;const r=S.jocs[id]||[];const ul=r.length?r[r.length-1]:null;if(MODE_TAST)return `<div class="tile" role="button" tabindex="0" onclick="joc('${id}')"><div class="ic" style="background:${c}">${ic}</div><b>${t}</b><small>${s}</small><div class="peu"><span class="etq ${ul!==null?'ap':'etq-mostra'}">${ul===null?"👀 Mostra":`Provat ${r.length}×`}</span>${ul!==null?`<span class="pc" style="margin-left:auto">${ul}%</span>`:""}</div></div>`;return `<div class="tile" role="button" tabindex="0" onclick="joc('${id}')"><div class="ic" style="background:${c}">${ic}</div><b>${t}</b><small>${s}</small><div class="peu"><span class="etq ${ul!==null?'ap':''}">${ul===null?"Nou":`Jugat ${r.length}×`}</span>${ul!==null?`<span class="pc" style="margin-left:auto">${ul}%</span>`:""}</div></div>`}).join("")}
-function pintaJocs(){app.innerHTML=(TE_EXAMENS?"":bossCarta())+seccionsJocs()}
+function pintaJocs(){app.innerHTML=bossCarta()+seccionsJocs()}
 // si algun joc porta «grup», els jocs surten per seccions (en l'ordre en què apareixen); els exàmens del motor van al grup de l'examen
 function seccionsJocs(){const llista=TE_EXAMENS?JOCS.filter(t=>t[0]!=="examen"&&t[0]!=="examreal"):JOCS;
  if(!ASSIG.jocs.some(j=>j.grup))return `<h2 class="sec">${ICO.jocs} Jocs</h2><div class="grid">${tilesJocs(llista)}</div>`;

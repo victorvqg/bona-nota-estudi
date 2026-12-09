@@ -22,7 +22,7 @@ window.BN_ACT={arrel:"../../"};
 // En tornar a l'app després de més de 10 minuts amagada: a la portada recarrega sola; dins d'un món, com que el nen pot
 // estar a mig test, només surt un avís amb un botó per actualitzar quan vulgui.
 (function(){
- const C=window.BN_ACT||{},ARREL=C.arrel||"./",VER="9ae5f3ae59",KR="bn_act_recarrega",DEU=6e5;
+ const C=window.BN_ACT||{},ARREL=C.arrel||"./",VER="e435335e57",KR="bn_act_recarrega",DEU=6e5;
  if(location.protocol==="file:"||VER.indexOf("__")===0||!window.fetch)return;
  let fet=0,amagat=0;
  const quan=f=>document.body?f():document.addEventListener("DOMContentLoaded",f);
@@ -1021,7 +1021,7 @@ body.suau svg .fgL{animation:none!important;stroke-dashoffset:0}
 </header>
 <div id="avisNitWrap" class="avis-global-wrap"></div>
 <main id="app"></main>
-<div class="peu-pag"><a id="lkSugMon" href="../../suggeriments/?tipus=error" style="color:var(--gris);text-decoration:none;font-weight:700;font-size:12.5px;margin-right:10px">🐛 Has trobat un error?</a><small class="bn-versio">versió 2.102.0</small></div>
+<div class="peu-pag"><a id="lkSugMon" href="../../suggeriments/?tipus=error" style="color:var(--gris);text-decoration:none;font-weight:700;font-size:12.5px;margin-right:10px">🐛 Has trobat un error?</a><small class="bn-versio">versió 2.103.0</small></div>
 
 <script src="../../sprites.js?v=4a318b95"></script>
 <script src="../../assets/bonanota-visuals.js?v=90c6862f"></script>
@@ -1995,13 +1995,11 @@ function pintaExamen(obreMapa){
  }
  const exTest=JOCS.filter(t=>t[0]==="examen"||t[0]==="examreal");
  h+=`<h2 class="sec">⚡ Simulacre ràpid (tipus test)</h2><div class="grid">${tilesJocs(exTest)}</div>`;
- h+=bossCarta();
- if(OB&&OB.length)h+=`<h2 class="sec">${ICO.obertes} Entrenament de preguntes obertes (1 a 1)</h2><div class="grid-ob">${tileObertes()}</div>`;
  app.innerHTML=h;
 }
 const JOCS=[...ASSIG.jocs.map(j=>[j.id,j.ic,j.titol,j.sub,j.col]),["examen","🏆","Examen sorpresa","15 preguntes de tot","#fee2e2"],["examreal","📝","Examen de veritat","10 preguntes · nota sobre 10","#e0e7ff"]];
 function tilesJocs(llista){return (llista||JOCS).map(([id,ic,t,s,c])=>{if(MODE_TAST&&!jocObertTast(id))return `<div class="tile tast-bloc" role="button" tabindex="0" onclick="joc('${id}')"><div class="ic" style="background:${c}">${ic}</div><b>${t}</b><small>${s}</small><div class="peu"><span class="etq">🔒 Amb nom i PIN</span></div></div>`;const r=S.jocs[id]||[];const ul=r.length?r[r.length-1]:null;if(MODE_TAST)return `<div class="tile" role="button" tabindex="0" onclick="joc('${id}')"><div class="ic" style="background:${c}">${ic}</div><b>${t}</b><small>${s}</small><div class="peu"><span class="etq ${ul!==null?'ap':'etq-mostra'}">${ul===null?"👀 Mostra":`Provat ${r.length}×`}</span>${ul!==null?`<span class="pc" style="margin-left:auto">${ul}%</span>`:""}</div></div>`;return `<div class="tile" role="button" tabindex="0" onclick="joc('${id}')"><div class="ic" style="background:${c}">${ic}</div><b>${t}</b><small>${s}</small><div class="peu"><span class="etq ${ul!==null?'ap':''}">${ul===null?"Nou":`Jugat ${r.length}×`}</span>${ul!==null?`<span class="pc" style="margin-left:auto">${ul}%</span>`:""}</div></div>`}).join("")}
-function pintaJocs(){app.innerHTML=(TE_EXAMENS?"":bossCarta())+seccionsJocs()}
+function pintaJocs(){app.innerHTML=bossCarta()+seccionsJocs()}
 // si algun joc porta «grup», els jocs surten per seccions (en l'ordre en què apareixen); els exàmens del motor van al grup de l'examen
 function seccionsJocs(){const llista=TE_EXAMENS?JOCS.filter(t=>t[0]!=="examen"&&t[0]!=="examreal"):JOCS;
  if(!ASSIG.jocs.some(j=>j.grup))return `<h2 class="sec">${ICO.jocs} Jocs</h2><div class="grid">${tilesJocs(llista)}</div>`;

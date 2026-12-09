@@ -86,5 +86,38 @@ for (const m of mons) {
     : `${m.dades}: referències prohibides a ${fitxer} → ${trobades.slice(0, 4).join(", ")}`);
 }
 
-console.log(errors ? `\n✗ ${errors} comprovacions han fallat` : "\n✓ prova-mons: mons.json, admin, sprites, xat, dificultat i neteja coincideixen");
+console.log("7) motor/examens/*.json · esquema bn-examen-v2, suma exacta, neteja i ZERO solucionari al client");
+const dirEx = path.join(__dirname, "examens");
+if (fs.existsSync(dirEx)) {
+  const clausSolucionari = new Set(["model", "criteris", "errorTipic", "solucionari", "respostaModel", "respuestaModelo"]);
+  const buscaSol = (obj, cami = "") => {
+    const trob = [];
+    if (!obj || typeof obj !== "object") return trob;
+    if (Array.isArray(obj)) { obj.forEach((x, i) => trob.push(...buscaSol(x, `${cami}[${i}]`))); return trob; }
+    for (const [k, v] of Object.entries(obj)) {
+      if (clausSolucionari.has(k)) trob.push(`${cami}.${k}`);
+      trob.push(...buscaSol(v, `${cami}.${k}`));
+    }
+    return trob;
+  };
+  const fitxersEx = fs.readdirSync(dirEx).filter(f => f.endsWith(".json")).sort();
+  for (const f of fitxersEx) {
+    const rel = `motor/examens/${f}`;
+    const raw = llegeix(rel);
+    const ex = JSON.parse(raw);
+    ok(ex.schema === "bn-examen-v2" && Array.isArray(ex.versions) && ex.versions.length > 0, `${f}: schema bn-examen-v2 amb ${ex.versions ? ex.versions.length : 0} versions`);
+    const sol = buscaSol(ex);
+    ok(sol.length === 0, sol.length === 0 ? `${f}: 0 claus de solucionari al client (100% backend-only)` : `${f}: claus de solucionari prohibides → ${sol.join(", ")}`);
+    const trobNet = [];
+    raw.split("\n").forEach((l, idx) => { for (const [nom, re] of reglesNeteja) if (re.test(l)) trobNet.push(`L${idx + 1} (${nom})`); });
+    ok(trobNet.length === 0, trobNet.length === 0 ? `${f}: net d'editorials i pàgines de llibre` : `${f}: referències prohibides → ${trobNet.slice(0, 4).join(", ")}`);
+    for (const v of ex.versions || []) {
+      const tot = Number(v.puntuacioTotal || 10);
+      const suma = Math.round((v.preguntes || []).reduce((a, p) => a + (Number(p.punts) || 0), 0) * 100) / 100;
+      ok(suma === tot, `${f} (${v.versio || v.id}): suma exacta ${suma}/${tot} punts`);
+    }
+  }
+}
+
+console.log(errors ? `\n✗ ${errors} comprovacions han fallat` : "\n✓ prova-mons: mons.json, admin, sprites, xat, dificultat, neteja i exàmens coincideixen");
 process.exit(errors ? 1 : 0);

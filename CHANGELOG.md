@@ -5,6 +5,15 @@ Com es numeren i com es puja una versió: apartat «Versions» del [README](READ
 
 Les versions fins a la 2.3.0 es van numerar després de publicar-les, a partir de l'historial de commits.
 
+## 2.103.0 · 2026-12-09
+
+### Afegit
+- **Kit de creació d'Exàmens Reals per a mons nous (`FASE-04`):** plantilla estàndard [`motor/examens/_plantilla.json`](motor/examens/_plantilla.json) amb els 11 arquetips (Versió A i B, suma exacta `10,00 p.`) i guia pas a pas [`docs/MON-EXAMEN.md`](docs/MON-EXAMEN.md).
+- **Guardià automàtic de CI (`motor/prova-mons.js` §7):** valida automàticament tots els `motor/examens/*.json` (esquema `bn-examen-v2`, suma exacta de puntuació, zero editorials/pàgines i **zero claus de solucionari** al client).
+
+### Canviat
+- **Pestanya `Examen` neta i enfocada:** retirats el bàner del *Boss* (que es queda a la pestanya `Jocs`) i el bloc secundari d'obertes del Lobby d'`Examen` perquè l'alumne es concentri només en l'examen.
+
 ## 2.102.0 · 2026-12-09
 
 ### Afegit
