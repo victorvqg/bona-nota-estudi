@@ -39,6 +39,13 @@ _dolents = sorted(k for k in _dif if k not in _valids)
 assert not _dolents, f"motor/dificultat.json ({assig}): aquests ids no existeixen a motor/qids.json: {', '.join(_dolents)}"
 assert all(v in (1, 2, 3) for v in _dif.values()), f"motor/dificultat.json ({assig}): la dificultat ha de ser 1, 2 o 3"
 mons_js += "\nconst QDIF=" + json.dumps(_dif, separators=(",", ":")) + ";"
+# exàmens reals opt-in (motor/examens/<assig>.json → const EXAMENS={...}|null); zero impacte als mons sense fitxer
+_fex = d / "examens" / f"{assig}.json"
+if _fex.exists():
+    _ex = json.loads(_fex.read_text())
+    mons_js += "\nconst EXAMENS=" + json.dumps(_ex, ensure_ascii=False, separators=(",", ":")) + ";"
+else:
+    mons_js += "\nconst EXAMENS=null;"
 # sprites.js (els avatars de la salutació) amb «?v=<empremta>», la mateixa que tot.py posa a la portada
 import hashlib
 v_spr = hashlib.sha1((d.parent / "sprites.js").read_bytes()).hexdigest()[:8]

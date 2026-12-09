@@ -22,7 +22,7 @@ window.BN_ACT={arrel:"../../"};
 // En tornar a l'app després de més de 10 minuts amagada: a la portada recarrega sola; dins d'un món, com que el nen pot
 // estar a mig test, només surt un avís amb un botó per actualitzar quan vulgui.
 (function(){
- const C=window.BN_ACT||{},ARREL=C.arrel||"./",VER="c82442ec7e",KR="bn_act_recarrega",DEU=6e5;
+ const C=window.BN_ACT||{},ARREL=C.arrel||"./",VER="f56d8d674e",KR="bn_act_recarrega",DEU=6e5;
  if(location.protocol==="file:"||VER.indexOf("__")===0||!window.fetch)return;
  let fet=0,amagat=0;
  const quan=f=>document.body?f():document.addEventListener("DOMContentLoaded",f);
@@ -838,6 +838,41 @@ body.suau svg .fgL{animation:none!important;stroke-dashoffset:0}
 .etq.etq-mostra,.num.etq-mostra{background:#dbeafe;color:#1d4ed8;padding:2px 8px;border-radius:99px;font-weight:800}
 #popTastWrap{position:fixed;inset:0;z-index:90;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;padding:16px}
 #popTast{background:#fff;border-radius:20px;border:2px solid var(--vora);max-width:420px;width:100%;padding:20px;box-shadow:0 20px 50px rgba(15,23,42,.28);text-align:center}
+/* ---- Lobby d'Examen (opt-in: només en mons amb motor/examens/<mon>.json) ---- */
+.ex-cap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+.ex-cap h2{margin:0;display:flex;align-items:center;gap:8px;font-size:22px}
+.ex-badge{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:999px;background:var(--fons-suau,#eef2ff);color:var(--g1);font-weight:800;font-size:12.5px;border:1px solid var(--vora)}
+.ex-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;margin-bottom:16px}
+.ex-card{background:#fff;border:2px solid var(--vora);border-radius:18px;padding:18px;box-shadow:var(--sh-card,0 4px 12px rgba(15,23,42,.06));display:flex;flex-direction:column;gap:10px}
+.ex-card-cap{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.ex-ver{display:inline-flex;align-items:center;justify-content:center;padding:4px 11px;border-radius:999px;font-weight:900;font-size:12px;background:var(--g1);color:#fff;letter-spacing:.02em}
+.ex-meta{font-size:13px;color:var(--gris);font-weight:700}
+.ex-card h3{margin:0;font-size:18px;line-height:1.25}
+.ex-card p{margin:0;font-size:13.5px;color:var(--suau);line-height:1.45}
+.ex-acc{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:6px}
+.ex-acc .btn{min-height:44px}
+.ex-det{background:#fff;border:2px solid var(--vora);border-radius:16px;padding:12px 16px;margin-bottom:12px}
+.ex-det summary{cursor:pointer;font-weight:800;font-size:15px;list-style:none;display:flex;align-items:center;justify-content:space-between;min-height:44px;gap:10px}
+.ex-det summary::-webkit-details-marker{display:none}
+.ex-det summary::after{content:"▾";font-size:16px;color:var(--gris);transition:transform .15s}
+.ex-det[open] summary::after{transform:rotate(180deg)}
+.ex-mapa{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.ex-mp-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:12px;background:var(--fons-suau,#f8fafc);border:1px solid var(--vora)}
+.ex-mp-txt{flex:1;min-width:210px}
+.ex-mp-txt b{display:block;font-size:14px}
+.ex-mp-txt small{display:block;font-size:12.5px;color:var(--gris);margin-top:2px}
+.ex-sem{display:inline-flex;gap:6px;flex-wrap:wrap}
+.ex-sem button{min-height:44px;min-width:44px;padding:6px 11px;border-radius:10px;border:2px solid var(--vora);background:#fff;font:inherit;font-weight:800;font-size:12.5px;cursor:pointer;color:var(--text,#0f172a)}
+.ex-sem button[aria-pressed="true"].sem-ok{background:#dcfce7;border-color:#15803d;color:#14532d}
+.ex-sem button[aria-pressed="true"].sem-du{background:#fef3c7;border-color:#b45309;color:#78350f}
+.ex-sem button[aria-pressed="true"].sem-no{background:#fee2e2;border-color:#b91c1c;color:#7f1d1d}
+.ex-par-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;margin-top:10px}
+.ex-par{padding:11px 13px;border-radius:12px;background:var(--fons-suau,#f8fafc);border:1px solid var(--vora);font-size:13.5px;line-height:1.45}
+.ex-par b{color:var(--g1)}
+.ex-ct-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
+.ex-ct-bad{background:#fef2f2;border:1px solid #fecaca;border-radius:10px;padding:9px 11px;font-size:13px}
+.ex-ct-ok{background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;padding:9px 11px;font-size:13px}
+@media (max-width:680px){.ex-ct-row{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -858,7 +893,7 @@ body.suau svg .fgL{animation:none!important;stroke-dashoffset:0}
 </header>
 <div id="avisNitWrap" class="avis-global-wrap"></div>
 <main id="app"></main>
-<div class="peu-pag"><a id="lkSugMon" href="../../suggeriments/?tipus=error" style="color:var(--gris);text-decoration:none;font-weight:700;font-size:12.5px;margin-right:10px">🐛 Has trobat un error?</a><small class="bn-versio">versió 2.99.0</small></div>
+<div class="peu-pag"><a id="lkSugMon" href="../../suggeriments/?tipus=error" style="color:var(--gris);text-decoration:none;font-weight:700;font-size:12.5px;margin-right:10px">🐛 Has trobat un error?</a><small class="bn-versio">versió 2.100.0</small></div>
 
 <script src="../../sprites.js?v=4a318b95"></script>
 <script>
@@ -1785,12 +1820,14 @@ ASSIG.boss={
 const MONS=[{"id": "anglesgrammar", "clau": "right now", "ic": "⏱️", "materia": "Anglès", "titol": "Module 2: Grammar & Vocabulary", "url": "../../angles/grammar/", "neix": "2026-12-03"}, {"id": "historias", "clau": "nube", "ic": "💬", "materia": "Lengua Castellana", "titol": "U4 · Contar historias", "url": "../../castellano/historias/", "neix": "2026-12-02"}, {"id": "prehistoria", "clau": "bn_prehistoria", "ic": "🔥", "materia": "Ciències socials", "titol": "La Prehistòria", "url": "../../sociales/prehistoria/", "neix": "2026-11-27"}, {"id": "enters", "clau": "bn_enters", "ic": "🌡️", "materia": "Matemàtiques", "titol": "Tema 3: Els nombres enters", "url": "../../matematiques/enters/", "neix": "2026-11-20"}, {"id": "geosfera", "clau": "bn_geosfera", "ic": "🌋", "materia": "Biologia i Geologia", "titol": "Geosfera", "url": "../../bio-i-geo/geosfera/", "neix": "2026-11-17"}, {"id": "angles", "clau": "Look!", "ic": "🎬", "materia": "Anglès", "titol": "Tema 2: That's Entertainment", "url": "../../angles/t2/", "neix": "2026-11-10"}, {"id": "catala", "clau": "opina", "ic": "📖", "materia": "Llengua Catalana", "titol": "Tema 2: La literatura, el nom i la puntuació", "url": "../../catala/t2/", "neix": "2026-11-06"}, {"id": "divisibilitat", "clau": "bn_divisibilitat", "ic": "🔢", "materia": "Matemàtiques", "titol": "Tema 2: Divisibilitat", "url": "../../matematiques/divisibilitat/", "neix": "2026-11-04"}, {"id": "comarques", "clau": "Baix", "ic": "🗺️", "materia": "Ciències socials", "titol": "Les comarques de Catalunya", "url": "../../sociales/comarques/", "neix": "2026-11-03"}, {"id": "castellano", "clau": "Siéntate", "ic": "📝", "materia": "Lengua Castellana", "titol": "Temas 2 y 3", "url": "../../castellano/t2-t3/", "neix": "2026-11-02"}, {"id": "biogeo", "clau": "bn_biogeo", "ic": "🔭", "materia": "Biologia i Geologia", "titol": "Bloc 1: Univers, Terra i cèl·lula", "url": "../../bio-i-geo/univers/", "neix": "2026-11-02"}, {"id": "socials", "clau": "bn_soc", "ic": "🌍", "materia": "Ciències socials", "titol": "Tema 3: El clima", "url": "../../sociales/t3-clima/", "neix": "2026-11-02"}];
 const QIDS={"forma":[1,2,3,4,5,6,7,8,9,10],"spelling":[1,2,3,4,5,6,7,8,9,10],"usos":[1,2,3,4,5,6,7,8,9,10],"simple":[1,2,3,4,5,6,7,8,9,10],"tria":[1,2,3,4,5,6,7,8,9,10],"stative":[1,2,3,4,5,6,7,8,9,10],"preguntes":[1,2,3,4,5,6,7,8,9,10],"adj1":[1,2,3,4,5,6,7,8,9,10],"adj2":[1,2,3,4,5,6,7,8,9,10],"genres":[1,2,3,4,5,6,11,8,9,12],"reading":[1,2,3,4,5,6,7,8,9,10],"speaking":[1,2,3,4,5,6,7,8,9,10]};
 const QDIF={"adj1/8":3,"adj2/4":3,"forma/4":3,"forma/6":3,"genres/1":3,"preguntes/4":3,"preguntes/7":3,"reading/1":3,"simple/2":3,"simple/3":3,"speaking/3":3,"spelling/1":3,"spelling/2":3,"spelling/9":3,"stative/1":3,"stative/6":3,"stative/9":3,"tria/3":3,"tria/5":3,"usos/4":3};
+const EXAMENS=null;
 const CL=(ASSIG.clau||"bn_"+ASSIG.id)+"_";
 ["--g1","--g2","--g3"].forEach((v,i)=>document.documentElement.style.setProperty(v,ASSIG.color[i]));
 document.getElementById("logoic").textContent=ASSIG.ic;
 
 // ====================== ESTAT ======================
-const BUIT=()=>({nom:"",punts:0,temes:{},jocs:{},ob:{},examens:[],temps:0,dies:[],ultim:null,fonts:{},ftema:{},fjoc:{}});
+const TE_EXAMENS=typeof EXAMENS!=="undefined"&&!!(EXAMENS&&Array.isArray(EXAMENS.versions)&&EXAMENS.versions.length);
+const BUIT=()=>({nom:"",punts:0,temes:{},jocs:{},ob:{},examens:[],examensV2:[],semafor:{},temps:0,dies:[],ultim:null,fonts:{},ftema:{},fjoc:{}});
 let S=BUIT(),PER={},ACT="",MODE_TAST=false;
 const NTEST_TAST=5,jocObertTast=id=>!!(ASSIG.jocs&&ASSIG.jocs[0]&&ASSIG.jocs[0].id===id);
 try{PER=JSON.parse(localStorage.getItem(CL+"perfils")||"{}")||{};ACT=localStorage.getItem(CL+"actiu")||""}catch(e){}
@@ -2034,7 +2071,7 @@ function pantallaMonTancat(){if(typeof tancaBossFesta==="function")tancaBossFest
   :`<div class="box benv" id="monTancatBox"><div style="font-size:56px;line-height:1">🔒</div><h2 style="margin:8px 0 4px">Aquest món està tancat ara mateix</h2><p class="tema">${ASSIG.ic} ${ASSIG.nom}${ASSIG.tema?" — "+ASSIG.tema:""}</p><p class="prog">Les teves estrelles continuen guardades al rànquing! Tria un altre món a la portada.</p><a class="btn verd" href="${dest}" style="display:inline-block;text-decoration:none;width:100%;max-width:320px;padding:14px;font-size:18px;margin-top:8px">🚪 Tots els mons</a></div>`}
 function marcaNav(v){document.querySelectorAll("#nav button").forEach(b=>{const on=b.dataset.v===v;b.classList.toggle("on",on);if(on)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")})}
 function vista(v){if(typeof tancaBossFesta==="function")tancaBossFesta();if(typeof bossAturaCombat==="function")bossAturaCombat();if(MON_TANCAT){pantallaMonTancat();return}tancaConvidaPin();tancaActivitat();REPAS=false;if(!MODE_TAST&&S.nom&&!SENSE_NUVOL()&&!pinDe(S.nom)&&!PIN_CADUCAT&&v!=="benvinguda"){benvinguda(S.nom);return}
- if(!MODE_TAST&&S.nom&&!SENSE_NUVOL()&&v!=="benvinguda"){if(PIN_TEMP_PEND){pantallaNouPin({motiu:"temp"});return}if(pinVell(S.nom)&&!PIN_AJORNA){pantallaNouPin();return}}calla();aturaSeg();if(EXR&&EXR.t)clearInterval(EXR.t);EXR=null;window.scrollTo(0,0);if(!S.nom&&v!=="benvinguda"){pintaAvisNit();benvinguda();return}marcaNav(v);({inici,temes:pintaTemes,jocs:pintaJocs,obertes:()=>obertes(primeraOberta()),analitica})[v]();aplicaSuau();comprovaAvisNit()}
+ if(!MODE_TAST&&S.nom&&!SENSE_NUVOL()&&v!=="benvinguda"){if(PIN_TEMP_PEND){pantallaNouPin({motiu:"temp"});return}if(pinVell(S.nom)&&!PIN_AJORNA){pantallaNouPin();return}}calla();aturaSeg();if(EXR&&EXR.t)clearInterval(EXR.t);EXR=null;window.scrollTo(0,0);if(!S.nom&&v!=="benvinguda"){pintaAvisNit();benvinguda();return}marcaNav(TE_EXAMENS&&v==="obertes"?"examen":v);({inici,temes:pintaTemes,jocs:pintaJocs,obertes:()=>obertes(primeraOberta()),examen:pintaExamen,analitica})[v]();aplicaSuau();comprovaAvisNit()}
 
 
 // ====================== ICONES I MASCOTA (SVG propis, mateix traç a tot arreu) ======================
@@ -2045,6 +2082,7 @@ const ICO={
  temes:icB(`<path class="d" d="M3 5.5c3-1.3 6-1.3 9 .6v13.4c-3-1.9-6-1.9-9-.6z" fill="currentColor" opacity=".14" stroke="none"/><path d="M3 5.5c3-1.3 6-1.3 9 .6 3-1.9 6-1.9 9-.6v13.4c-3-1.3-6-1.3-9 .6-3-1.9-6-1.9-9-.6z"/><path d="M12 6.1v13.4"/>`),
  jocs:icB(`<path class="d" d="M7 7h10a5 5 0 0 1 4.8 6.3l-1 3.6a2.3 2.3 0 0 1-3.9 1L14.5 15h-5l-2.4 2.9a2.3 2.3 0 0 1-3.9-1l-1-3.6A5 5 0 0 1 7 7z" fill="currentColor" opacity=".14" stroke="none"/><path d="M7 7h10a5 5 0 0 1 4.8 6.3l-1 3.6a2.3 2.3 0 0 1-3.9 1L14.5 15h-5l-2.4 2.9a2.3 2.3 0 0 1-3.9-1l-1-3.6A5 5 0 0 1 7 7z"/><path d="M8 10v3M6.5 11.5h3"/><circle cx="15.5" cy="10.5" r=".6" fill="currentColor"/><circle cx="17" cy="12.5" r=".6" fill="currentColor"/>`),
  obertes:icB(`<path class="d" d="M15.5 4.5l4 4L9 19l-5 1 1-5z" fill="currentColor" opacity=".14" stroke="none"/><path d="M15.5 4.5l4 4L9 19l-5 1 1-5z"/><path d="M13.5 6.5l4 4"/><path d="M14 20h6"/>`),
+ examen:icB(`<rect class="d" x="5" y="4" width="14" height="17" rx="2" fill="currentColor" opacity=".14" stroke="none"/><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/>`),
  analitica:icB(`<path d="M4 20h16"/><rect class="d" x="15.5" y="4" width="3" height="16" rx="1" fill="currentColor" opacity=".14" stroke="none"/><rect x="5.5" y="12" width="3" height="8" rx="1"/><rect x="10.5" y="7" width="3" height="13" rx="1"/><rect x="15.5" y="4" width="3" height="16" rx="1"/>`),
  usuari:icB(`<path class="d" d="M2.5 20a6.5 6.5 0 0 1 13 0z" fill="currentColor" opacity=".14" stroke="none"/><circle cx="9" cy="8.5" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 5.2a3.5 3.5 0 0 1 0 6.6M18 14.2a6.5 6.5 0 0 1 3.5 5.8"/>`),
  fitxa:icB(`<path class="d" d="M6 3h8l4 4v14H6z" fill="currentColor" opacity=".14" stroke="none"/><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h4"/>`),
@@ -2072,6 +2110,7 @@ function mascota(estat="hola",mida=110){const trist=estat==="trist",feli=estat==
  ${ulls}<ellipse cx="37" cy="64" rx="5" ry="3" fill="#fda4af" opacity=".8"/><ellipse cx="83" cy="64" rx="5" ry="3" fill="#fda4af" opacity=".8"/>${boca}
  <path class="mst" d="M92 22l3 6 6 1-4.5 4 1 6-5.5-3-5.5 3 1-6-4.5-4 6-1z" fill="#facc15" stroke="#ca8a04" stroke-width="1.2"/></g></svg>`}
 document.querySelectorAll("#nav [data-ic]").forEach(i=>i.innerHTML=ICO[i.dataset.ic]||"");
+if(TE_EXAMENS){const btOb=document.querySelector('#nav button[data-v="obertes"]');if(btOb){btOb.dataset.v="examen";btOb.setAttribute("onclick","vista('examen')");btOb.innerHTML=`<i data-ic="examen">${ICO.examen}</i><span>Examen</span>`}}
 
 // ====================== SO I EFECTES ARCADE ======================
 // Motor d'àudio v2: tot es sintetitza en directe (no hi ha fitxers de so).
@@ -2376,20 +2415,53 @@ function inici(){
  h+=`<div class="inici-hub">${cartaRepas()}`;h+=`${bossCarta(true)}</div>`;
  h+=cartaMissions()+cartaAlbum();
  h+=`${blocsTemes()}
- <h2 class="sec">${ICO.obertes} Preguntes obertes d'examen</h2><div class="grid-ob">${tileObertes()}</div>
+ ${TE_EXAMENS?`<h2 class="sec">${ICO.examen} Examen real</h2><div class="grid-ob">${tileExamens()}</div>`:`<h2 class="sec">${ICO.obertes} Preguntes obertes d'examen</h2><div class="grid-ob">${tileObertes()}</div>`}
  ${seccionsJocs()}
  <div class="fila">${btSuau()}${MODE_DEMO?`<button class="btn" onclick="demo()">🎆 Prova els efectes (demo)</button>`:""}${MODE_TAST?`<button class="btn verd" onclick="surtTast(false)">🔐 Entra amb nom i PIN</button>`:`<button class="btn sec" onclick="vista('analitica')">📊 Veure com vaig</button>`}<a class="btn sec" href="${MODE_TAST?"../../?tast=1#mons":"../../"}" style="text-decoration:none;display:inline-block">🚪 Tots els mons</a></div>`;
  app.innerHTML=h;
 }
 function pintaTemes(){app.innerHTML=blocsTemes()}
 function tileObertes(){if(MODE_TAST)return `<div class="tile tile-ob" role="button" tabindex="0" onclick="vista('obertes')"><div class="ic" style="background:#fff7ed">✍️</div><div class="ob-txt"><b>Preguntes per desenvolupar</b><small>👀 Mostra de la 1a pregunta (de ${OB.length}) · escriure i corregir és amb nom i PIN</small></div><div class="peu"><span class="etq etq-mostra">👀 Mostra</span></div></div>`;const n=Object.keys(S.ob).length,pc=Math.round(n*100/OB.length);return `<div class="tile tile-ob" role="button" tabindex="0" onclick="vista('obertes')"><div class="ic" style="background:#fff7ed">✍️</div><div class="ob-txt"><b>Preguntes per desenvolupar</b><small>${OB.length} preguntes · escriu i compara amb la resposta model</small></div><div class="peu"><div class="barra"><i style="width:${pc}%"></i></div><span class="pc">${n}/${OB.length}</span></div></div>`}
+function tileExamens(){const vs=(EXAMENS&&EXAMENS.versions)||[];const fets=(S.examensV2||[]).length;return `<div class="tile tile-ob" role="button" tabindex="0" onclick="vista('examen')"><div class="ic" style="background:#eef2ff">📝</div><div class="ob-txt"><b>${EXAMENS.unitat||"Examen de la unitat"}</b><small>${vs.length} versions (A/B) · 50 min · 10 punts · imprimible A4 i diagnòstic A–E</small></div><div class="peu"><span class="etq ${fets?"ap":""}">${fets?`${fets} fets`:"Preparat"}</span></div></div>`}
+function marcaSemafor(id,val){S.semafor=S.semafor||{};S.semafor[id]=S.semafor[id]===val?"":val;desa();pintaExamen(true)}
+function obreExamenV2(verId,mode){if(window.BonaNotaExamens&&typeof BonaNotaExamens.obre==="function"){BonaNotaExamens.obre(verId,mode);return}const v=(EXAMENS&&EXAMENS.versions||[]).find(x=>x.id===verId);alert(`${v?v.titol:"Examen"} (${mode||"real"}): el motor d'execució s'activarà a la FASE-02.`)}
+function pintaExamen(obreMapa){
+ if(!TE_EXAMENS){vista("obertes");return}
+ const vs=EXAMENS.versions||[],mp=EXAMENS.mapaExamen||[],par=EXAMENS.parellesConfusio||[],ct=EXAMENS.comEsContesta||[],sem=S.semafor||{};
+ const intents=Array.isArray(S.examensV2)?S.examensV2:[];
+ let h=`<div class="ex-cap"><h2>${ICO.examen} ${EXAMENS.unitat||"Examen de la unitat"}</h2><span class="ex-badge">Mode Examen Real · 50 min · 10 punts</span></div>`;
+ h+=`<div class="ex-grid">${vs.map(v=>{
+  const ul=[...intents].reverse().find(x=>x.examen_id===v.id);
+  const est=ul?`Última nota: ${ul.nota}/10`:"No fet";
+  return `<div class="ex-card"><div class="ex-card-cap"><span class="ex-ver">Versió ${v.versio||"A"}</span><span class="ex-meta">${v.duradaMin||50} min · ${v.puntuacioTotal||10} p. · ${est}</span></div><h3>${v.titol||`Examen · Versió ${v.versio||"A"}`}</h3><p>${v.avís||"Sense apunts. Contesta totes les parts de cada pregunta i revisa el checklist abans d'entregar."}</p><div class="ex-acc"><button class="btn" type="button" onclick="obreExamenV2('${v.id}','real')">Comença (${v.duradaMin||50} min) ▶</button><button class="btn sec" type="button" onclick="obreExamenV2('${v.id}','print')">🖨️ Imprimeix A4</button></div></div>`;
+ }).join("")}</div>`;
+ if(mp.length){
+  const fetsSem=mp.filter(x=>sem[x.id]==="ok").length;
+  h+=`<details class="ex-det"${obreMapa?" open":""}><summary><span>🗺️ Mapa de l'examen + Semàfor (${fetsSem}/${mp.length} dominats)</span></summary><div class="ex-mapa">${mp.map(m=>{
+   const st=sem[m.id]||"";
+   return `<div class="ex-mp-row"><div class="ex-mp-txt"><b>${m.id} · ${m.punt}</b>${m.prova?`<small>Prova sense mirar: ${m.prova}</small>`:""}</div><div class="ex-sem" role="group" aria-label="Semàfor ${m.id}"><button type="button" class="sem-ok" aria-pressed="${st==="ok"}" onclick="marcaSemafor('${m.id}','ok')">Ho sé</button><button type="button" class="sem-du" aria-pressed="${st==="du"}" onclick="marcaSemafor('${m.id}','du')">Dubto</button><button type="button" class="sem-no" aria-pressed="${st==="no"}" onclick="marcaSemafor('${m.id}','no')">No</button></div></div>`;
+  }).join("")}</div></details>`;
+ }
+ if(par.length){
+  h+=`<details class="ex-det"><summary><span>🔀 Parelles que es confonen (${par.length})</span></summary><div class="ex-par-grid">${par.map(p=>`<div class="ex-par"><b>${p.a}</b> ≠ <b>${p.b}</b><br>${p.clau}</div>`).join("")}</div></details>`;
+ }
+ if(ct.length){
+  h+=`<details class="ex-det"><summary><span>🎯 Com es contesta per treure nota màxima (${ct.length})</span></summary><div class="ex-mapa">${ct.map(c=>`<div class="ex-mp-row" style="display:block"><b>${c.q}</b><div class="ex-ct-row"><div class="ex-ct-bad">❌ ${c.fluixa}</div><div class="ex-ct-ok">✅ ${c.maxima}</div></div>${c.consell?`<small style="display:block;margin-top:6px;color:var(--gris)">💡 ${c.consell}</small>`:""}</div>`).join("")}</div></details>`;
+ }
+ const exTest=JOCS.filter(t=>t[0]==="examen"||t[0]==="examreal");
+ h+=`<h2 class="sec">⚡ Simulacre ràpid (tipus test)</h2><div class="grid">${tilesJocs(exTest)}</div>`;
+ h+=bossCarta();
+ if(OB&&OB.length)h+=`<h2 class="sec">${ICO.obertes} Entrenament de preguntes obertes (1 a 1)</h2><div class="grid-ob">${tileObertes()}</div>`;
+ app.innerHTML=h;
+}
 const JOCS=[...ASSIG.jocs.map(j=>[j.id,j.ic,j.titol,j.sub,j.col]),["examen","🏆","Examen sorpresa","15 preguntes de tot","#fee2e2"],["examreal","📝","Examen de veritat","10 preguntes · nota sobre 10","#e0e7ff"]];
 function tilesJocs(llista){return (llista||JOCS).map(([id,ic,t,s,c])=>{if(MODE_TAST&&!jocObertTast(id))return `<div class="tile tast-bloc" role="button" tabindex="0" onclick="joc('${id}')"><div class="ic" style="background:${c}">${ic}</div><b>${t}</b><small>${s}</small><div class="peu"><span class="etq">🔒 Amb nom i PIN</span></div></div>`;const r=S.jocs[id]||[];const ul=r.length?r[r.length-1]:null;if(MODE_TAST)return `<div class="tile" role="button" tabindex="0" onclick="joc('${id}')"><div class="ic" style="background:${c}">${ic}</div><b>${t}</b><small>${s}</small><div class="peu"><span class="etq ${ul!==null?'ap':'etq-mostra'}">${ul===null?"👀 Mostra":`Provat ${r.length}×`}</span>${ul!==null?`<span class="pc" style="margin-left:auto">${ul}%</span>`:""}</div></div>`;return `<div class="tile" role="button" tabindex="0" onclick="joc('${id}')"><div class="ic" style="background:${c}">${ic}</div><b>${t}</b><small>${s}</small><div class="peu"><span class="etq ${ul!==null?'ap':''}">${ul===null?"Nou":`Jugat ${r.length}×`}</span>${ul!==null?`<span class="pc" style="margin-left:auto">${ul}%</span>`:""}</div></div>`}).join("")}
-function pintaJocs(){app.innerHTML=bossCarta()+seccionsJocs()}
+function pintaJocs(){app.innerHTML=(TE_EXAMENS?"":bossCarta())+seccionsJocs()}
 // si algun joc porta «grup», els jocs surten per seccions (en l'ordre en què apareixen); els exàmens del motor van al grup de l'examen
-function seccionsJocs(){if(!ASSIG.jocs.some(j=>j.grup))return `<h2 class="sec">${ICO.jocs} Jocs</h2><div class="grid">${tilesJocs()}</div>`;
+function seccionsJocs(){const llista=TE_EXAMENS?JOCS.filter(t=>t[0]!=="examen"&&t[0]!=="examreal"):JOCS;
+ if(!ASSIG.jocs.some(j=>j.grup))return `<h2 class="sec">${ICO.jocs} Jocs</h2><div class="grid">${tilesJocs(llista)}</div>`;
  const ex=(ASSIG.jocs.find(j=>/examen/i.test(j.grup||""))||{}).grup||"📝 Exàmens",grups=[];
- JOCS.forEach(t=>{const j=ASSIG.jocs.find(x=>x.id===t[0]),g=j?(j.grup||`${ICO.jocs} Jocs`):ex;let G=grups.find(x=>x[0]===g);if(!G)grups.push(G=[g,[]]);G[1].push(t)});
+ llista.forEach(t=>{const j=ASSIG.jocs.find(x=>x.id===t[0]),g=j?(j.grup||`${ICO.jocs} Jocs`):ex;let G=grups.find(x=>x[0]===g);if(!G)grups.push(G=[g,[]]);G[1].push(t)});
  return grups.map(([g,ts])=>`<h2 class="sec">${g}</h2><div class="grid">${tilesJocs(ts)}</div>`).join("")}
 function joc(id){if(MODE_TAST&&!jocObertTast(id)){const jj=JOCS.find(x=>x[0]===id);convidaPin(`«${jj?jj[2]:"Aquest joc"}» s'obre entrant amb nom i PIN. Al mode tast pots jugar a «${ASSIG.jocs[0].titol}».`);return}tancaActivitat();REPAS=false;JOC0=Date.now();iniciActivitat();ULT=null;JOCSTAR=diaEst().j[id]?0:1;aturaSeg();COMBO=0;FONT=id==="examen"?["examen"]:["jocs",id];window.scrollTo(0,0);marcaNav("jocs");aplicaSuau();comprovaAvisNit();if(id==="examen")return examen();if(id==="examreal")return examenReal();const j=ASSIG.jocs.find(x=>x.id===id||(id==="err"&&x.id==="er-troba"));if(!j){vista("jocs");return}({ordena:jocOrdena,parelles:jocParelles,classifica:jocClassifica,figura:jocFigura,error:jocError,frases:jocFrases,custom:j=>window[j.fn](j)})[j.tipus](j)}
 function desaJoc(id,pc){(S.jocs[id]=S.jocs[id]||[]).push(pc);desa();const j=JOCS.find(x=>x[0]===id),ex=id==="examen"||id==="examreal";
