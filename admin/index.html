@@ -871,7 +871,7 @@ tr.ll-off td:first-child,tr.ll-off .ll-nums{opacity:.55}
 <script>
 // ====================== CONFIGURACIÓ ======================
 const DEMO=/[?&]demo\b/.test(location.search);
-const VERSIO_ADMIN="3.5.1";
+const VERSIO_ADMIN="3.5.3";
 window.addEventListener("error",e=>{const b=document.getElementById("errG");if(b){b.style.display="flex";b.textContent="⚠ Error del tauler (envia-ho a Claude): "+(e.message||e)+(e.lineno?" · línia "+e.lineno:"")}});
 window.addEventListener("unhandledrejection",e=>{const b=document.getElementById("errG");if(b){b.style.display="flex";b.textContent="⚠ Error del tauler (envia-ho a Claude): "+((e.reason&&e.reason.message)||e.reason)}});
 // a localhost, fora el service worker d'abans (si n'hi havia un de vell, podia deixar /admin en blanc)
@@ -7080,7 +7080,7 @@ async function vistaExamensSeccio(c){
     if(q&&!`${x.nom} ${x.assig} ${x.examen_id}`.toLowerCase().includes(q))return false;
     return true;
    });
-   $("#exTaulaHost").innerHTML=fl.length?`<div style="overflow-x:auto"><table class="t" style="width:100%;border-collapse:collapse"><thead><tr><th style="text-align:left;padding:8px">Alumne</th><th style="text-align:left;padding:8px">Món / Examen</th><th style="text-align:left;padding:8px">Ver.</th><th style="text-align:left;padding:8px">Mode</th><th style="text-align:right;padding:8px">Pred.</th><th style="text-align:right;padding:8px">Nota</th><th style="text-align:left;padding:8px">Estat</th><th style="text-align:left;padding:8px">Data</th></tr></thead><tbody>${fl.map(x=>`<tr class="clic" data-ex-id="${x.id}" tabindex="0" style="cursor:pointer;border-top:1px solid var(--border)"><td style="padding:8px"><b>${esc(x.nom)}</b></td><td style="padding:8px">${esc(nomAssig(x.assig))} <small class="muted">${esc(x.examen_id)}</small></td><td style="padding:8px"><span class="pill info">${esc(x.versio)}</span></td><td style="padding:8px">${x.mode==="paper"?"🖨️ Paper":"💻 Pantalla"}</td><td style="padding:8px;text-align:right">${x.prediccio!=null?fmtN(x.prediccio):"—"}</td><td style="padding:8px;text-align:right"><b>${x.nota!=null?fmtN(x.nota)+"/10":"—"}</b></td><td style="padding:8px">${x.nota!=null?`<span class="pill ok">Corregit</span>`:`<span class="pill warn">Pendent</span>`}</td><td style="padding:8px" class="muted">${esc(String(x.ts||"").slice(0,10))}</td></tr>`).join("")}</tbody></table></div>`:`<p class="muted">Cap intent d'examen amb aquests filtres.</p>`;
+   $("#exTaulaHost").innerHTML=fl.length?`<div style="overflow-x:auto"><table class="t" style="width:100%;border-collapse:collapse"><thead><tr><th style="text-align:left;padding:8px">Alumne</th><th style="text-align:left;padding:8px">Món / Examen</th><th style="text-align:left;padding:8px">Ver.</th><th style="text-align:left;padding:8px">Mode</th><th style="text-align:right;padding:8px">Pred.</th><th style="text-align:right;padding:8px">Nota</th><th style="text-align:left;padding:8px">Estat</th><th style="text-align:left;padding:8px">Data</th></tr></thead><tbody>${fl.map(x=>`<tr class="clic" data-ex-id="${x.id}" tabindex="0" style="cursor:pointer;border-top:1px solid var(--border)"><td style="padding:8px"><b>${esc(x.nom)}</b></td><td style="padding:8px">${esc(nomAssig(x.assig))} <small class="muted">${esc(x.examen_id)}</small></td><td style="padding:8px"><span class="pill info">${esc(x.versio)}</span></td><td style="padding:8px">${x.mode==="paper"?"🖨️ Paper":"💻 Pantalla"}</td><td style="padding:8px;text-align:right">${x.prediccio!=null?fmtN(x.prediccio):"—"}</td><td style="padding:8px;text-align:right"><b>${x.nota!=null?fmtN(x.nota)+"/10":"—"}</b></td><td style="padding:8px">${x.nota!=null?(x.mode_correccio==="ia"?`<span class="pill ok">✨ IA</span>`:`<span class="pill ok">Corregit</span>`):`<span class="pill warn">Pendent</span>`}</td><td style="padding:8px" class="muted">${esc(String(x.ts||"").slice(0,10))}</td></tr>`).join("")}</tbody></table></div>`:`<p class="muted">Cap intent d'examen amb aquests filtres.</p>`;
   };
   pintaT();
   $("#exCerca").oninput=pintaT;$("#exFiltEst").onchange=pintaT;
@@ -7106,7 +7106,7 @@ async function vistaExamensSeccio(c){
     ${ps.map(p=>{
      const dPrev=detMap.get(Number(p.num))||{};
      const crits=Array.isArray(p.criteris)?p.criteris:[];
-     return `<div class="ex-rub-q" data-qnum="${p.num}" data-qmax="${p.punts||0}" data-qmapa="${esc(p.mapaId||"")}" style="padding:10px;border-radius:var(--r1);border:1px solid var(--border);background:var(--card2)">
+     return `<div class="ex-rub-q" data-qnum="${p.num}" data-qmax="${p.punts||0}" data-qpts="${dPrev.punts!=null?dPrev.punts:0}" data-qmapa="${esc(p.mapaId||"")}" style="padding:10px;border-radius:var(--r1);border:1px solid var(--border);background:var(--card2)">
       <div style="display:flex;justify-content:space-between;gap:8px;margin-bottom:6px"><b>P${esc(p.num)}</b><span class="pill info"><span class="ex-rub-qp">${dPrev.punts!=null?fmtN(dPrev.punts):"0"}</span> / ${fmtN(p.punts||0)} p.</span></div>
       <div style="padding:6px 8px;border-radius:6px;background:var(--card);border:1px solid var(--border);font-size:12.5px;margin-bottom:6px">${respPerPreg(p.num)}</div>
       ${p.model?`<div style="padding:6px 8px;border-radius:6px;background:var(--ok-bg);color:var(--ok);font-size:12.5px;margin-bottom:6px"><b>Model:</b> ${esc(p.model)}</div>`:""}
@@ -7124,12 +7124,17 @@ async function vistaExamensSeccio(c){
    </div>`:`<h3 style="margin:0 0 8px;font-size:14px">Respostes de l'alumne</h3><div style="margin-bottom:14px">${x.respostes&&Object.keys(x.respostes).length?Object.entries(x.respostes).map(([rk,rv])=>`<div style="padding:7px 9px;border-radius:var(--r1);background:var(--card2);border:1px solid var(--border);margin-bottom:6px"><b>${esc(rk)}:</b> ${esc(rv)}</div>`).join(""):`<p class="muted">Sense respostes digitals (mode paper o buit).</p>`}</div><p class="muted" style="font-size:12px;margin:0 0 12px">💡 Puja el solucionari privat de <b>${esc(x.examen_id)}</b> a la pestanya «Control i Solucionaris» per activar la rúbrica clicable automàtica.</p>`;
 
    const aeCur=x.errors_ae||{A:0,B:0,C:0,D:0,E:0};
+   const potIa=x.mode!=="paper"&&(x.respostes&&Object.keys(x.respostes).length>0||DEMO);
    obrePanell({titol:`${x.nom} · ${x.examen_id} (${x.versio})`,cos:`
-    <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px">
+    <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px">
      <span class="pill info">Predicció: ${x.prediccio!=null?fmtN(x.prediccio)+"/10":"—"}</span>
-     <span class="pill ${x.nota!=null?"ok":"warn"}">Nota: ${x.nota!=null?fmtN(x.nota)+"/10":"Pendent"}</span>
+     <span id="exPanNota" class="pill ${x.nota!=null?"ok":"warn"}">Nota: ${x.nota!=null?fmtN(x.nota)+"/10":"Pendent"}${x.mode_correccio==="ia"?" · ✨ IA":""}</span>
      <span class="pill neutre">${x.mode==="paper"?"Paper A4":"Pantalla"}</span>
     </div>
+    ${potIa?`<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 12px;border-radius:var(--r1);background:var(--card2);border:1px solid var(--border);margin-bottom:12px">
+     <button type="button" class="btn petit" id="exBtIa">✨ Corregeix amb IA</button>
+     <span id="exIaEst" class="muted" style="font-size:12px">Avalua amb Claude segons el solucionari privat i emplena la rúbrica.</span>
+    </div>`:""}
     ${rubricaHtml}
     <h3 style="margin:0 0 8px;font-size:14px">Nota final i resum A–E (només Admin)</h3>
     <form id="exCorrForm" style="display:flex;flex-direction:column;gap:10px">
@@ -7144,11 +7149,16 @@ async function vistaExamensSeccio(c){
     </form>`});
 
    const btPS=$("#exBtPrintSol");if(btPS&&solObj)btPS.onclick=()=>exImprimeixSolA4(x.examen_id,solObj);
-   const recalculaRubrica=()=>{
+   const recalculaRubrica=ev=>{
     const qs=$$("#exRubrica .ex-rub-q");if(!qs.length)return;
+    const tocChk=ev&&ev.target&&ev.target.classList&&ev.target.classList.contains("ex-rub-chk");
     let tot=0;const aeC={A:0,B:0,C:0,D:0,E:0};
     qs.forEach(q=>{
-     const sum=Math.round([...q.querySelectorAll(".ex-rub-chk:checked")].reduce((a,cb)=>a+(Number(cb.dataset.p)||0),0)*100)/100;
+     let sum=Number(q.dataset.qpts)||0;
+     if(!ev||tocChk&&ev.target.closest(".ex-rub-q")===q){
+      sum=Math.round([...q.querySelectorAll(".ex-rub-chk:checked")].reduce((a,cb)=>a+(Number(cb.dataset.p)||0),0)*100)/100;
+      q.dataset.qpts=String(sum);
+     }
      const sp=q.querySelector(".ex-rub-qp");if(sp)sp.textContent=fmtN(sum);
      tot+=sum;
      const cat=q.querySelector(".ex-rub-ae")?.value;if(cat&&aeC[cat]!=null)aeC[cat]++;
@@ -7158,12 +7168,74 @@ async function vistaExamensSeccio(c){
    };
    const rub=$("#exRubrica");if(rub){rub.onchange=recalculaRubrica}
 
+   const aplicaResultatIa=res=>{
+    x.nota=res.nota;x.errors_ae=res.errors_ae||{A:0,B:0,C:0,D:0,E:0};x.detall=Array.isArray(res.detall)?res.detall:[];x.mode_correccio="ia";
+    const dMap=new Map(x.detall.map(d=>[Number(d.num),d]));
+    $$("#exRubrica .ex-rub-q").forEach(q=>{
+     const d=dMap.get(Number(q.dataset.qnum));if(!d)return;
+     const pts=Math.round((Number(d.punts)||0)*100)/100,mx=Number(q.dataset.qmax)||0;
+     q.dataset.qpts=String(pts);
+     const sp=q.querySelector(".ex-rub-qp");if(sp)sp.textContent=fmtN(pts);
+     const sel=q.querySelector(".ex-rub-ae");if(sel)sel.value=d.error_cat||"";
+     const inp=q.querySelector(".ex-rub-nota");if(inp)inp.value=d.nota_profe||"";
+     let rem=pts+0.001;
+     q.querySelectorAll(".ex-rub-chk").forEach(cb=>{
+      const cp=Number(cb.dataset.p)||0;
+      if(pts>=mx&&mx>0){cb.checked=true}
+      else if(pts<=0){cb.checked=false}
+      else if(cp<=rem){cb.checked=true;rem-=cp}
+      else{cb.checked=false}
+     });
+    });
+    const nIn=$("#exNotaIn");if(nIn)nIn.value=String(x.nota);
+    ["A","B","C","D","E"].forEach(k=>{const el=$(`#exAe_${k}`);if(el)el.value=String(x.errors_ae[k]||0)});
+    const pNota=$("#exPanNota");if(pNota){pNota.className="pill ok";pNota.textContent=`Nota: ${fmtN(x.nota)}/10 · ✨ IA`}
+    pintaT();
+   };
+
+   const btIa=$("#exBtIa");
+   if(btIa)btIa.onclick=async()=>{
+    const est=$("#exIaEst");
+    btIa.disabled=true;btIa.textContent="✨ Corregint amb Claude…";
+    if(est)est.textContent="Llegint solucionari privat i avaluant cada pregunta…";
+    try{
+     let res;
+     if(DEMO){
+      await new Promise(r=>setTimeout(r,350));
+      const det=ps.length?ps.map((p,idx)=>{
+       const mx=Number(p.punts)||1,full=idx===0;
+       const pts=full?Math.round(mx*0.7*100)/100:mx;
+       return {num:Number(p.num),mapaId:p.mapaId||null,punts:pts,max:mx,error_cat:full?"B":null,nota_profe:full?"Bona idea, però falta copiar dues paraules exactes del text.":"Ben justificat i complet!"};
+      }):[{num:1,mapaId:"2C",punts:0.7,max:1,error_cat:"B",nota_profe:"Falta copiar dues paraules del text."}];
+      const suma=Math.round(det.reduce((a,d)=>a+d.punts,0)*100)/100;
+      const aeS={A:0,B:0,C:0,D:0,E:0};det.forEach(d=>{if(d.error_cat&&aeS[d.error_cat]!=null)aeS[d.error_cat]++});
+      res={ok:true,nota:Math.min(10,suma),errors_ae:aeS,detall:det};
+     }else{
+      const iaUrl=API.replace(/\/rest\/v1\/rpc\/.*$/,"/functions/v1/bn-corregeix-examen");
+      const r=await fetch(iaUrl,{method:"POST",headers:{apikey:KEY,"Content-Type":"application/json"},body:JSON.stringify({mode:"admin",intent_id:x.id,email:CRED.e,pass:CRED.p})});
+      res=await r.json().catch(()=>({ok:false,codi:`HTTP ${r.status}`}));
+     }
+     if(!res||!res.ok){
+      const msgs={sense_solucionari:"Falta pujar el solucionari privat d'aquest examen a «Control i Solucionaris».",no_configurat:"Falta configurar ANTHROPIC_API_KEY a Supabase.",admin:"Sessió d'administrador caducada.",no_trobat:"Intent no trobat."};
+      throw msgs[res&&res.codi]||(res&&res.missatge)||(res&&res.codi)||"error_desconegut";
+     }
+     aplicaResultatIa(res);
+     btIa.disabled=false;btIa.textContent="✨ Torna a corregir amb IA";
+     if(est)est.textContent=DEMO?"Simulació IA aplicada (demo). Pots retocar i desar.":"Desat automàticament. Pots retocar qualsevol criteri i clicar «Desa correcció».";
+     toast(`✨ Corregit amb IA (${fmtN(res.nota)}/10)`);
+    }catch(err){
+     btIa.disabled=false;btIa.textContent="✨ Corregeix amb IA";
+     if(est)est.textContent=`No s'ha pogut corregir: ${err}`;
+     toast(`Error IA: ${err}`,"err");
+    }
+   };
+
    $("#exCorrForm").onsubmit=async ev=>{
     ev.preventDefault();const fd=new FormData(ev.target);
     const nota=Number(fd.get("nota")),aeN={A:+fd.get("ae_A")||0,B:+fd.get("ae_B")||0,C:+fd.get("ae_C")||0,D:+fd.get("ae_D")||0,E:+fd.get("ae_E")||0};
     const qs=$$("#exRubrica .ex-rub-q");
     const detall=qs.length?qs.map(q=>{
-     const sum=Math.round([...q.querySelectorAll(".ex-rub-chk:checked")].reduce((a,cb)=>a+(Number(cb.dataset.p)||0),0)*100)/100;
+     const sum=Math.round((Number(q.dataset.qpts)||0)*100)/100;
      const cat=q.querySelector(".ex-rub-ae")?.value||null;
      const np=(q.querySelector(".ex-rub-nota")?.value||"").trim()||null;
      return {num:Number(q.dataset.qnum),mapaId:q.dataset.qmapa||null,punts:sum,max:Number(q.dataset.qmax)||0,error_cat:cat,nota_profe:np};
