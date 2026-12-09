@@ -5,6 +5,14 @@ Com es numeren i com es puja una versió: apartat «Versions» del [README](READ
 
 Les versions fins a la 2.3.0 es van numerar després de publicar-les, a partir de l'historial de commits.
 
+## 3.5.3 · 2026-12-09
+
+### Afegit
+- **Correcció automàtica immediata per a l'alumne en entregar l'examen (`CORR-04`):**
+  - En entregar un examen digital (quan el món té `ia_activa = true` a `/admin/`), [`assets/bonanota-examens.js`](assets/bonanota-examens.js) mostra l'estat *«✨ Corregint el teu examen…»*, crida `bn-corregeix-examen` (`mode: "alumne"`) i obre directament l'informe final amb la nota `/10`, la diferència respecte a la predicció, el mapa d'errors **A–E**, comentaris breus pregunta a pregunta i el **Full de Reforç personalitzat**, **sense mostrar mai el solucionari**.
+  - Si `ia_activa = false`, s'arriba al límit diari o falla la connexió, cau suaument a *«Entregat · Pendent de correcció»* sense perdre mai les respostes.
+  - Ampliat [`motor/prova-examens.js`](motor/prova-examens.js) amb proves d'èxit, caiguda suau i seguretat de `sollicitaCorreccioIA`.
+
 ## 3.5.2 · 2026-12-09
 
 ### Afegit

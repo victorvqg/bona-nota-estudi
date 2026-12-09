@@ -41,7 +41,11 @@ const L_CA={
  contestadesLbl:"Preguntes contestades",
  estatLbl:"Estat",
  pendentCorr:"Pendent de correcció",
- tornaLobby:"← Tornar al Lobby d'Exàmens",
+ corregintTit:"✨ Corregint el teu examen…",
+ corregintSub:"Les teves respostes ja estan guardades. Estem calculant la nota sobre 10 i el mapa d'errors A–E (5–10 segons).",
+ corregintEst:"Corregint automàticament…",
+ limitDia:"Has arribat al límit diari de correccions automàtiques. Les teves respostes estan guardades i les revisarà el pare/mare o professor.",
+ tornaLobby:"← Tornar als exàmens",
  imprRespostes:"🖨️ Imprimeix les meves respostes (A4)",
  a4Nom:"Nom:",
  a4Data:"Data:",
@@ -93,7 +97,11 @@ const L_ES={
  contestadesLbl:"Preguntas contestadas",
  estatLbl:"Estado",
  pendentCorr:"Pendiente de corrección",
- tornaLobby:"← Volver al Lobby de Exámenes",
+ corregintTit:"✨ Corrigiendo tu examen…",
+ corregintSub:"Tus respuestas ya están guardadas. Estamos calculando la nota sobre 10 y el mapa de errores A–E (5–10 segundos).",
+ corregintEst:"Corrigiendo automáticamente…",
+ limitDia:"Has llegado al límite diario de correcciones automáticas. Tus respuestas están guardadas y las revisará el padre/madre o profesor.",
+ tornaLobby:"← Volver a los exámenes",
  imprRespostes:"🖨️ Imprimir mis respuestas (A4)",
  a4Nom:"Nombre:",
  a4Data:"Fecha:",
@@ -396,7 +404,31 @@ function comprovaGate(){
  const bt=document.getElementById("exv2BtEntrega");if(bt)bt.disabled=!ok;
 }
 
-// ====================== 5. ENTREGA (SENSE SOLUCIONARI AL CLIENT) ======================
+// ====================== 5. ENTREGA + CORRECCIÓ AUTOMÀTICA (SENSE SOLUCIONARI AL CLIENT) ======================
+async function sollicitaCorreccioIA(registre,pin,opts){
+ const o=opts||{};
+ const fetchFn=o.fetchFn||(typeof fetch==="function"?fetch:null);
+ const url=o.url||(typeof BN_LOG!=="undefined"&&BN_LOG&&BN_LOG.url?BN_LOG.url.replace("/rest/v1/bn_log","/functions/v1/bn-corregeix-examen"):"");
+ const key=o.key||(typeof BN_LOG!=="undefined"&&BN_LOG&&BN_LOG.key?BN_LOG.key:"");
+ const nom=o.nom||(typeof S!=="undefined"&&S&&S.nom?S.nom:"");
+ if(!fetchFn||!url||!key||!registre||!registre.id||!nom||!pin)return {ok:false,codi:"no_configurat"};
+ try{
+  const r=await fetchFn(url,{method:"POST",headers:{apikey:key,"Content-Type":"application/json"},body:JSON.stringify({mode:"alumne",intent_id:registre.id,nom,pin})});
+  const j=await r.json().catch(()=>null);
+  if(!j||!j.ok)return {ok:false,codi:(j&&j.codi)||"intern"};
+  registre.nota=j.nota;
+  if(j.nota_max!=null)registre.nota_max=j.nota_max;
+  registre.errors_ae=j.errors_ae||{A:0,B:0,C:0,D:0,E:0};
+  registre.detall=Array.isArray(j.detall)?j.detall:[];
+  registre.mode_correccio="ia";
+  if(typeof guarda==="function")guarda();
+  else if(typeof desa==="function")desa();
+  return {ok:true,registre};
+ }catch(e){
+  return {ok:false,codi:"xarxa"};
+ }
+}
+
 function entrega(){
  if(!ST)return;
  aturaCrono();tancaGate();
@@ -406,7 +438,7 @@ function entrega(){
   versio:ver.versio||"A",
   mode:"real",
   prediccio:ST.pred,
-  nota:null, // pendent de correcció oficial al backend /admin/
+  nota:null, // pendent de correcció oficial al backend /admin/ o IA server-side
   nota_max:ver.puntuacioTotal||10,
   durada_s:ST.elapsed,
   checklist_ok:true,
@@ -420,29 +452,43 @@ function entrega(){
   S.examensV2.push(registre);
   if(typeof desa==="function")desa();
  }
- if(typeof rpc==="function"&&typeof pinDe==="function"&&typeof ASSIG!=="undefined"&&S&&S.nom&&!(typeof MODE_TAST!=="undefined"&&MODE_TAST)&&!(typeof MODE_DEMO!=="undefined"&&MODE_DEMO)){
-  const pin=pinDe(S.nom);
-  if(pin)rpc("bn_examen_desa",{p_nom:S.nom,p_pin:pin,p_assig:ASSIG.id,p_payload:registre}).then(r=>{
-   if(r&&r.ok&&r.id){registre.id=r.id;if(typeof guarda==="function")guarda()}
-  }).catch(()=>{});
- }
  netejaDraft(ver.id);
  const app=document.getElementById("app");
  app.innerHTML=`<div class="exv2-done">
-  <div class="exv2-done-ic">✅</div>
-  <h2>${esc(t.entregatTit)}</h2>
-  <p>${esc(t.entregatSub)}</p>
+  <div class="exv2-done-ic" id="exv2DoneIc">✅</div>
+  <h2 id="exv2DoneTit">${esc(t.entregatTit)}</h2>
+  <p id="exv2DoneSub">${esc(t.entregatSub)}</p>
   <div class="exv2-done-kpis">
    <div><small>${esc(t.prediccioLbl)}</small><b>${fmtP(registre.prediccio)} / 10</b></div>
    <div><small>${esc(t.tempsLbl)}</small><b>${fmtTime(registre.durada_s)}</b></div>
    <div><small>${esc(t.contestadesLbl)}</small><b>${c.fetes} / ${c.total}</b></div>
-   <div><small>${esc(t.estatLbl)}</small><b>${esc(t.pendentCorr)}</b></div>
+   <div><small>${esc(t.estatLbl)}</small><b id="exv2DoneEst">${esc(t.pendentCorr)}</b></div>
   </div>
   <div class="exv2-brief-acc">
    <button class="btn" type="button" onclick="BonaNotaExamens.surt()">${esc(t.tornaLobby)}</button>
    <button class="btn sec" type="button" onclick="BonaNotaExamens.imprimeix('${esc(ver.id)}',true)">${esc(t.imprRespostes)}</button>
   </div>
  </div>`;
+
+ if(typeof rpc==="function"&&typeof pinDe==="function"&&typeof ASSIG!=="undefined"&&S&&S.nom&&!(typeof MODE_TAST!=="undefined"&&MODE_TAST)&&!(typeof MODE_DEMO!=="undefined"&&MODE_DEMO)){
+  const pin=pinDe(S.nom);
+  if(pin)rpc("bn_examen_desa",{p_nom:S.nom,p_pin:pin,p_assig:ASSIG.id,p_payload:registre}).then(async r=>{
+   if(!r||!r.ok||!r.id)return;
+   registre.id=r.id;
+   if(typeof guarda==="function")guarda();
+   const setEst=(ic,tit,sub,est)=>{
+    const eIc=document.getElementById("exv2DoneIc"),eT=document.getElementById("exv2DoneTit"),eS=document.getElementById("exv2DoneSub"),eE=document.getElementById("exv2DoneEst");
+    if(eIc)eIc.textContent=ic;if(eT)eT.textContent=tit;if(eS)eS.textContent=sub;if(eE)eE.textContent=est;
+   };
+   setEst("✨",t.corregintTit,t.corregintSub,t.corregintEst);
+   const ia=await sollicitaCorreccioIA(registre,pin);
+   if(ia.ok){
+    if(document.getElementById("exv2DoneEst"))mostraInforme(registre);
+   }else{
+    setEst("✅",t.entregatTit,ia.codi==="limit"?t.limitDia:t.entregatSub,t.pendentCorr);
+   }
+  }).catch(()=>{});
+ }
 }
 
 // ====================== 6. IMPRESSIÓ A4 NETA (3 PÀGINES) ======================
@@ -663,7 +709,7 @@ function sincronitzaHistorial(cb){
  }).catch(()=>{});
 }
 
-const API={obre,triaPred,comenca,set:setVal,setToggle,toggleCrono,obreText,tancaText,obreGate,tancaGate,salta,comprovaGate,entrega,imprimeix,mostraInforme,imprimeixReforc,sincronitzaHistorial,surt,calculaNota,calculaDesviacio,resumeixErrorsAE,construeixReforc};
+const API={obre,triaPred,comenca,set:setVal,setToggle,toggleCrono,obreText,tancaText,obreGate,tancaGate,salta,comprovaGate,entrega,sollicitaCorreccioIA,imprimeix,mostraInforme,imprimeixReforc,sincronitzaHistorial,surt,calculaNota,calculaDesviacio,resumeixErrorsAE,construeixReforc};
 if(typeof window!=="undefined")window.BonaNotaExamens=API;
 if(typeof module!=="undefined"&&module.exports)module.exports=API;
 })();

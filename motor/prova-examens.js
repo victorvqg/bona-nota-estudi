@@ -62,4 +62,42 @@ assert.strictEqual(ref.altraVersio.id, "u4-b", "ha de proposar l'altra versió B
 const src = fs.readFileSync(path.join(__dirname, "..", "assets", "bonanota-examens.js"), "utf8");
 assert(!/Resposta model|Respuesta modelo|solucionari["']/i.test(src), "bonanota-examens.js no pot contenir cap UI de solucionari");
 
-console.log("✓ prova-examens: càlcul /10, desviació, diagnòstic A–E, reforç filtrat i seguretat (0 solucionari al client) OK");
+// 6) Correcció automàtica immediata (CORR-04): èxit i caiguda suau sense perdre respostes
+(async () => {
+  const regOk = { id: 42, examen_id: "historias-u4-a", versio: "A", prediccio: 7.5, nota: null, nota_max: 10, respostes: { p1: "Interno" } };
+  const rOk = await ex.sollicitaCorreccioIA(regOk, "1234", {
+    url: "https://example.supabase.co/functions/v1/bn-corregeix-examen",
+    key: "sb_publishable_test",
+    nom: "Ona",
+    fetchFn: async () => ({
+      json: async () => ({ ok: true, intent_id: 42, nota: 8.25, nota_max: 10, errors_ae: { A: 0, B: 1, C: 0, D: 0, E: 0 }, detall: [{ num: 1, mapaId: "2C", punts: 0.7, max: 1, error_cat: "B", nota_profe: "Falta copiar 2 paraules." }] })
+    })
+  });
+  assert.strictEqual(rOk.ok, true, "ha de retornar ok:true quan l'Edge Function respon bé");
+  assert.strictEqual(regOk.nota, 8.25, "ha d'actualitzar la nota al registre");
+  assert.strictEqual(regOk.mode_correccio, "ia", "ha de marcar mode_correccio='ia'");
+  assert.strictEqual(regOk.detall.length, 1, "ha de desar el detall sense solucionari");
+
+  const regDes = { id: 43, examen_id: "historias-u4-a", versio: "A", prediccio: 7, nota: null, nota_max: 10, respostes: { p1: "Interno" } };
+  const rDes = await ex.sollicitaCorreccioIA(regDes, "1234", {
+    url: "https://example.supabase.co/functions/v1/bn-corregeix-examen",
+    key: "sb_publishable_test",
+    nom: "Ona",
+    fetchFn: async () => ({ json: async () => ({ ok: false, codi: "desactivat" }) })
+  });
+  assert.strictEqual(rDes.ok, false, "quan ia_activa=false ha de caure suaument");
+  assert.strictEqual(rDes.codi, "desactivat");
+  assert.strictEqual(regDes.nota, null, "no ha d'inventar nota si ia_activa=false");
+  assert.strictEqual(regDes.respostes.p1, "Interno", "mai pot perdre les respostes de l'alumne");
+
+  const rNet = await ex.sollicitaCorreccioIA(regDes, "1234", {
+    url: "https://example.supabase.co/functions/v1/bn-corregeix-examen",
+    key: "sb_publishable_test",
+    nom: "Ona",
+    fetchFn: async () => { throw new Error("offline"); }
+  });
+  assert.strictEqual(rNet.ok, false);
+  assert.strictEqual(rNet.codi, "xarxa");
+
+  console.log("✓ prova-examens: càlcul /10, desviació, diagnòstic A–E, reforç filtrat, correcció IA (CORR-04) i seguretat (0 solucionari al client) OK");
+})().catch(e => { console.error(e); process.exit(1); });
