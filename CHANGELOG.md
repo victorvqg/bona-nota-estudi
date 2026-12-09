@@ -5,6 +5,17 @@ Com es numeren i com es puja una versió: apartat «Versions» del [README](READ
 
 Les versions fins a la 2.3.0 es van numerar després de publicar-les, a partir de l'historial de commits.
 
+## 2.99.0 · 2026-12-09
+
+### Afegit
+- **Estàndard comú de Laboratoris Visuals (`Lab Shell` · `assets/bonanota-lab-tokens.css` · `FASE-05`):** unificats els 4 laboratoris (`clima`, `enters`, `geosfera` i `prehistoria`) sota la tipografia local `Nunito` + `ui-monospace`, radis i focus accessibles de Bona Nota, eliminant totes les peticions externes a Google Fonts.
+
+### Canviat
+- **Optimització de pes de `visuals/prehistoria.html` (`874 KB → 171 KB`, `-80%`):** extretes les 26 imatges WebP incrustades en base64 a fitxers independents a `visuals/prehistoria-img/` (tots `< 60 KB`), deixant els 4 laboratoris per sota del pressupost de `200 KB`.
+
+### Corregit
+- **Solapament al climograma en iPad (`visuals/clima.html`):** moguda la insígnia `ESQUEMA VISUAL` (`.svg-badge`) fora del `viewBox` a la barra superior flex de `.svg-stage` perquè mai tapi la unitat `mm` de l'eix dret a `768×1024`.
+
 ## 2.98.0 · 2026-12-09
 
 ### Afegit
