@@ -5,6 +5,13 @@ Com es numeren i com es puja una versió: apartat «Versions» del [README](READ
 
 Les versions fins a la 2.3.0 es van numerar després de publicar-les, a partir de l'historial de commits.
 
+## 3.8.0 · 2026-12-12
+
+### Afegit
+- **Exàmens reals interactius (Versions A i B) a Llengua Catalana Unitat 3 (`motor/examens/catala3.json`, `catala/u3`, `g67`):**
+  - Activats els dos exàmens complets en esquema `bn-examen-v2` (50 min, 10 punts exactes, 11 preguntes cadascun, mapa de l'examen dels 14 blocs, parelles de confusió, «Com es contesta», checklist pre-entrega i exportació en PDF A4): **Versió A** (*El calaix de l'avi*, `catala3-u3-a`) i **Versió B** (*La capsa de la iaia*, `catala3-u3-b`), amb 0 solucionari al client (§7 de `prova-mons.js`).
+  - Afegida la detecció de `motor/examens/<id>.json` al revisor selectiu (`.github/workflows/revisa.yml`) perquè només passi el món afectat.
+
 ## 3.7.0 · 2026-12-12
 
 ### Afegit
