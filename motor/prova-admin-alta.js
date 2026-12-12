@@ -453,7 +453,7 @@ function dadesAdmin() {
   ok((await cr.txt("#rkCard")).includes("2n T") && (await cr.p.$("#tRk")) === null, "el filtre «2n T» al Rànquing exclou alumnes sense estrelles al 2n trimestre");
   await cr.p.click('#rkVista [data-rkv="mon"]');
   const opc2T = await cr.p.$$eval("#rkMon option", os => os.map(o => o.value));
-  ok(opc2T.length === 3 && opc2T.includes("prehistoria") && !opc2T.includes("socials"), `«Per món» amb «2n T» filtra el selector de mons al 2n trimestre (${opc2T.join(",")})`);
+  ok(opc2T.length === MONS.n2 && opc2T.includes("prehistoria") && !opc2T.includes("socials"), `«Per món» amb «2n T» filtra el selector de mons al 2n trimestre (${opc2T.join(",")})`);
   await cr.p.click('#rkTrim [data-rkt="0"]');
   await cr.p.click('#rkVista [data-rkv="total"]');
   await cr.p.click("#btRkAjusta");

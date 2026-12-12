@@ -113,17 +113,15 @@ jobs:
           )
 
           # 3) Mons: plantilla/eines compartides -> tots; dades/assets d'un món -> només aquell món
-          shared_prefixes = ("motor/eines/", "assets/")
+          shared_prefixes = ("assets/",)
           shared_exact = {
               "motor/plantilla-estudi-interactiu.html",
               "motor/tot.py",
               "motor/prova.js",
               "motor/prova-visual.js",
-              "motor/dificultat.json",
-              "motor/mons.json",
-              "sprites.js",
           }
-          if any(f in shared_exact or any(f.startswith(p) for p in shared_prefixes) for f in changed):
+          eina_runtime = lambda f: f.startswith("motor/eines/") and f != "motor/eines/mons-prova.js"
+          if any(f in shared_exact or eina_runtime(f) or any(f.startswith(p) for p in shared_prefixes) for f in changed):
               mons = tots_mons
           else:
               mons = []
@@ -139,6 +137,8 @@ jobs:
                   )
                   if tocat:
                       mons.append(carp)
+              if not mons and any(f in ("motor/mons.json", "motor/dificultat.json", "sprites.js") for f in changed) and tots_mons:
+                  mons = [tots_mons[-1]]
 
           write_out(len(mons) > 0, mons, run_sql, run_int)
           PY

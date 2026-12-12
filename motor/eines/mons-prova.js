@@ -9,4 +9,4 @@ function catalegXat() {
   const h = fs.readFileSync(path.join(arrel, "index.html"), "utf8"), a = h.indexOf("/* XAT-CATALEG:inici"), b = h.indexOf("/* XAT-CATALEG:fi */");
   return vm.runInNewContext(h.slice(a, b) + "\n;({XAT_FR, XAT_PC})", {});
 }
-module.exports = { N: ids.length, ids, nou: ids[0], vell: ids[ids.length - 1], catalegXat };
+module.exports = { N: ids.length, ids, nou: ids[0], vell: ids[ids.length - 1], n2: mons.filter(m => (m.trimestre || 1) === 2).length, catalegXat };
