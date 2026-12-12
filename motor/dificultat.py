@@ -13,6 +13,7 @@ Amb --proposa <dades.json> (el JSON que retorna public.bn_admin_dificultat a sup
 compara la dificultat real (< 55 % → 3 difícil, > 90 % → 1 fàcil) amb motor/dificultat.json i mostra la proposta de canvis.
 Issues #15 i #16 (super combo).
 """
+from __future__ import annotations
 import json
 import re
 import sys

@@ -22,6 +22,7 @@ Després, aquí es comprova si se sap de veritat.
 | 10 | Ciències socials | La Prehistòria | 8 | 71 | 10 | 10 | El Mamut de Pedra | [obre'l](https://bonanota.net/sociales/prehistoria/) |
 | 11 | Lengua Castellana | Contar historias | 10 | 100 | 12 | 19 | El Borrador de Viñetas | [obre'l](https://bonanota.net/castellano/historias/) |
 | 12 | Anglès | Module 2: Grammar & Vocabulary | 12 | 120 | 14 | 19 | El Rellotge Boig | [obre'l](https://bonanota.net/angles/grammar/) |
+| 13 | Llengua Catalana | Unitat 3: El text dialogat, l'adjectiu i la coma | 14 | 126 | 14 | 19 | El Lladre de Comes | [obre'l](https://bonanota.net/catala/u3/) |
 
 ---
 
@@ -318,3 +319,23 @@ El contingut i les frases són en anglès britànic (amb veu bilingüe `en-GB` /
 - **14 preguntes obertes**, incloent-hi els exercicis 9 (*Sunday morning*), 10 (missatge de la Júlia del Sitges Film Festival), 11, 12 i 13 de l'examen.
 - **19 jocs:** 10 jocs de *✍️ Frases amb buits* (120 frases) · classificació de regles `-ing` i de *Simple / Continuous / Stative* · ordenació de passos (preguntes, reading, speaking) · 3 jocs de parelles (contraris, personalitat, gèneres traïdors) · *🔍 Troba l'error de gramàtica* (6 trampes clàssiques).
 - 👾 Boss: **El Rellotge Boig** (sprite 16×16 i melodia WebAudio propis, `llapis · embat · goma`, rètol `TIME MASTER!`).
+
+---
+
+## 🗣️ Món 13 · Llengua Catalana (2n trimestre): Unitat 3 — El text dialogat, l'adjectiu i la coma
+
+Fet a partir del resum d'estudi (14 blocs en 4 parts), els exàmens A i B i el solucionari de Llengua Catalana de 1r d'ESO (2n trimestre). Les dades són a `motor/dades/catala3.js`.
+
+**14 temes en 4 blocs** (les 4 parts del resum):
+
+| Bloc | Temes |
+|---|---|
+| 📖 La lectura i la veu dels personatges | Conversa al parc: llegir un diàleg · Les 4 maneres de reproduir la veu · Les interjeccions |
+| 💬 El text i el diàleg | Les propietats del text i els connectors · El text oral i el text escrit · El text dialogat i el llenguatge no verbal · Els 4 gèneres dialogats · La conversa espontània: les 5 parts |
+| 🎨 L'adjectiu | Repàs: què és un adjectiu · La concordança de l'adjectiu · Les marques de gènere i nombre · Els adjectius invariables |
+| ✏️ La coma | Els 8 usos de la coma · On no va mai la coma |
+
+- **126 preguntes de test** (24 ⚡ difícils a `motor/dificultat.json`). Els distractors recullen els errors típics de la unitat (confondre detall i tema, deixar els guions o el verb sense canviar en discurs indirecte, copiar «doncs» dins la interjecció, confondre «malgrat tot» amb «en conseqüència», confondre conclusió i tancament, concordança masculí + femení, «manyag», «lleja», «capaçes», «facil», «tortuga geganta», coma entre subjecte i verb, incís a mig tancar i coma darrere de «però»).
+- **14 preguntes obertes**, cobrint totes les preguntes dels exàmens A i B i els «Comprova» del resum.
+- **19 jocs:** 8 jocs de *✍️ Frases amb buits* (reproduir la veu, interjeccions i gestos, connectors, oral/escrit i diàleg, concordança, canvis ortogràfics/invariables, usos de la coma i textos sencers amb comes) · 2 jocs de *🖍️ Pinta les paraules* (`jocMarca`: noms/adjectius/verbs i vocatius/incisos/connectors) · 4 de classificació · 3 de parelles · 1 d'ordenació de la conversa · *🔍 Troba l'error de l'examen* (6 trampes clàssiques).
+- 👾 Boss: **El Lladre de Comes** (sprite 16×16 i melodia WebAudio propis, `llapis · taca · goma`, rètol `DIÀLEG PERFECTE!`).

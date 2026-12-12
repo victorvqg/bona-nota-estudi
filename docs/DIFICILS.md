@@ -278,3 +278,32 @@ Llista generada amb `python3 motor/dificultat.py` a partir de `motor/dificultat.
 | `tria/3` | 5 · Simple o Continuous? Saber triar | My grandmother ___ pancakes in the kitchen right now. | is making | Combina detecció de pista (right now → Continuous) i ortografia de make (making sense e) |
 | `tria/5` | 5 · Simple o Continuous? Saber triar | Most people ___ this item on their floor, but they ___ on it at the moment. | put / are travelling | Dues oracions contrastades en una mateixa frase: hàbit general (Simple) i ara (Continuous) |
 | `usos/4` | 3 · Per a què serveix el Present Continuous | Quina d'aquestes paraules pista indica una acció temporal (d'aquests dies)? | this week | Identificar l'ús temporal del Present Continuous («this week») davant de pistes de rutina |
+
+## 🗣️ Unitat 3: El text dialogat, l'adjectiu i la coma (`catala3`) · 24 de 126
+
+| Id | Tema | Pregunta | Resposta correcta | Per què |
+|---|---|---|---|---|
+| `concordanca/1` | La concordança de l'adjectiu | Completa: «Ens han robat una joia i un rellotge molt ___.» | valuosos | Un nom femení i un de masculí exigeixen adjectiu en masculí plural (valuosos) |
+| `concordanca/2` | La concordança de l'adjectiu | Completa: «Les paraules de l'Anna van ser ___.» | desmesurades | Darrere de «ser», l'adjectiu concorda amb el subjecte (les paraules → desmesurades) |
+| `concordanca/4` | La concordança de l'adjectiu | Completa: «Tinc una carpeta i un bolígraf ___.» | nous | Concordança amb dos noms de gènere diferent (una carpeta i un bolígraf nous) |
+| `dialogat/6` | El text dialogat i el llenguatge no verbal | En Pol s'ha acabat totes les galetes. La Laia arrufa les celles i parla amb la mare. Què encaixa millor? | Quina barra que té! | Cal llegir el gest i la situació per no confondre «Quina barra que té!» amb «Estic ben tip!» |
+| `generes-dial/7` | Els 4 gèneres dialogats | Quina diferència fonamental hi ha entre un col·loqui i un debat? | Col·loqui = opinions després d'un acte; debat = dos bàndols contraposats | Tots dos tenen moderador; cal distingir acte previ (col·loqui) de dos bàndols contraposats (debat) |
+| `interjeccions/7` | Les interjeccions | A la frase «Doncs… tira peixet!», quina és exactament la interjecció? | Tira peixet! | Error típic: «doncs» no forma part de la interjecció (només «tira peixet!») |
+| `invariables/1` | Els adjectius invariables | Quines són les quatre formes correctes de «capaç»? | capaç, capaç, capaços, capaces | Invariable en singular però variable en plural, i davant de e la ç passa a c (capaces) |
+| `invariables/2` | Els adjectius invariables | Quines són les quatre formes correctes de «ineficaç»? | ineficaç, ineficaç, ineficaços, ineficaces | Ortografia de -ç final en singular i -ces en femení plural (ineficaç, ineficaces) |
+| `invariables/3` | Els adjectius invariables | Com s'escriuen correctament aquests dos adjectius? | fàcil i dòcil | Les paraules planes acabades en -il porten accent obligatori (fàcil, dòcil) |
+| `invariables/4` | Els adjectius invariables | Per què diem «una tortuga gegant» i no «una tortuga geganta»? | L'adjectiu «gegant» és invariable («geganta» és el nom) | «Gegant» com a adjectiu és invariable («geganta» només és el femení del nom) |
+| `invariables/7` | Els adjectius invariables | Quines són les quatre formes de «tranquil»? | tranquil, tranquil·la, tranquils, tranquil·les | Excepció dels acabats en consonant que sí que canvia i porta ela geminada (tranquil·la) |
+| `lectura/2` | Conversa al parc: llegir un diàleg | Per què «El papà té un 1400 i la mamà, un 600» NO és el tema del text? | Perquè és un detall cert, no la idea de tot el text | Parany de comprensió lectora: triar un detall cert del text com si fos el tema global |
+| `marques-adj/1` | Les marques de gènere i nombre | Quines són les quatre formes correctes de «manyac»? | manyac, manyaga, manyacs, manyagues | Masculí acabat en -c (manyac, mai «manyag») i femení amb canvi a -g- (manyaga, manyagues) |
+| `marques-adj/2` | Les marques de gènere i nombre | Quines són les quatre formes de «lleig»? | lleig, lletja, lleigs (o lletjos), lletges | Canvi ortogràfic -ig → -tj-/-tg- al femení (lletja, lletges, mai «lleja») |
+| `marques-adj/3` | Les marques de gènere i nombre | Com s'escriu el femení plural de «descalç»? | descalces | Canvi ortogràfic: davant de e la ç es torna c (descalces, mai «descalçes») |
+| `no-coma/3` | On no va mai la coma | Quina frase té l'incís ben puntuat? | Els ocells, quan es fa fosc, s'ajoquen. | Un incís entre subjecte i verb sempre s'obre i es tanca amb dues comes |
+| `no-coma/5` | On no va mai la coma | Quina frase està mal puntuada? | Va estudiar molt però, estava nerviós. | Error molt repetit: posar la coma darrere de «però» en lloc de davant |
+| `no-coma/7` | On no va mai la coma | «El germà gran de la Carla, juga a bàsquet.» Per què sobra la coma? | Mai coma entre subjecte i verb, encara que sigui llarg | Encara que el subjecte sigui llarg, mai no es posa coma entre subjecte i verb |
+| `oral-escrit/4` | El text oral i el text escrit | Per què la frase «aquí, a la galta» (assenyalant una foto) és pròpia d'un text oral? | Depèn del context extralingüístic (el gest i el lloc) | Concepte de context extralingüístic aplicat a una frase amb gest («aquí, a la galta») |
+| `parts-conv/2` | La conversa espontània: les 5 parts | «—Doncs demà repassem les comes junts, d'acord? —D'acord, gràcies!» Quina part és? | Conclusió | Confusió molt habitual entre conclusió (acord/desacord) i tancament (adeu) |
+| `propietats/6` | Les propietats del text i els connectors | L'error d'utilitzar un connector equivocat («Malgrat tot» en lloc de «Per tant») afecta… | la cohesió, perquè els connectors lliguen malament les parts | Cal distingir cohesió (connectors que lliguen) de coherència (contingut del tema) |
+| `usos-coma/6` | Els 8 usos de la coma | Quin ús té la coma a «En Marc juga a futbol i la Carla, a bàsquet»? | Verb sobreentès | Ús poc conegut de la coma: substituir un verb sobreentès que no es repeteix |
+| `usos-coma/9` | Els 8 usos de la coma | On falten les comes a «Escolta Pau aquest llibre el meu preferit és d'aventures»? | Escolta, Pau, aquest llibre, el meu preferit, és d'aventures. | Combina dos usos diferents a la mateixa frase: vocatiu (Pau) i incís (el meu preferit) |
+| `veu/6` | Les 4 maneres de reproduir la veu | Passa a discurs indirecte: «—Què feu, xafarders? —va preguntar l'avi, rient.» | L'avi, rient, els va preguntar què feien. | Passar a discurs indirecte demana treure guions i canviar el temps verbal (feu → feien) |
