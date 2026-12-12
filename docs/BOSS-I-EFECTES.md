@@ -67,6 +67,7 @@ Definits a l'última línia de cada `motor/dades/<mon>.js`:
 | Geosfera | `geosfera.js` | El Gegant de Magma | propi (`pix`: volcà amb cara) | `explosio` amb `ic:"🌋"` | `estrella` · `embat` · `pixels` | pròpia (`notes`, `metall`, 118 bpm) | `MAGMA REFREDAT!` | `💎 🪨 🔥 ✨` |
 | Contar historias | `historias.js` | El Borrador de Viñetas | propi (`pix`: esborrador amb bafarada) | `esborra` amb `ic:"💬"` | **`llapis`** (fixat) · **`taca`** · **`goma`** | pròpia (`notes`, `metall`, 138 bpm) | `¡HISTORIA COMPLETA!` | `💬 📖 ✏️ ✨` |
 | Anglès Grammar | `anglesgrammar.js` | El Rellotge Boig | propi (`pix`: rellotge amb agulles) | `espiral` amb `ic:"⏱️"` | **`llapis`** · **`embat`** · **`goma`** | pròpia (`notes`, `metall`, 136 bpm) | `TIME MASTER!` | `⏱️ 📚 ✨ 🏆` |
+| Català Unitat 3 | `catala3.js` | El Lladre de Comes | propi (`pix`: coma gegant trapella) | `espiral` amb `ic:"🗣️"` | **`llapis`** · **`taca`** · **`goma`** | pròpia (`notes`, `metall`, 134 bpm) | `DIÀLEG PERFECTE!` | `🗣️ ✏️ ✨ 🏆` |
 
 ---
 

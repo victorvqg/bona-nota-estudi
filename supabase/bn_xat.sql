@@ -257,7 +257,10 @@ insert into bn_priv.xat_peces(id, tipus, text, nivell, mon) values
   (78, 'P', 'los adjetivos', null, 'historias'),
   (79, 'P', 'les spelling rules', null, 'anglesgrammar'),
   (80, 'P', 'el Present Simple', null, 'anglesgrammar'),
-  (81, 'P', 'descriure una foto', null, 'anglesgrammar')
+  (81, 'P', 'descriure una foto', null, 'anglesgrammar'),
+  (82, 'P', 'les interjeccions', null, 'catala3'),
+  (83, 'P', 'els adjectius', null, 'catala3'),
+  (84, 'P', 'les comes', null, 'catala3')
 on conflict (id) do update set tipus = excluded.tipus, text = excluded.text, nivell = excluded.nivell, mon = excluded.mon;
 -- XAT-MONS:fi
 

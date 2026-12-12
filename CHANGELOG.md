@@ -5,6 +5,15 @@ Com es numeren i com es puja una versió: apartat «Versions» del [README](READ
 
 Les versions fins a la 2.3.0 es van numerar després de publicar-les, a partir de l'historial de commits.
 
+## 3.7.0 · 2026-12-12
+
+### Afegit
+- **Nou món 13 · Llengua Catalana (2n trimestre): Unitat 3 — El text dialogat, l'adjectiu i la coma (`catala/u3`, `g66`):**
+  - Fet a partir del resum d'estudi (14 blocs en 4 parts), els exàmens A i B i el solucionari de Llengua Catalana de 1r d'ESO (Unitat 3), sense laboratori visual pel criteri temporal i net d'editorials i números de pàgina (§6 de `prova-mons.js`).
+  - **14 temes en 4 blocs** (*La lectura i la veu dels personatges*, *El text i el diàleg*, *L'adjectiu*, *La coma*), **126 preguntes de test** (24 ⚡ difícils a `motor/dificultat.json`), **81 targetes**, **14 preguntes obertes** i **19 jocs** (8 de *Frases amb buits* incloent textos sencers per puntuar amb comes i diàlegs amb interjeccions, 2 de *Pinta les paraules* `jocMarca`, 4 de classificació, 3 de parelles, 1 d'ordenació de la conversa i *🔍 Troba l'error de l'examen* amb 6 trampes clàssiques).
+  - **👾 Boss propi:** *El Lladre de Comes* amb sprite 16×16 (`pix`) i melodia WebAudio a mida (`DIÀLEG PERFECTE!`).
+  - **Caràtula animada SVG** (`motor/ilu/catala3.svg`), paleta WCAG AA indi de Llengua Catalana (`#1e1b4b`, `#4338ca`, `#818cf8`), sprite `dialog` a `sprites.js`, registre al tauler `/admin/` i peces del xat `82`–`84` (*les interjeccions*, *els adjectius*, *les comes*) a `supabase/bn_xat.sql`.
+
 ## 3.6.3 · 2026-12-09
 
 ### Canviat

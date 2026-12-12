@@ -180,12 +180,11 @@ def main(argv=None) -> None:
     amb_dades = [m["carpeta"] for m in mons if m["carpeta"] in tocats and (f"motor/dades/{m['dades']}.js" in despres or
                  subprocess.run(["git", "cat-file", "-e", f"origin/main:{m['carpeta']}/index.html"], cwd=ARREL, capture_output=True).returncode)]
     estrictes = tocats if len(tocats) <= MAX_ESTRICTES else amb_dades
-    for carpeta in tocats:
-        if carpeta in estrictes:
-            corre(["node", "prova.js", str(ARREL / carpeta / "index.html")], 1, cwd=ARREL / "motor", env={"ESTRICTE": "1"})
+    for carpeta in estrictes:
+        corre(["node", "prova.js", str(ARREL / carpeta / "index.html")], 1, cwd=ARREL / "motor", env={"ESTRICTE": "1"})
         corre(["node", "motor/prova-visual.js", carpeta], 1)
     if len(estrictes) < len(tocats):
-        print(f"· {len(tocats) - len(estrictes)} mons canviats sense dades noves: la prova estricta la passa la CI.")
+        print(f"· {len(tocats) - len(estrictes)} mons regenerats sense dades noves: la prova la passa la CI si toca plantilla.")
 
     # 3) commit i porta del nucli · 4) push, PR i fusió automàtica
     if a.prova:

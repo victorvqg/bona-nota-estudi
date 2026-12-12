@@ -818,7 +818,7 @@ tr.ll-off td:first-child,tr.ll-off .ll-nums{opacity:.55}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js"></script>
-<script src="../sprites.js?v=4a318b95"></script>
+<script src="../sprites.js?v=dc4c8e5f"></script>
 </head>
 <body>
 <a class="salta" href="#contingut">Salta al contingut</a>
@@ -871,16 +871,17 @@ tr.ll-off td:first-child,tr.ll-off .ll-nums{opacity:.55}
 <script>
 // ====================== CONFIGURACIÓ ======================
 const DEMO=/[?&]demo\b/.test(location.search);
-const VERSIO_ADMIN="3.6.3";
+const VERSIO_ADMIN="3.7.0";
 window.addEventListener("error",e=>{const b=document.getElementById("errG");if(b){b.style.display="flex";b.textContent="⚠ Error del tauler (envia-ho a Claude): "+(e.message||e)+(e.lineno?" · línia "+e.lineno:"")}});
 window.addEventListener("unhandledrejection",e=>{const b=document.getElementById("errG");if(b){b.style.display="flex";b.textContent="⚠ Error del tauler (envia-ho a Claude): "+((e.reason&&e.reason.message)||e.reason)}});
 // a localhost, fora el service worker d'abans (si n'hi havia un de vell, podia deixar /admin en blanc)
 (function(){if(!("serviceWorker" in navigator))return;const loc=/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);if(loc){navigator.serviceWorker.getRegistrations().then(rs=>rs.forEach(r=>r.unregister())).catch(()=>{});if(window.caches)caches.keys().then(ks=>ks.filter(k=>k.indexOf("bn-")===0).forEach(k=>caches.delete(k))).catch(()=>{})}})();
 const API="https://agippwtqvhpxdockuigl.supabase.co/rest/v1/rpc/bn_admin_logs",KEY="sb_publishable_e0JKwY8VUWCagsm2OzzKpg_9pU_M94p";
 /* MONS-ADMIN:inici (generat per motor/tot.py, no editar a mà) */
-const ASSIGS={"anglesgrammar":"Anglès (Grammar)","historias":"Castellano (U4)","prehistoria":"Socials (prehistòria)","enters":"Mates (enters)","geosfera":"Geosfera","angles":"Anglès (tema 2)","catala":"Català (tema 2)","divisibilitat":"Mates (divisibilitat)","comarques":"Comarques","castellano":"Castellano","biogeo":"Bio i Geo","socials":"Socials (clima)"};
+const ASSIGS={"catala3":"Català (unitat 3)","anglesgrammar":"Anglès (Grammar)","historias":"Castellano (U4)","prehistoria":"Socials (prehistòria)","enters":"Mates (enters)","geosfera":"Geosfera","angles":"Anglès (tema 2)","catala":"Català (tema 2)","divisibilitat":"Mates (divisibilitat)","comarques":"Comarques","castellano":"Castellano","biogeo":"Bio i Geo","socials":"Socials (clima)"};
 // Color fix per a cada món (clar: color, fons, text, vora · fosc: color, fons, text, vora)
 const COL_MON={
+ "catala3":["#4338ca","#eef2ff","#312e81","#c7d2fe","#818cf8","#1e1b4b","#c7d2fe","#312e81"],
  "anglesgrammar":["#7e22ce","#faf5ff","#581c87","#e9d5ff","#e879f9","#2e1065","#e9d5ff","#581c87"],
  "historias":["#be123c","#fff1f2","#881337","#fecdd3","#fb7185","#4c0519","#fecdd3","#881337"],
  "prehistoria":["#b45309","#fffbeb","#78350f","#fde68a","#fbbf24","#451a03","#fde68a","#78350f"],
@@ -894,10 +895,10 @@ const COL_MON={
  "biogeo":["#047857","#ecfdf5","#065f46","#a7f3d0","#34d399","#052e1a","#a7f3d0","#065f46"],
  "socials":["#b45309","#fffbeb","#78350f","#fde68a","#fbbf24","#451a03","#fde68a","#78350f"]
 };
-const XMON={"anglesgrammar":"Anglès (Grammar)","historias":"Castellano · U4 Contar historias","prehistoria":"Socials · Prehistòria","enters":"Mates · Enters","geosfera":"Bio-Geo · Geosfera","angles":"Anglès · Tema 2","catala":"Català · Tema 2","divisibilitat":"Mates · Divisibilitat","comarques":"Socials · Comarques","castellano":"Castellano · Temas 2 y 3","biogeo":"Bio-Geo · Bloc 1","socials":"Socials · El clima"};
-const DEMO_JOCS={"anglesgrammar":["fr-forma","fr-spelling","fr-simple","fr-tria"],"historias":["vinyeta","narrador-clf","grados","vob"],"prehistoria":["hominids","etapes","pal-neo-met","err-prehistoria"],"enters":["salts","signeres","pamusu","err-enters"],"geosfera":["capes","mohs","mineral","err-geo"],"angles":["contraris","perdins","dospresents","fenn"],"catala":["subgeneres","oralescrit"],"divisibilitat":["fx-mcm","fx-criteris","fx-divisio","er-troba"],"comarques":["mapa43","capitals","ruta"],"castellano":["concretos","generos","byv"],"biogeo":["planetes","celules","cossos"],"socials":["climo","capes","parelles"]};
+const XMON={"catala3":"Català · Unitat 3","anglesgrammar":"Anglès (Grammar)","historias":"Castellano · U4 Contar historias","prehistoria":"Socials · Prehistòria","enters":"Mates · Enters","geosfera":"Bio-Geo · Geosfera","angles":"Anglès · Tema 2","catala":"Català · Tema 2","divisibilitat":"Mates · Divisibilitat","comarques":"Socials · Comarques","castellano":"Castellano · Temas 2 y 3","biogeo":"Bio-Geo · Bloc 1","socials":"Socials · El clima"};
+const DEMO_JOCS={"catala3":["fr-lectura-veu","clf-interj","mc-adj","err-cat3"],"anglesgrammar":["fr-forma","fr-spelling","fr-simple","fr-tria"],"historias":["vinyeta","narrador-clf","grados","vob"],"prehistoria":["hominids","etapes","pal-neo-met","err-prehistoria"],"enters":["salts","signeres","pamusu","err-enters"],"geosfera":["capes","mohs","mineral","err-geo"],"angles":["contraris","perdins","dospresents","fenn"],"catala":["subgeneres","oralescrit"],"divisibilitat":["fx-mcm","fx-criteris","fx-divisio","er-troba"],"comarques":["mapa43","capitals","ruta"],"castellano":["concretos","generos","byv"],"biogeo":["planetes","celules","cossos"],"socials":["climo","capes","parelles"]};
 const LABS_MON={"prehistoria":{"world":"prehistoria","total":6},"enters":{"world":"enters","total":6},"geosfera":{"world":"geosfera","total":6},"socials":{"world":"clima","total":6}};
-const TRIM_MON={"anglesgrammar":2,"historias":2,"prehistoria":2,"enters":1,"geosfera":1,"angles":1,"catala":1,"divisibilitat":1,"comarques":1,"castellano":1,"biogeo":1,"socials":1};
+const TRIM_MON={"catala3":2,"anglesgrammar":2,"historias":2,"prehistoria":2,"enters":1,"geosfera":1,"angles":1,"catala":1,"divisibilitat":1,"comarques":1,"castellano":1,"biogeo":1,"socials":1};
 /* MONS-ADMIN:fi */
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
