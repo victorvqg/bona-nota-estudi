@@ -30,10 +30,17 @@
     height: 100dvh;
     overflow: hidden;
     overscroll-behavior: none;
-    background:
-      radial-gradient(circle at 22% 12%, rgba(0, 77, 152, 0.24), transparent 46%),
-      radial-gradient(circle at 78% 84%, rgba(165, 0, 68, 0.22), transparent 48%),
-      radial-gradient(circle at 50% 45%, #0c1733 0%, var(--bg-night) 80%);
+    background-color: #142052;
+    background-image:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 320' preserveAspectRatio='none'%3E%3Cpath d='M0 260 Q180 180 380 245 T780 220 T1200 250 L1200 320 L0 320 Z' fill='%2310244a' opacity='0.9'/%3E%3Cpath d='M0 285 Q240 225 500 278 T960 255 T1200 280 L1200 320 L0 320 Z' fill='%23dceeff' opacity='0.18'/%3E%3Cg fill='%230d4029'%3E%3Cpolygon points='75,200 50,275 100,275'/%3E%3Cpolygon points='125,215 105,278 145,278'/%3E%3Cpolygon points='1080,195 1052,275 1108,275'/%3E%3Cpolygon points='1135,212 1114,278 1156,278'/%3E%3C/g%3E%3Cg fill='%23ffd53d'%3E%3Ccircle cx='75' cy='198' r='4'/%3E%3Ccircle cx='1080' cy='193' r='4'/%3E%3Ccircle cx='180' cy='60' r='2.5' opacity='0.8'/%3E%3Ccircle cx='980' cy='45' r='3' opacity='0.85'/%3E%3Ccircle cx='1040' cy='105' r='2' opacity='0.7'/%3E%3Ccircle cx='110' cy='115' r='2.2' opacity='0.75'/%3E%3C/g%3E%3C/svg%3E"),
+      radial-gradient(circle at 18% 12%, rgba(255, 213, 61, 0.22), transparent 38%),
+      radial-gradient(circle at 84% 16%, rgba(180, 75, 255, 0.28), transparent 44%),
+      radial-gradient(circle at 80% 82%, rgba(220, 40, 115, 0.24), transparent 46%),
+      radial-gradient(circle at 20% 80%, rgba(0, 145, 255, 0.26), transparent 45%),
+      linear-gradient(180deg, #1b2c78 0%, #2d1d6b 42%, #183266 78%, #10214a 100%);
+    background-repeat: no-repeat;
+    background-position: bottom center, center, center, center, center, center;
+    background-size: 100% 240px, cover, cover, cover, cover, cover;
     color: var(--text-main);
     font-family: 'Trebuchet MS', 'Avenir Next', 'Segoe UI', system-ui, sans-serif;
     user-select: none;
@@ -364,11 +371,11 @@
     position: relative;
     border-radius: 22px;
     padding: 5px;
-    background: linear-gradient(145deg, #1b4f9c 0%, #0d1630 35%, #5c0c34 72%, #182342 100%);
+    background: linear-gradient(145deg, #2d6ee0 0%, #6b2ca0 36%, #c8195c 72%, #ffd53d 100%);
     box-shadow:
-      0 22px 54px rgba(0, 0, 0, 0.78),
-      0 0 0 1px rgba(255, 213, 61, 0.22),
-      inset 0 1px 1px rgba(255, 255, 255, 0.24);
+      0 20px 52px rgba(8, 12, 36, 0.7),
+      0 0 26px rgba(255, 213, 61, 0.2),
+      inset 0 1px 1px rgba(255, 255, 255, 0.35);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -1591,12 +1598,89 @@
     const g = staticStageCanvas.getContext('2d');
     g.setTransform(sc, 0, 0, sc, 0, 0);
 
+    // Fons exterior dins el canvas: Nit de Reis Màgica (cel estrellat, lluna, estel fugaç i avets nevats!)
     const extGrad = g.createLinearGradient(0, 0, 0, H);
-    extGrad.addColorStop(0, '#040814');
-    extGrad.addColorStop(0.5, '#070f24');
-    extGrad.addColorStop(1, '#040712');
+    extGrad.addColorStop(0, '#1c2b78');
+    extGrad.addColorStop(0.35, '#2b1b6b');
+    extGrad.addColorStop(0.72, '#18346a');
+    extGrad.addColorStop(1, '#122452');
     g.fillStyle = extGrad;
     g.fillRect(0, 0, W, H);
+
+    // Estrelles màgiques a les cantonades superiors i inferiors
+    const bgStars = [
+      [26, 26, 2.2], [74, 24, 1.6], [104, 52, 1.8], [32, 92, 1.5], [58, 118, 2.0],
+      [426, 24, 2.1], [386, 30, 1.5], [358, 56, 1.7], [434, 86, 1.9], [404, 112, 1.5],
+      [28, 608, 1.6], [76, 628, 1.8], [384, 620, 1.7], [344, 640, 1.5]
+    ];
+    bgStars.forEach(([sx, sy, sr], idx) => {
+      g.fillStyle = idx % 2 === 0 ? '#ffe57f' : '#ffffff';
+      g.beginPath();
+      g.arc(sx, sy, sr, 0, Math.PI * 2);
+      g.fill();
+    });
+
+    // Lluna creixent daurada a la cantonada superior esquerra
+    g.save();
+    g.fillStyle = '#ffd53d';
+    g.beginPath();
+    g.arc(46, 64, 15, 0, Math.PI * 2);
+    g.fill();
+    g.fillStyle = '#212673';
+    g.beginPath();
+    g.arc(53, 60, 13.5, 0, Math.PI * 2);
+    g.fill();
+    g.restore();
+
+    // Estel fugaç daurat a la cantonada superior dreta
+    g.save();
+    const shootGrad = g.createLinearGradient(420, 56, 368, 92);
+    shootGrad.addColorStop(0, 'rgba(255, 225, 110, 0.9)');
+    shootGrad.addColorStop(1, 'rgba(255, 225, 110, 0)');
+    g.strokeStyle = shootGrad;
+    g.lineWidth = 3;
+    g.lineCap = 'round';
+    g.beginPath();
+    g.moveTo(420, 56);
+    g.lineTo(372, 86);
+    g.stroke();
+    drawVectorIcon(g, 'star', 420, 56, 8.5, '#ffe57f');
+    g.restore();
+
+    // Paisatge nadalenc d'avets nevats i regals a les cantonades inferiors (fora del tauler!)
+    function drawCornerTree(tx, ty, sc) {
+      g.save();
+      g.translate(tx, ty);
+      g.scale(sc, sc);
+      g.fillStyle = '#633716';
+      g.fillRect(-4, 24, 8, 10);
+      g.fillStyle = '#146b3a';
+      g.beginPath(); g.moveTo(0, -18); g.lineTo(18, 6); g.lineTo(-18, 6); g.closePath(); g.fill();
+      g.fillStyle = '#1a8549';
+      g.beginPath(); g.moveTo(0, -6); g.lineTo(22, 24); g.lineTo(-22, 24); g.closePath(); g.fill();
+      // Neu a la punta
+      g.fillStyle = '#eef7ff';
+      g.beginPath(); g.moveTo(0, -18); g.lineTo(7, -8); g.lineTo(-7, -8); g.closePath(); g.fill();
+      // Boletes de Nadal
+      [[-7, 4, '#ff3b6b'], [6, 9, '#ffd53d'], [-9, 17, '#4de8ff'], [8, 18, '#ff3b6b']].forEach(([bx, by, bc]) => {
+        g.fillStyle = bc;
+        g.beginPath(); g.arc(bx, by, 2.4, 0, Math.PI * 2); g.fill();
+      });
+      drawVectorIcon(g, 'star', 0, -21, 5, '#ffd53d');
+      g.restore();
+    }
+
+    // Turons nevats esquerre i dret a la part inferior
+    g.fillStyle = 'rgba(220, 238, 255, 0.22)';
+    g.beginPath();
+    g.ellipse(48, 728, 86, 42, -0.15, 0, Math.PI * 2);
+    g.ellipse(374, 728, 86, 42, 0.15, 0, Math.PI * 2);
+    g.fill();
+
+    drawCornerTree(36, 668, 1.05);
+    drawCornerTree(76, 686, 0.78);
+    drawCornerTree(384, 668, 1.05);
+    drawCornerTree(344, 686, 0.78);
 
     g.save();
     g.beginPath();
