@@ -1737,21 +1737,6 @@
     });
     g.restore();
 
-    // Rètol superior "BON NADAL!!!" centrat al mig de la pantalla (W/2 = 230) i més gran
-    const titleCx = W / 2;
-    g.fillStyle = 'rgba(6, 14, 34, 0.88)';
-    g.strokeStyle = 'rgba(255, 213, 61, 0.78)';
-    g.lineWidth = 2;
-    g.beginPath();
-    g.roundRect(titleCx - 122, 20, 244, 36, 12);
-    g.fill();
-    g.stroke();
-    g.textAlign = 'center';
-    g.textBaseline = 'middle';
-    g.fillStyle = '#ffd53d';
-    g.font = "900 24px 'Trebuchet MS', 'Avenir Next', sans-serif";
-    g.fillText('BON NADAL!!!', titleCx, 39);
-
     // Textos gravats al terreny de joc
     g.font = "900 15px 'Trebuchet MS', sans-serif";
     g.fillStyle = 'rgba(0, 0, 0, 0.45)';
@@ -1850,6 +1835,79 @@
     g.lineTo(434, 146);
     g.stroke();
     g.setLineDash([]);
+
+    // === PANTALLA GEGANT LED DEL NOU CAMP NOU (FORA del clip, mai retallada!) ===
+    {
+      const jx = W / 2;
+      const jw = 296, jh = 44;
+      const rx = jx - jw / 2, ry = 8;
+
+      // Suports metàl·lics a l'estructura de l'estadi
+      g.fillStyle = '#1e2f52';
+      g.fillRect(rx + 28, ry + jh - 2, 10, 12);
+      g.fillRect(rx + jw - 38, ry + jh - 2, 10, 12);
+
+      // Ombra projectada 2.5D de la pantalla gegant
+      g.fillStyle = 'rgba(0, 0, 0, 0.62)';
+      g.beginPath();
+      g.roundRect(rx + 2, ry + 5, jw, jh, 12);
+      g.fill();
+
+      // Carcassa metàl·lica blaugrana + or
+      const frameGrad = g.createLinearGradient(rx, ry, rx + jw, ry);
+      frameGrad.addColorStop(0, '#004d98');
+      frameGrad.addColorStop(0.5, '#192a56');
+      frameGrad.addColorStop(1, '#a50044');
+      g.fillStyle = frameGrad;
+      g.beginPath();
+      g.roundRect(rx, ry, jw, jh, 12);
+      g.fill();
+
+      // Pantalla LED interior fosca
+      const scrGrad = g.createLinearGradient(0, ry + 4, 0, ry + jh - 4);
+      scrGrad.addColorStop(0, '#050c20');
+      scrGrad.addColorStop(0.5, '#0b183a');
+      scrGrad.addColorStop(1, '#040917');
+      g.fillStyle = scrGrad;
+      g.beginPath();
+      g.roundRect(rx + 4, ry + 4, jw - 8, jh - 8, 8);
+      g.fill();
+
+      // Línies subtils de pantalla gegant LED (scanlines)
+      g.fillStyle = 'rgba(255, 255, 255, 0.035)';
+      for (let sy = ry + 6; sy < ry + jh - 5; sy += 3) {
+        g.fillRect(rx + 6, sy, jw - 12, 1);
+      }
+
+      // Rivet daurat brillant
+      g.strokeStyle = '#ffd53d';
+      g.lineWidth = 2;
+      g.beginPath();
+      g.roundRect(rx + 1, ry + 1, jw - 2, jh - 2, 11);
+      g.stroke();
+
+      // Llumetes LED a les 4 cantonades de la pantalla gegant
+      [
+        [rx + 11, ry + 11, '#ff3b6b'],
+        [rx + jw - 11, ry + 11, '#4de8ff'],
+        [rx + 11, ry + jh - 11, '#39ff6a'],
+        [rx + jw - 11, ry + jh - 11, '#ffd53d']
+      ].forEach(([lx, ly, col]) => {
+        g.fillStyle = col;
+        g.beginPath();
+        g.arc(lx, ly, 2.3, 0, Math.PI * 2);
+        g.fill();
+      });
+
+      // Text principal "★ BON NADAL!!! ★" ben gran, centrat i nítid
+      g.textAlign = 'center';
+      g.textBaseline = 'middle';
+      g.font = "900 25px 'Trebuchet MS', 'Avenir Next', sans-serif";
+      g.fillStyle = 'rgba(0, 0, 0, 0.7)';
+      g.fillText('★ BON NADAL!!! ★', jx + 1.5, ry + jh / 2 + 2.5);
+      g.fillStyle = '#ffe159';
+      g.fillText('★ BON NADAL!!! ★', jx, ry + jh / 2 + 1);
+    }
 
     // Peu del tauler
     g.textAlign = 'center';
