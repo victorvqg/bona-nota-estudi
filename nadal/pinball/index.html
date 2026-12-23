@@ -3072,6 +3072,9 @@
     gameOver = false;
     paused = false;
     uiGameOver.classList.remove('open');
+    if (ac && ac.state === 'suspended') {
+      try { ac.resume().catch(() => {}); } catch (_) {}
+    }
     btnPause.textContent = '⏸ Pausa';
     btnPause.classList.remove('active');
     btnPause.setAttribute('aria-pressed', 'false');
@@ -3172,6 +3175,13 @@
       flippers[1].on = false;
       plungerCharging = false;
       activePointers.clear();
+      if (ac && ac.state === 'running') {
+        try { ac.suspend().catch(() => {}); } catch (_) {}
+      }
+    } else {
+      if (ac && ac.state !== 'running') {
+        try { ac.resume().catch(() => {}); } catch (_) {}
+      }
     }
     btnPause.textContent = paused ? '▶ Seguir' : '⏸ Pausa';
     btnPause.classList.toggle('active', paused);
