@@ -1,0 +1,3889 @@
+<!doctype html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Pinball de Nadal — Nou Camp Nou · Família Quintana</title>
+<style>
+  :root {
+    --bg-night: #050914;
+    --barca-blue: #004d98;
+    --barca-grana: #a50044;
+    --gold: #ffd53d;
+    --cyan: #4de8ff;
+    --pine: #39ff6a;
+    --text-main: #f4f7ff;
+    --text-muted: #8fa3c8;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-touch-callout: none;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    height: 100dvh;
+    overflow: hidden;
+    overscroll-behavior: none;
+    background:
+      radial-gradient(circle at 22% 12%, rgba(0, 77, 152, 0.24), transparent 46%),
+      radial-gradient(circle at 78% 84%, rgba(165, 0, 68, 0.22), transparent 48%),
+      radial-gradient(circle at 50% 45%, #0c1733 0%, var(--bg-night) 80%);
+    color: var(--text-main);
+    font-family: 'Trebuchet MS', 'Avenir Next', 'Segoe UI', system-ui, sans-serif;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: none;
+  }
+
+  .app {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    padding: max(4px, env(safe-area-inset-top)) 6px max(4px, env(safe-area-inset-bottom)) 6px;
+    gap: 4px;
+  }
+
+  /* Barra superior estil marcador d'estadi */
+  .topbar {
+    width: 100%;
+    max-width: 474px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 5px;
+    background: linear-gradient(180deg, rgba(11, 20, 44, 0.96) 0%, rgba(6, 11, 26, 0.96) 100%);
+    border: 1.5px solid rgba(0, 120, 220, 0.42);
+    border-top-color: rgba(255, 213, 61, 0.45);
+    border-radius: 12px;
+    padding: 4px 8px;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    z-index: 5;
+    flex-shrink: 0;
+  }
+
+  .dmd-group {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-width: 0;
+  }
+
+  .stat {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.05;
+  }
+
+  .stat-label {
+    font-size: 8.5px;
+    font-weight: 700;
+    letter-spacing: 0.07em;
+    color: var(--text-muted);
+    text-transform: uppercase;
+  }
+
+  .stat-val {
+    font-family: ui-monospace, 'SF Mono', 'Menlo', 'Consolas', monospace;
+    font-variant-numeric: tabular-nums;
+    font-size: 15.5px;
+    font-weight: 800;
+    color: var(--gold);
+    text-shadow: 0 0 10px rgba(255, 213, 61, 0.32);
+  }
+
+  .stat-val.hi {
+    font-size: 12.5px;
+    color: var(--cyan);
+  }
+
+  .balls-wrap {
+    display: flex;
+    align-items: center;
+    gap: 3.5px;
+    margin-top: 2px;
+  }
+
+  .ball-dot {
+    width: 8.5px;
+    height: 8.5px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 32% 30%, #ffffff, #b8c9e8 58%, #3c4d6e);
+    box-shadow: 0 0 5px rgba(255, 255, 255, 0.55);
+    transition: opacity 0.2s ease, transform 0.2s ease;
+  }
+
+  .ball-dot.used {
+    opacity: 0.2;
+    transform: scale(0.72);
+    box-shadow: none;
+  }
+
+  .controls {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex-shrink: 0;
+  }
+
+  .btn {
+    appearance: none;
+    touch-action: manipulation;
+    min-height: 32px;
+    border: 1.5px solid rgba(77, 232, 255, 0.42);
+    background: linear-gradient(180deg, rgba(16, 30, 66, 0.95), rgba(8, 16, 38, 0.95));
+    color: #fff;
+    border-radius: 999px;
+    padding: 4px 8px;
+    font-size: 11px;
+    font-weight: 700;
+    font-family: inherit;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
+    white-space: nowrap;
+  }
+
+  .btn:hover {
+    background: linear-gradient(180deg, rgba(24, 46, 98, 0.98), rgba(14, 26, 60, 0.98));
+    border-color: var(--gold);
+  }
+
+  .btn:active {
+    transform: scale(0.94);
+  }
+
+  .btn:focus-visible {
+    outline: 2px solid var(--gold);
+    outline-offset: 2px;
+  }
+
+  .btn.active {
+    border-color: var(--pine);
+    color: var(--pine);
+  }
+
+  .btn.icon-only {
+    padding: 4px 7px;
+  }
+
+  /* Franja compacta de jugador i mode (Nens / Clàssic) */
+  .family-bar {
+    width: 100%;
+    max-width: 474px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    flex-shrink: 0;
+    z-index: 5;
+  }
+
+  .pill-btn {
+    appearance: none;
+    touch-action: manipulation;
+    min-height: 28px;
+    border: 1px solid rgba(255, 213, 61, 0.35);
+    background: rgba(9, 17, 38, 0.9);
+    color: #eef4ff;
+    border-radius: 999px;
+    padding: 3px 9px;
+    font-size: 11px;
+    font-weight: 800;
+    font-family: inherit;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    transition: border-color 0.15s ease, transform 0.12s ease, background 0.15s ease;
+    white-space: nowrap;
+  }
+
+  .pill-btn:hover {
+    border-color: var(--gold);
+    background: rgba(18, 34, 72, 0.95);
+  }
+
+  .pill-btn:active {
+    transform: scale(0.96);
+  }
+
+  .pill-btn.kids-on {
+    border-color: rgba(57, 255, 106, 0.65);
+    color: var(--pine);
+    background: rgba(12, 42, 26, 0.85);
+  }
+
+  .pill-btn.classic-on {
+    border-color: rgba(255, 213, 61, 0.65);
+    color: var(--gold);
+    background: rgba(44, 24, 10, 0.85);
+  }
+
+  .player-quick-strip {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .player-quick-strip::-webkit-scrollbar {
+    display: none;
+  }
+
+  .p-tag {
+    appearance: none;
+    touch-action: manipulation;
+    min-height: 28px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(10, 18, 40, 0.78);
+    color: #b4c4e4;
+    border-radius: 999px;
+    padding: 2.5px 7px;
+    font-size: 10.5px;
+    font-weight: 700;
+    font-family: inherit;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+  }
+
+  .p-tag.selected {
+    background: linear-gradient(90deg, rgba(0, 77, 152, 0.9), rgba(165, 0, 68, 0.9));
+    border-color: var(--gold);
+    color: #ffffff;
+  }
+
+  /* Videomarcador LED d'estadi (2 línies d'alçada fixa, sense truncar rodolins!) */
+  .prize-bar {
+    width: 100%;
+    max-width: 474px;
+    height: 38px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 7px;
+    background:
+      linear-gradient(90deg, rgba(0, 77, 152, 0.22) 0%, rgba(7, 12, 26, 0.96) 24%, rgba(7, 12, 26, 0.96) 76%, rgba(165, 0, 68, 0.22) 100%);
+    border: 1.5px solid rgba(255, 213, 61, 0.34);
+    border-radius: 10px;
+    padding: 2px 8px;
+    color: #f0f4ff;
+    flex-shrink: 0;
+    box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.65);
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  .prize-bar.flash {
+    border-color: var(--gold);
+    box-shadow: 0 0 14px rgba(255, 213, 61, 0.45), inset 0 2px 8px rgba(0, 0, 0, 0.55);
+  }
+
+  .prize-icons {
+    display: flex;
+    align-items: center;
+    gap: 3.5px;
+    flex-shrink: 0;
+  }
+
+  .prize-chip {
+    width: 21px;
+    height: 21px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11.5px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    opacity: 0.34;
+    filter: grayscale(1);
+    transition: opacity 0.2s ease, filter 0.2s ease, border-color 0.2s ease;
+  }
+
+  .prize-chip.won {
+    opacity: 1;
+    filter: none;
+    background: rgba(57, 255, 106, 0.16);
+    border-color: var(--pine);
+    box-shadow: 0 0 8px rgba(57, 255, 106, 0.38);
+  }
+
+  .prize-msg {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    text-align: right;
+    line-height: 1.16;
+    font-size: 10.8px;
+    font-weight: 700;
+    color: var(--gold);
+    overflow: hidden;
+  }
+
+  .prize-line {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .prize-line.sub {
+    color: #d6e4ff;
+    font-weight: 600;
+    font-size: 10px;
+  }
+
+  /* Contenidor del pinball (cabina 3D metàl·lica blaugrana) */
+  .stage-wrap {
+    position: relative;
+    flex: 1 1 auto;
+    min-height: 0;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    touch-action: none;
+  }
+
+  .cabinet {
+    position: relative;
+    border-radius: 22px;
+    padding: 5px;
+    background: linear-gradient(145deg, #1b4f9c 0%, #0d1630 35%, #5c0c34 72%, #182342 100%);
+    box-shadow:
+      0 22px 54px rgba(0, 0, 0, 0.78),
+      0 0 0 1px rgba(255, 213, 61, 0.22),
+      inset 0 1px 1px rgba(255, 255, 255, 0.24);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    touch-action: none;
+  }
+
+  canvas {
+    display: block;
+    border-radius: 17px;
+    touch-action: none;
+    cursor: pointer;
+  }
+
+  /* Overlay DOM de FI DE PARTIDA + Rànquing Familiar (zero impacte durant el joc) */
+  .gameover-overlay {
+    position: absolute;
+    inset: 5px;
+    border-radius: 17px;
+    background: rgba(5, 10, 24, 0.9);
+    -webkit-backdrop-filter: blur(5px);
+    backdrop-filter: blur(5px);
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: safe center;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    padding: 12px;
+    z-index: 20;
+    touch-action: pan-y;
+  }
+
+  .gameover-overlay.open {
+    display: flex;
+  }
+
+  .go-card {
+    width: 100%;
+    max-width: 340px;
+    margin: auto;
+    background: linear-gradient(180deg, #101e44 0%, #09122b 100%);
+    border: 2px solid var(--gold);
+    border-radius: 20px;
+    padding: 14px 12px;
+    text-align: center;
+    box-shadow: 0 18px 42px rgba(0, 0, 0, 0.75);
+  }
+
+  .go-title {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 900;
+    color: var(--gold);
+    letter-spacing: 0.03em;
+  }
+
+  .go-badge {
+    display: inline-block;
+    margin-top: 4px;
+    padding: 2px 9px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 800;
+    background: rgba(57, 255, 106, 0.16);
+    border: 1px solid var(--pine);
+    color: var(--pine);
+  }
+
+  .go-badge.hidden {
+    display: none;
+  }
+
+  .go-score {
+    margin: 6px 0 2px;
+    font-family: ui-monospace, 'SF Mono', monospace;
+    font-size: 32px;
+    font-weight: 900;
+    color: #ffffff;
+  }
+
+  .go-meta {
+    font-size: 11.5px;
+    color: var(--text-muted);
+    margin-bottom: 10px;
+  }
+
+  .go-board {
+    background: rgba(5, 10, 24, 0.7);
+    border: 1px solid rgba(77, 232, 255, 0.25);
+    border-radius: 12px;
+    padding: 8px 10px;
+    margin-bottom: 12px;
+    text-align: left;
+  }
+
+  .go-board-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--cyan);
+    margin-bottom: 6px;
+  }
+
+  .go-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 3px 4px;
+    border-radius: 6px;
+    font-size: 12.5px;
+    font-weight: 700;
+  }
+
+  .go-row.me {
+    background: rgba(255, 213, 61, 0.14);
+    color: var(--gold);
+  }
+
+  .go-row-pts {
+    font-family: ui-monospace, 'SF Mono', monospace;
+    font-weight: 800;
+  }
+
+  .go-next-label {
+    font-size: 11px;
+    font-weight: 700;
+    color: #cfe0ff;
+    margin-bottom: 6px;
+  }
+
+  .go-players {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 5px;
+    margin-bottom: 12px;
+  }
+
+  .go-play-btn {
+    width: 100%;
+    appearance: none;
+    border: none;
+    border-radius: 999px;
+    padding: 11px 18px;
+    font-size: 16px;
+    font-weight: 900;
+    font-family: inherit;
+    background: linear-gradient(90deg, #2be35b, #39ff6a);
+    color: #052110;
+    cursor: pointer;
+    box-shadow: 0 6px 18px rgba(57, 255, 106, 0.35);
+    transition: transform 0.12s ease, opacity 0.15s ease;
+  }
+
+  .go-play-btn:active {
+    transform: scale(0.97);
+  }
+
+  .go-play-btn:disabled {
+    opacity: 0.55;
+    cursor: default;
+  }
+
+  /* Botons tàctils ergonòmics per a mòbil i tauleta (polzes) */
+  .touch-bar {
+    width: 100%;
+    max-width: 474px;
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-shrink: 0;
+    z-index: 6;
+    touch-action: none;
+  }
+
+  .touch-pad {
+    flex: 1 1 0;
+    height: 46px;
+    appearance: none;
+    border: 1.5px solid rgba(77, 232, 255, 0.42);
+    background: linear-gradient(180deg, rgba(14, 30, 68, 0.92), rgba(7, 15, 36, 0.94));
+    color: #eef6ff;
+    border-radius: 14px;
+    font-size: 14px;
+    font-weight: 900;
+    font-family: inherit;
+    letter-spacing: 0.04em;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    touch-action: none;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    transition: transform 0.08s ease, background 0.08s ease, border-color 0.08s ease;
+  }
+
+  .touch-pad.pressed {
+    transform: scale(0.96);
+    border-color: var(--gold);
+    background: linear-gradient(180deg, rgba(165, 0, 68, 0.92), rgba(0, 77, 152, 0.92));
+    color: var(--gold);
+  }
+
+  .touch-pad.launch {
+    flex: 0 0 auto;
+    min-width: 96px;
+    padding: 0 12px;
+    border-color: rgba(255, 213, 61, 0.72);
+    background: linear-gradient(180deg, rgba(185, 24, 72, 0.94), rgba(110, 12, 46, 0.96));
+    color: var(--gold);
+  }
+
+  .touch-pad.launch.hidden {
+    display: none;
+  }
+
+  @media (pointer: coarse), (max-width: 820px) {
+    .touch-bar {
+      display: flex;
+    }
+    .footer-hint {
+      display: none;
+    }
+  }
+
+  .footer-hint {
+    font-size: 10.5px;
+    color: var(--text-muted);
+    text-align: center;
+    letter-spacing: 0.02em;
+    flex-shrink: 0;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    opacity: 0.85;
+  }
+
+  .kbd {
+    display: inline-block;
+    padding: 1px 5px;
+    border-radius: 4px;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    color: #e4ecff;
+    font-family: ui-monospace, monospace;
+    font-size: 10px;
+  }
+
+  @media (max-height: 700px), (pointer: coarse) {
+    .footer-hint {
+      display: none;
+    }
+    .cabinet {
+      padding: 3px;
+      border-radius: 18px;
+    }
+    canvas, .gameover-overlay {
+      border-radius: 15px;
+    }
+    .gameover-overlay {
+      inset: 3px;
+    }
+    .go-card {
+      padding: 10px;
+    }
+    .go-score {
+      font-size: 26px;
+    }
+  }
+
+  @media (max-width: 400px) {
+    .topbar {
+      padding: 4px 5px;
+      gap: 4px;
+    }
+    .dmd-group {
+      gap: 6px;
+    }
+    .stat-val {
+      font-size: 13.5px;
+    }
+    .stat-val.hi {
+      font-size: 11.5px;
+    }
+    .controls {
+      gap: 3px;
+    }
+    .btn {
+      padding: 3px 6px;
+      font-size: 10px;
+      min-height: 28px;
+    }
+    .btn.icon-only {
+      padding: 3px 5.5px;
+    }
+    .prize-bar {
+      padding: 2px 6px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .btn, .prize-chip, .prize-bar, .pill-btn, .p-tag, .go-play-btn {
+      transition: none;
+    }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar" aria-label="Marcador i controls">
+    <div class="dmd-group">
+      <div class="stat">
+        <span class="stat-label">Punts</span>
+        <span class="stat-val" id="ui-score">0</span>
+      </div>
+      <div class="stat">
+        <span class="stat-label">Rècord</span>
+        <span class="stat-val hi" id="ui-hi">0</span>
+      </div>
+      <div class="stat">
+        <span class="stat-label">Boles</span>
+        <div class="balls-wrap" id="ui-balls" aria-label="Boles restants">
+          <span class="ball-dot"></span>
+          <span class="ball-dot"></span>
+          <span class="ball-dot"></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="controls">
+      <button id="btn-music" class="btn" type="button" aria-pressed="false" title="Activa o para la Rumba de Nadal">▶ Rumba</button>
+      <button id="btn-sfx" class="btn icon-only active" type="button" aria-pressed="true" title="Efectes de so">🔊</button>
+      <button id="btn-pause" class="btn icon-only" type="button" aria-pressed="false" title="Pausa (P)">⏸</button>
+      <button id="btn-nudge" class="btn icon-only" type="button" title="Sacsejar la màquina (W / ↑)">⚡</button>
+      <button id="btn-reset" class="btn icon-only" type="button" title="Nova partida (R)">↻</button>
+    </div>
+  </header>
+
+  <div class="family-bar" aria-label="Selecció de jugador i dificultat">
+    <div class="player-quick-strip" id="ui-player-strip" role="group" aria-label="Qui juga"></div>
+    <button id="btn-mode" class="pill-btn kids-on" type="button" title="Canvia entre Mode Nens i Mode Clàssic">🧒 Nens</button>
+  </div>
+
+  <div class="prize-bar" id="ui-prize-bar" role="status" aria-live="polite">
+    <div class="prize-icons" id="ui-prize-icons" aria-label="Premis aconseguits">
+      <span class="prize-chip" data-id="0" title="Biel">🎁</span>
+      <span class="prize-chip" data-id="1" title="Max">⭐</span>
+      <span class="prize-chip" data-id="2" title="Nils">🍲</span>
+      <span class="prize-chip" data-id="3" title="Família Quintana">👑</span>
+    </div>
+    <div class="prize-msg" id="ui-prize-msg">
+      <span class="prize-line" id="ui-prize-l1">Nou Camp Nou · Família Quintana</span>
+      <span class="prize-line sub" id="ui-prize-l2">Fes GOL, pica el Tió i encerta els 4 premis!</span>
+    </div>
+  </div>
+
+  <main class="stage-wrap" id="stage-wrap">
+    <div class="cabinet">
+      <canvas id="c" aria-label="Pinball de Nadal al Nou Camp Nou: toca esquerra o dreta per moure les pales, o mantén premut per llançar"></canvas>
+
+      <div class="gameover-overlay" id="ui-gameover" role="dialog" aria-modal="true" aria-labelledby="go-title">
+        <div class="go-card">
+          <h2 class="go-title" id="go-title">FI DE LA PARTIDA</h2>
+          <div class="go-badge hidden" id="go-badge">🎉 NOU RÈCORD!</div>
+          <div class="go-score" id="go-score">0</div>
+          <div class="go-meta" id="go-meta"></div>
+
+          <div class="go-board">
+            <div class="go-board-head">
+              <span>Rànquing Família Quintana</span>
+              <span id="go-mode-label">MODE NENS</span>
+            </div>
+            <div id="go-rows"></div>
+          </div>
+
+          <div class="go-next-label">Qui juga ara? (1 toc):</div>
+          <div class="go-players" id="go-players"></div>
+          <button class="go-play-btn" id="go-play-btn" type="button">JUGAR! ▶</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <div class="touch-bar" id="ui-touch-bar" aria-label="Controls tàctils">
+    <button class="touch-pad" id="pad-left" type="button" aria-label="Pala esquerra">◀ ESQUERRA</button>
+    <button class="touch-pad launch" id="pad-launch" type="button" aria-label="Llançar bola">🚀 TIRAR</button>
+    <button class="touch-pad" id="pad-right" type="button" aria-label="Pala dreta">DRETA ▶</button>
+  </div>
+
+  <footer class="footer-hint">
+    <span><kbd class="kbd">←</kbd>/<kbd class="kbd">A</kbd> i <kbd class="kbd">→</kbd>/<kbd class="kbd">D</kbd> Pales</span>
+    <span><kbd class="kbd">Espai</kbd>/<kbd class="kbd">↓</kbd> Llançar</span>
+    <span><kbd class="kbd">↑</kbd>/<kbd class="kbd">W</kbd> Sacsejar</span>
+    <span><kbd class="kbd">P</kbd> Pausa</span>
+    <span><kbd class="kbd">R</kbd> Reiniciar</span>
+  </footer>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  // Polyfill segur de roundRect per a iOS Safari < 15.4 i WebViews mòbils antics
+  if (typeof CanvasRenderingContext2D !== 'undefined' && !CanvasRenderingContext2D.prototype.roundRect) {
+    CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h, radii) {
+      let r = Array.isArray(radii) ? radii[0] : (radii || 0);
+      r = Math.min(Math.max(0, r), Math.abs(w) / 2, Math.abs(h) / 2);
+      this.moveTo(x + r, y);
+      this.arcTo(x + w, y, x + w, y + h, r);
+      this.arcTo(x + w, y + h, x, y + h, r);
+      this.arcTo(x, y + h, x, y, r);
+      this.arcTo(x, y, x + w, y, r);
+      this.closePath();
+      return this;
+    };
+  }
+
+  // --- Dimensions lògiques i referències DOM ---
+  const W = 460;
+  const H = 760;
+  const R = 10.5;
+  const PLAY_CX = 210;
+  const LANE_X = 424;
+  const LIGHT_X = PLAY_CX;
+  const LIGHT_Y = 42;
+
+  const PLAYERS = [
+    { id: 'Biel',     icon: '🎁', label: 'Biel' },
+    { id: 'Max',      icon: '⭐', label: 'Max' },
+    { id: 'Nils',     icon: '🍲', label: 'Nils' },
+    { id: 'Papa',     icon: '👑', label: 'Papa' },
+    { id: 'Mama',     icon: '👑', label: 'Mama' },
+    { id: 'Quintana', icon: '💙', label: 'Família' }
+  ];
+
+  const cv = document.getElementById('c');
+  const ctx = cv.getContext('2d', { alpha: false });
+  const stageWrap = document.getElementById('stage-wrap');
+  const uiScore = document.getElementById('ui-score');
+  const uiHi = document.getElementById('ui-hi');
+  const uiBalls = document.getElementById('ui-balls');
+  const uiPlayerStrip = document.getElementById('ui-player-strip');
+  const btnMode = document.getElementById('btn-mode');
+  const uiPrizeBar = document.getElementById('ui-prize-bar');
+  const uiPrizeIcons = document.getElementById('ui-prize-icons');
+  const uiPrizeL1 = document.getElementById('ui-prize-l1');
+  const uiPrizeL2 = document.getElementById('ui-prize-l2');
+  const btnMusic = document.getElementById('btn-music');
+  const btnSfx = document.getElementById('btn-sfx');
+  const btnPause = document.getElementById('btn-pause');
+  const btnNudge = document.getElementById('btn-nudge');
+  const btnReset = document.getElementById('btn-reset');
+  const padLeft = document.getElementById('pad-left');
+  const padRight = document.getElementById('pad-right');
+  const padLaunch = document.getElementById('pad-launch');
+
+  // Elements del Game Over DOM
+  const uiGameOver = document.getElementById('ui-gameover');
+  const goBadge = document.getElementById('go-badge');
+  const goScore = document.getElementById('go-score');
+  const goMeta = document.getElementById('go-meta');
+  const goModeLabel = document.getElementById('go-mode-label');
+  const goRows = document.getElementById('go-rows');
+  const goPlayers = document.getElementById('go-players');
+  const goPlayBtn = document.getElementById('go-play-btn');
+
+  const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // --- Persistència local del rànquing familiar (`pinball_nadal_family_v1`) ---
+  const STORAGE_KEY = 'pinball_nadal_family_v1';
+  let store = {
+    player: 'Biel',
+    mode: 'kids',
+    boards: { kids: [], classic: [] }
+  };
+
+  function loadStore() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && parsed.boards) {
+          store = {
+            player: parsed.player || 'Biel',
+            mode: parsed.mode === 'classic' ? 'classic' : 'kids',
+            boards: {
+              kids: Array.isArray(parsed.boards.kids) ? parsed.boards.kids : [],
+              classic: Array.isArray(parsed.boards.classic) ? parsed.boards.classic : []
+            }
+          };
+          return;
+        }
+      }
+      // Migració de l'antic rècord si existia
+      const oldHi = Number(localStorage.getItem('pinball_nadal_hi') || 0);
+      if (oldHi > 0) {
+        store.boards.classic.push({ player: 'Quintana', score: oldHi, goals: 0, prizes: 0 });
+      }
+    } catch (_) {}
+  }
+
+  function saveStore() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(store)); } catch (_) {}
+  }
+
+  function getModeHiScore(mode) {
+    const list = store.boards[mode] || [];
+    return list.length ? list[0].score : 0;
+  }
+
+  function recordScore(player, pts, goalsCount, prizesCount, mode) {
+    if (pts <= 0) return false;
+    const prevTop = getModeHiScore(mode);
+    const list = store.boards[mode] || [];
+    list.push({ player, score: pts, goals: goalsCount, prizes: prizesCount });
+    list.sort((a, b) => b.score - a.score);
+    store.boards[mode] = list.slice(0, 6);
+    saveStore();
+    return pts > prevTop;
+  }
+
+  loadStore();
+
+  // --- Àudio Web Audio API (Rumba Catalana + SFX + Gol + Tió) ---
+  let ac = null;
+  let musicOn = false;
+  let sfxOn = true;
+  let musicTimer = null;
+  let nextBarTime = 0;
+
+  let audioUnlocked = false;
+  function ensureAudio() {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return null;
+    if (!ac) {
+      try { ac = new AudioCtx(); } catch (_) { return null; }
+    }
+    if (ac.state !== 'running') {
+      try { ac.resume().catch(() => {}); } catch (_) {}
+    }
+    if (!audioUnlocked && ac) {
+      audioUnlocked = true;
+      try {
+        const b = ac.createBuffer(1, 1, 22050);
+        const s = ac.createBufferSource();
+        s.buffer = b;
+        s.connect(ac.destination);
+        s.start(0);
+      } catch (_) {}
+    }
+    return ac;
+  }
+
+  function playTone(freq, start, dur, type, vol, slideTo) {
+    if (!ac) return;
+    const o = ac.createOscillator();
+    const g = ac.createGain();
+    o.type = type;
+    o.frequency.setValueAtTime(freq, start);
+    if (slideTo) o.frequency.exponentialRampToValueAtTime(Math.max(20, slideTo), start + dur);
+    g.gain.setValueAtTime(0.0001, start);
+    g.gain.linearRampToValueAtTime(vol, start + 0.008);
+    g.gain.exponentialRampToValueAtTime(0.0008, start + dur);
+    o.connect(g);
+    g.connect(ac.destination);
+    o.start(start);
+    o.stop(start + dur + 0.02);
+  }
+
+  function playNoise(start, dur, vol, hpFreq, bpFreq, slideBpTo) {
+    if (!ac) return;
+    const len = Math.max(1, Math.floor(ac.sampleRate * dur));
+    const buf = ac.createBuffer(1, len, ac.sampleRate);
+    const data = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+    const src = ac.createBufferSource();
+    src.buffer = buf;
+    const filter = ac.createBiquadFilter();
+    filter.type = bpFreq ? 'bandpass' : 'highpass';
+    filter.frequency.setValueAtTime(bpFreq || hpFreq || 1200, start);
+    if (slideBpTo && bpFreq) {
+      filter.frequency.exponentialRampToValueAtTime(slideBpTo, start + dur);
+    }
+    const g = ac.createGain();
+    g.gain.setValueAtTime(vol, start);
+    g.gain.exponentialRampToValueAtTime(0.001, start + dur);
+    src.connect(filter);
+    filter.connect(g);
+    g.connect(ac.destination);
+    src.start(start);
+  }
+
+  const sfx = {
+    flipper() {
+      if (!sfxOn) return;
+      const a = ensureAudio(); if (!a) return;
+      const t = a.currentTime;
+      playTone(170, t, 0.055, 'triangle', 0.14, 75);
+      playNoise(t, 0.03, 0.06, 900);
+    },
+    bumper(comboStep) {
+      if (!sfxOn) return;
+      const a = ensureAudio(); if (!a) return;
+      const t = a.currentTime;
+      const notes = [523.25, 587.33, 659.25, 783.99, 880, 1046.5];
+      const f = notes[Math.min(comboStep, notes.length - 1)];
+      playTone(f, t, 0.14, 'triangle', 0.18, f * 1.12);
+      playTone(f * 2, t, 0.09, 'sine', 0.09);
+    },
+    post() {
+      if (!sfxOn) return;
+      const a = ensureAudio(); if (!a) return;
+      const t = a.currentTime;
+      playTone(920, t, 0.14, 'triangle', 0.14, 680);
+      playTone(1480, t, 0.08, 'sine', 0.07);
+    },
+    sling() {
+      if (!sfxOn) return;
+      const a = ensureAudio(); if (!a) return;
+      const t = a.currentTime;
+      playTone(320, t, 0.09, 'sawtooth', 0.11, 640);
+    },
+    target(done) {
+      if (!sfxOn) return;
+      const a = ensureAudio(); if (!a) return;
+      const t = a.currentTime;
+      if (done) {
+        [523, 659, 784, 1046].forEach((f, i) => playTone(f, t + i * 0.06, 0.18, 'triangle', 0.15));
+      } else {
+        playTone(740, t, 0.1, 'sine', 0.13, 988);
+      }
+    },
+    lane() {
+      if (!sfxOn) return;
+      const a = ensureAudio(); if (!a) return;
+      const t = a.currentTime;
+      playTone(880, t, 0.1, 'sine', 0.11, 1318);
+    },
+    launch(power) {
+      if (!sfxOn) return;
+      const a = ensureAudio(); if (!a) return;
+      const t = a.currentTime;
+      playTone(130 + power * 120, t, 0.18, 'sawtooth', 0.11, 520 + power * 200);
+      playNoise(t, 0.12, 0.08, 600);
+    },
+    goal() {
+      if (!sfxOn) return;
+      const a = ensureAudio(); if (!a) return;
+      const t = a.currentTime;
+      // Fanfàrria d'estadi + clamor del Camp Nou + petards
+      const notes = [523.25, 659.25, 783.99, 1046.5];
+      notes.forEach((f, i) => {
+        playTone(f, t + i * 0.075, i === 3 ? 0.55 : 0.18, 'triangle', 0.18);
+        playTone(f * 0.5, t + i * 0.075, 0.25, 'sine', 0.1);
+      });
+      playNoise(t + 0.05, 0.95, 0.08, 0, 580, 1450);
+      playNoise(t + 0.35, 0.12, 0.09, 1400);
+      playNoise(t + 0.55, 0.12, 0.09, 1600);
+    },
+    tioHit(step) {
+      if (!sfxOn) return;
+      const a = ensureAudio(); if (!a) return;
+      const t = a.currentTime;
+      // Cop de bastó de fusta + boing alegre
+      playTone(230, t, 0.07, 'triangle', 0.18, 115);
+      playNoise(t, 0.035, 0.09, 1100);
+      const base = 360 + step * 90;
+      playTone(base, t + 0.04, 0.14, 'sine', 0.14, base * 1.45);
+    },
+    cagaTio() {
+      if (!sfxOn) return;
+      const a = ensureAudio(); if (!a) return;
+      const t = a.currentTime;
+      // Trompeteta còmica curta + fanfàrria festiva
+      playTone(190, t, 0.16, 'sawtooth', 0.12, 110);
+      playTone(210, t + 0.14, 0.14, 'sawtooth', 0.1, 310);
+      [523, 659, 784, 1046, 1318].forEach((f, i) => {
+        playTone(f, t + 0.24 + i * 0.07, 0.24, 'triangle', 0.17);
+      });
+    },
+    prize() {
+      if (!sfxOn) return;
+      const a = ensureAudio(); if (!a) return;
+      const t = a.currentTime;
+      const fanfare = [523.25, 659.25, 783.99, 1046.5, 987.77, 1046.5];
+      const times = [0, 0.08, 0.16, 0.24, 0.36, 0.45];
+      fanfare.forEach((f, i) => {
+        playTone(f, t + times[i], i === 5 ? 0.45 : 0.16, 'triangle', 0.18);
+        playTone(f * 0.5, t + times[i], 0.16, 'sine', 0.09);
+      });
+    },
+    allPrizes() {
+      if (!sfxOn) return;
+      const a = ensureAudio(); if (!a) return;
+      const t = a.currentTime;
+      const notes = [523, 659, 784, 1046, 880, 1046, 1318];
+      notes.forEach((f, i) => playTone(f, t + i * 0.085, 0.3, 'triangle', 0.18));
+    },
+    drain() {
+      if (!sfxOn) return;
+      const a = ensureAudio(); if (!a) return;
+      const t = a.currentTime;
+      playTone(340, t, 0.35, 'sawtooth', 0.1, 110);
+    },
+    save() {
+      if (!sfxOn) return;
+      const a = ensureAudio(); if (!a) return;
+      const t = a.currentTime;
+      playTone(440, t, 0.12, 'sine', 0.14, 880);
+      playTone(660, t + 0.09, 0.18, 'triangle', 0.14, 1100);
+    },
+    nudge() {
+      if (!sfxOn) return;
+      const a = ensureAudio(); if (!a) return;
+      const t = a.currentTime;
+      playTone(95, t, 0.1, 'square', 0.12, 48);
+    },
+    tilt() {
+      if (!sfxOn) return;
+      const a = ensureAudio(); if (!a) return;
+      const t = a.currentTime;
+      playTone(180, t, 0.25, 'sawtooth', 0.14, 90);
+      playTone(150, t + 0.2, 0.3, 'sawtooth', 0.14, 70);
+    }
+  };
+
+  function scheduleRumba(t0) {
+    if (!ac) return;
+    const st = 0.125;
+    const hz = m => 440 * Math.pow(2, (m - 69) / 12);
+    const mel = [
+      [72, 0, 76, 79, 0, 79, 76, 0],
+      [77, 0, 81, 84, 0, 81, 77, 0],
+      [79, 0, 83, 86, 0, 83, 79, 81],
+      [79, 76, 0, 72, 0, 0, 0, 0],
+      [76, 76, 0, 79, 81, 0, 79, 0],
+      [77, 77, 0, 81, 84, 0, 81, 0],
+      [83, 81, 79, 77, 74, 0, 79, 0],
+      [72, 0, 79, 0, 84, 0, 0, 0]
+    ];
+    const roots = [48, 53, 55, 48, 48, 53, 55, 48];
+
+    mel.forEach((bar, b) => {
+      const t = t0 + b;
+      const r = roots[b];
+      bar.forEach((m, i) => {
+        if (m) {
+          playTone(hz(m), t + i * st, 0.21, 'triangle', 0.085);
+          playTone(hz(m + 12), t + i * st, 0.12, 'sine', 0.025);
+        }
+      });
+      [0, 3, 6].forEach(i => {
+        playTone(hz(r + (i === 3 ? 7 : 0)), t + i * st, 0.24, 'triangle', 0.15);
+      });
+      [2, 3, 5, 7].forEach(i => {
+        [12, 16, 19].forEach(k => playTone(hz(r + k), t + i * st, 0.085, 'sawtooth', 0.015));
+      });
+      [2, 6].forEach(i => playNoise(t + i * st, 0.045, 0.032, 0, 1800));
+      [4].forEach(i => playNoise(t + i * st, 0.03, 0.02, 0, 2600));
+    });
+  }
+
+  function toggleMusic() {
+    if (musicOn) {
+      musicOn = false;
+      clearInterval(musicTimer);
+      musicTimer = null;
+      btnMusic.textContent = '▶ Rumba';
+      btnMusic.classList.remove('active');
+      btnMusic.setAttribute('aria-pressed', 'false');
+      return;
+    }
+    const a = ensureAudio();
+    if (!a) return;
+    musicOn = true;
+    nextBarTime = a.currentTime + 0.08;
+    const tick = () => {
+      if (musicOn && ac && nextBarTime < ac.currentTime + 1.2) {
+        scheduleRumba(nextBarTime);
+        nextBarTime += 8;
+      }
+    };
+    tick();
+    musicTimer = setInterval(tick, 250);
+    btnMusic.textContent = '■ Rumba';
+    btnMusic.classList.add('active');
+    btnMusic.setAttribute('aria-pressed', 'true');
+  }
+
+  btnMusic.addEventListener('click', () => { toggleMusic(); btnMusic.blur(); });
+  btnSfx.addEventListener('click', () => {
+    sfxOn = !sfxOn;
+    btnSfx.textContent = sfxOn ? '🔊' : '🔇';
+    btnSfx.classList.toggle('active', sfxOn);
+    btnSfx.setAttribute('aria-pressed', String(sfxOn));
+    btnSfx.blur();
+  });
+
+  // --- Geometria del tauler (amb Porteria del Barça a dalt i bumper superior ajustat) ---
+  const walls = [];
+  const seg = (x1, y1, x2, y2, e = 0.55, kind = 'wall') => walls.push({ x1, y1, x2, y2, e, kind });
+
+  const arcPts = [];
+  for (let i = 0; i <= 32; i++) {
+    const a = Math.PI + (Math.PI * i) / 32;
+    const px = 230 + 214 * Math.cos(a);
+    const py = 210 + 194 * Math.sin(a);
+    arcPts.push([px, py]);
+    if (i > 0) seg(arcPts[i - 1][0], arcPts[i - 1][1], px, py, 0.52, 'arc');
+  }
+
+  seg(16, 210, 16, 560, 0.52, 'wall');
+  seg(16, 560, 122, 650, 0.45, 'guide');
+  seg(444, 210, 444, 712, 0.45, 'lane');
+  seg(404, 712, 444, 712, 0.2, 'lane');
+  seg(404, 176, 404, 560, 0.52, 'wall');
+  seg(404, 560, 298, 650, 0.45, 'guide');
+
+  const laneDivs = [152, 190, 230, 268];
+  laneDivs.forEach(lx => seg(lx, 72, lx, 114, 0.5, 'div'));
+
+  const rollovers = [
+    { x: 171, y: 93, label: 'B', lit: false, cd: 0 },
+    { x: 210, y: 93, label: 'O', lit: false, cd: 0 },
+    { x: 249, y: 93, label: 'N', lit: false, cd: 0 }
+  ];
+
+  // Porteria del Barça direccional (només marca GOL quan la bola entra pujant!)
+  const GOAL = { x1: 176, x2: 244, yTop: 126, yMouth: 144 };
+  const goalPosts = [
+    { x: GOAL.x1, y: GOAL.yMouth, r: 4.2, flash: 0 },
+    { x: GOAL.x2, y: GOAL.yMouth, r: 4.2, flash: 0 }
+  ];
+
+  // Slingshots 2.5D amb inlane ampli (~42px)
+  const slings = [
+    { ax: 52, ay: 486, bx: 100, by: 588, cx: 52, cy: 548, flash: 0 },
+    { ax: 368, ay: 486, bx: 320, by: 588, cx: 368, cy: 548, flash: 0 }
+  ];
+  slings.forEach((s, idx) => {
+    seg(s.ax, s.ay, s.bx, s.by, 1.35, 'sling-' + idx);
+    seg(s.ax, s.ay, s.cx, s.cy, 0.45, 'sling-back');
+    seg(s.cx, s.cy, s.bx, s.by, 0.45, 'sling-back');
+  });
+
+  // 4 Bumpers 3D estil cúpula (bumper superior a y=194 per deixar 29px nets sota la porteria!)
+  const bumpers = [
+    { x: 210, y: 194, r: 21, col: '#d4145a', glowKey: 'grana', icon: 'star', pts: 250, flash: 0, scale: 1 },
+    { x: 138, y: 252, r: 20, col: '#1db954', glowKey: 'green', icon: 'tree', pts: 200, flash: 0, scale: 1 },
+    { x: 282, y: 252, r: 20, col: '#0077e6', glowKey: 'blue',  icon: 'snow', pts: 200, flash: 0, scale: 1 },
+    { x: 210, y: 326, r: 16, col: '#ffb800', glowKey: 'gold',  icon: 'bell', pts: 350, flash: 0, scale: 1 }
+  ];
+
+  // 3 Dianes daurades (ara carreguen el Tió per unificar el Caga Tió Multibola!)
+  const targets = [
+    { x: 24, y: 295, w: 8, h: 30, side: 1, lit: false, flash: 0 },
+    { x: 24, y: 335, w: 8, h: 30, side: 1, lit: false, flash: 0 },
+    { x: 396, y: 315, w: 8, h: 36, side: -1, lit: false, flash: 0 }
+  ];
+
+  // 4 Forats de Premi personalitzats (BIEL, MAX, NILS, QUINTANA)
+  const holes = [
+    {
+      id: 0, x: 68, y: 205, e: '🎁', icon: 'gift', name: 'BIEL', col: '#ff3b6b', glowKey: 'grana',
+      t: ["En Biel i el tió s'han atipat de torró", "i avui no passen del menjador!"]
+    },
+    {
+      id: 1, x: 352, y: 205, e: '⭐', icon: 'star', name: 'MAX', col: '#ffd53d', glowKey: 'gold',
+      t: ["Si la rifa a en Max no li ha tocat,", "la culpa és del seu cunyat!"]
+    },
+    {
+      id: 2, x: 68, y: 392, e: '🍲', icon: 'bowl', name: 'NILS', col: '#39ff6a', glowKey: 'green',
+      t: ["En Nils amb tants galets i tanta pilota,", "al gener farà la marmota!"]
+    },
+    {
+      id: 3, x: 352, y: 392, e: '👑', icon: 'crown', name: 'QUINTANA', col: '#4de8ff', glowKey: 'cyan',
+      t: ["El Faruk ja busca la Família Quintana:", "porteu-vos bé o carbó a palada!"]
+    }
+  ];
+
+  // Pales (Flippers)
+  const FLIPPER_LEN = 74;
+  const REST_ANGLE = 0.46;
+  const UP_ANGLE = -0.52;
+  const flippers = [
+    { px: 122, py: 650, dir: 1, a: REST_ANGLE, on: false, w: 0 },
+    { px: 298, py: 650, dir: -1, a: REST_ANGLE, on: false, w: 0 }
+  ];
+
+  // Ràfegues suaus de 6 segons de flocs de neu (cada ~18 segons, pre-renderitzats!)
+  function makeSnowflakeSprite() {
+    const sz = 28;
+    const c = document.createElement('canvas');
+    c.width = sz; c.height = sz;
+    const g = c.getContext('2d');
+    const cx = sz / 2, cy = sz / 2;
+    g.strokeStyle = 'rgba(235, 246, 255, 0.92)';
+    g.lineWidth = 1.6;
+    g.lineCap = 'round';
+    for (let i = 0; i < 6; i++) {
+      const a = (i * Math.PI) / 3;
+      const x1 = cx + Math.cos(a) * 10;
+      const y1 = cy + Math.sin(a) * 10;
+      g.beginPath(); g.moveTo(cx, cy); g.lineTo(x1, y1); g.stroke();
+      const bx = cx + Math.cos(a) * 6.5;
+      const by = cy + Math.sin(a) * 6.5;
+      g.beginPath();
+      g.moveTo(bx, by); g.lineTo(bx + Math.cos(a + 0.65) * 3.2, by + Math.sin(a + 0.65) * 3.2);
+      g.moveTo(bx, by); g.lineTo(bx + Math.cos(a - 0.65) * 3.2, by + Math.sin(a - 0.65) * 3.2);
+      g.stroke();
+    }
+    g.fillStyle = '#ffffff';
+    g.beginPath(); g.arc(cx, cy, 2, 0, Math.PI * 2); g.fill();
+    return c;
+  }
+  const snowflakeSpr = makeSnowflakeSprite();
+
+  const snow = Array.from({ length: 34 }, (_, i) => ({
+    x: 16 + Math.random() * 410,
+    y: Math.random() * H,
+    sz: i < 16 ? (7 + Math.random() * 6) : (2.2 + Math.random() * 2.2),
+    isFlake: i < 16,
+    vy: 26 + Math.random() * 34,
+    vx: 10 + Math.random() * 14,
+    rot: Math.random() * Math.PI * 2,
+    vrot: (Math.random() - 0.5) * 1.6,
+    phase: Math.random() * Math.PI * 2
+  }));
+
+  // --- Atles de Sprites pre-generats (zero shadowBlur en calent!) ---
+  const glowSprites = {};
+  function makeGlowSprite(rgb) {
+    const sz = 96;
+    const c = document.createElement('canvas');
+    c.width = sz; c.height = sz;
+    const g = c.getContext('2d');
+    const gr = g.createRadialGradient(sz / 2, sz / 2, 1, sz / 2, sz / 2, sz / 2);
+    gr.addColorStop(0, `rgba(${rgb}, 0.95)`);
+    gr.addColorStop(0.28, `rgba(${rgb}, 0.48)`);
+    gr.addColorStop(0.62, `rgba(${rgb}, 0.14)`);
+    gr.addColorStop(1, `rgba(${rgb}, 0)`);
+    g.fillStyle = gr;
+    g.fillRect(0, 0, sz, sz);
+    return c;
+  }
+
+  glowSprites.white = makeGlowSprite('255, 255, 255');
+  glowSprites.gold  = makeGlowSprite('255, 213, 61');
+  glowSprites.blue  = makeGlowSprite('0, 140, 255');
+  glowSprites.grana = makeGlowSprite('230, 32, 102');
+  glowSprites.green = makeGlowSprite('57, 255, 106');
+  glowSprites.cyan  = makeGlowSprite('77, 232, 255');
+
+  function drawGlow(key, x, y, radius, alpha = 1) {
+    const spr = glowSprites[key] || glowSprites.white;
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.globalAlpha = alpha;
+    ctx.drawImage(spr, x - radius, y - radius, radius * 2, radius * 2);
+    ctx.restore();
+  }
+
+  // Mini-sprites pre-renderitzats de regals, caramels i torrons que caga el Tió!
+  function makeTreatSprites() {
+    const list = [];
+    // 0: Caixeta de regal vermella-or
+    {
+      const c = document.createElement('canvas'); c.width = 24; c.height = 24;
+      const g = c.getContext('2d');
+      g.fillStyle = '#e8102e'; g.fillRect(5, 7, 14, 12);
+      g.fillStyle = '#ffd53d'; g.fillRect(10.5, 7, 3, 12); g.fillRect(5, 11.5, 14, 3);
+      g.strokeStyle = '#ffd53d'; g.lineWidth = 1.8;
+      g.beginPath(); g.arc(9.5, 5.5, 2.5, 0, Math.PI * 2); g.arc(14.5, 5.5, 2.5, 0, Math.PI * 2); g.stroke();
+      list.push(c);
+    }
+    // 1: Caramel embolicat blau-cian
+    {
+      const c = document.createElement('canvas'); c.width = 24; c.height = 24;
+      const g = c.getContext('2d');
+      g.fillStyle = '#4de8ff';
+      g.beginPath(); g.moveTo(2, 8); g.lineTo(7, 12); g.lineTo(2, 16); g.closePath(); g.fill();
+      g.beginPath(); g.moveTo(22, 8); g.lineTo(17, 12); g.lineTo(22, 16); g.closePath(); g.fill();
+      g.fillStyle = '#ff3b6b';
+      g.beginPath(); g.ellipse(12, 12, 6.5, 4.5, 0, 0, Math.PI * 2); g.fill();
+      g.strokeStyle = '#ffffff'; g.lineWidth = 1.6;
+      g.beginPath(); g.moveTo(10, 8); g.lineTo(14, 16); g.stroke();
+      list.push(c);
+    }
+    // 2: Tauleta de torró de xocolata
+    {
+      const c = document.createElement('canvas'); c.width = 24; c.height = 24;
+      const g = c.getContext('2d');
+      g.fillStyle = '#5c2d11'; g.beginPath(); g.roundRect(4, 6, 16, 12, 2); g.fill();
+      g.strokeStyle = '#8f4d22'; g.lineWidth = 1.2;
+      g.strokeRect(6, 8, 5, 3.5); g.strokeRect(13, 8, 5, 3.5);
+      g.strokeRect(6, 13, 5, 3.5); g.strokeRect(13, 13, 5, 3.5);
+      list.push(c);
+    }
+    return list;
+  }
+  const treatSprites = makeTreatSprites();
+
+  // Sprites d'alta definició per a la bola cromada i la bola d'or (Multibola)
+  function makeBallSprite(isGold) {
+    const sz = 64;
+    const c = document.createElement('canvas');
+    c.width = sz; c.height = sz;
+    const g = c.getContext('2d');
+    const cx = sz / 2, cy = sz / 2, rad = 28;
+
+    const grad = g.createRadialGradient(cx - 9, cy - 10, 2, cx, cy, rad);
+    if (isGold) {
+      grad.addColorStop(0, '#ffffff');
+      grad.addColorStop(0.22, '#fff0a6');
+      grad.addColorStop(0.55, '#e8a800');
+      grad.addColorStop(0.85, '#7a4b00');
+      grad.addColorStop(1, '#361f00');
+    } else {
+      grad.addColorStop(0, '#ffffff');
+      grad.addColorStop(0.24, '#eef5ff');
+      grad.addColorStop(0.55, '#9ab0cf');
+      grad.addColorStop(0.84, '#2b3c58');
+      grad.addColorStop(1, '#121c2e');
+    }
+    g.fillStyle = grad;
+    g.beginPath();
+    g.arc(cx, cy, rad, 0, Math.PI * 2);
+    g.fill();
+
+    const turfRef = g.createLinearGradient(cx, cy + 4, cx, cy + rad);
+    turfRef.addColorStop(0, 'rgba(20, 80, 50, 0)');
+    turfRef.addColorStop(1, isGold ? 'rgba(255, 220, 90, 0.28)' : 'rgba(60, 190, 120, 0.25)');
+    g.fillStyle = turfRef;
+    g.beginPath();
+    g.arc(cx, cy, rad - 1, 0, Math.PI * 2);
+    g.fill();
+
+    g.fillStyle = 'rgba(255, 255, 255, 0.92)';
+    g.beginPath();
+    g.ellipse(cx - 8, cy - 10, 6.5, 4.2, -0.5, 0, Math.PI * 2);
+    g.fill();
+
+    g.fillStyle = 'rgba(255, 255, 255, 0.55)';
+    g.beginPath();
+    g.arc(cx + 9, cy - 11, 2.3, 0, Math.PI * 2);
+    g.fill();
+
+    g.strokeStyle = isGold ? 'rgba(255, 240, 160, 0.85)' : 'rgba(225, 242, 255, 0.72)';
+    g.lineWidth = 2;
+    g.beginPath();
+    g.arc(cx, cy, rad - 1, 0, Math.PI * 2);
+    g.stroke();
+
+    return c;
+  }
+
+  const ballChromeSpr = makeBallSprite(false);
+  const ballGoldSpr = makeBallSprite(true);
+
+  function drawVectorIcon(g, type, cx, cy, s, color = '#ffffff') {
+    g.save();
+    g.translate(cx, cy);
+    g.fillStyle = color;
+    g.strokeStyle = color;
+    g.lineCap = 'round';
+    g.lineJoin = 'round';
+
+    if (type === 'star') {
+      g.beginPath();
+      for (let i = 0; i < 10; i++) {
+        const ang = -Math.PI / 2 + (i * Math.PI) / 5;
+        const rad = i % 2 === 0 ? s : s * 0.44;
+        const px = Math.cos(ang) * rad;
+        const py = Math.sin(ang) * rad;
+        if (i === 0) g.moveTo(px, py); else g.lineTo(px, py);
+      }
+      g.closePath();
+      g.fill();
+    } else if (type === 'tree') {
+      g.beginPath();
+      g.moveTo(0, -s);
+      g.lineTo(s * 0.62, -s * 0.15);
+      g.lineTo(s * 0.34, -s * 0.15);
+      g.lineTo(s * 0.82, s * 0.55);
+      g.lineTo(-s * 0.82, s * 0.55);
+      g.lineTo(-s * 0.34, -s * 0.15);
+      g.lineTo(-s * 0.62, -s * 0.15);
+      g.closePath();
+      g.fill();
+      g.fillRect(-s * 0.18, s * 0.55, s * 0.36, s * 0.4);
+    } else if (type === 'snow') {
+      g.lineWidth = Math.max(1.5, s * 0.18);
+      for (let i = 0; i < 3; i++) {
+        const a = (i * Math.PI) / 3;
+        const dx = Math.cos(a) * s * 0.9;
+        const dy = Math.sin(a) * s * 0.9;
+        g.beginPath();
+        g.moveTo(-dx, -dy);
+        g.lineTo(dx, dy);
+        g.stroke();
+      }
+      g.beginPath();
+      g.arc(0, 0, s * 0.25, 0, Math.PI * 2);
+      g.fill();
+    } else if (type === 'bell') {
+      g.beginPath();
+      g.arc(0, -s * 0.15, s * 0.52, Math.PI, 0);
+      g.lineTo(s * 0.72, s * 0.52);
+      g.lineTo(-s * 0.72, s * 0.52);
+      g.closePath();
+      g.fill();
+      g.beginPath();
+      g.arc(0, s * 0.68, s * 0.22, 0, Math.PI * 2);
+      g.fill();
+    } else if (type === 'gift') {
+      g.fillRect(-s * 0.72, -s * 0.22, s * 1.44, s * 0.98);
+      g.fillStyle = '#ffd53d';
+      g.fillRect(-s * 0.16, -s * 0.22, s * 0.32, s * 0.98);
+      g.fillRect(-s * 0.72, s * 0.12, s * 1.44, s * 0.26);
+      g.strokeStyle = '#ffd53d';
+      g.lineWidth = 2;
+      g.beginPath();
+      g.ellipse(-s * 0.28, -s * 0.45, s * 0.3, s * 0.2, -0.35, 0, Math.PI * 2);
+      g.ellipse(s * 0.28, -s * 0.45, s * 0.3, s * 0.2, 0.35, 0, Math.PI * 2);
+      g.stroke();
+    } else if (type === 'bowl') {
+      g.beginPath();
+      g.arc(0, s * 0.02, s * 0.78, 0, Math.PI);
+      g.closePath();
+      g.fill();
+      g.strokeStyle = '#ffd53d';
+      g.lineWidth = 1.8;
+      [-0.32, 0, 0.32].forEach(ox => {
+        g.beginPath();
+        g.moveTo(ox * s, -s * 0.18);
+        g.quadraticCurveTo((ox + 0.15) * s, -s * 0.5, ox * s, -s * 0.8);
+        g.stroke();
+      });
+    } else if (type === 'crown') {
+      g.beginPath();
+      g.moveTo(-s * 0.78, s * 0.55);
+      g.lineTo(-s * 0.86, -s * 0.35);
+      g.lineTo(-s * 0.34, s * 0.08);
+      g.lineTo(0, -s * 0.68);
+      g.lineTo(s * 0.34, s * 0.08);
+      g.lineTo(s * 0.86, -s * 0.35);
+      g.lineTo(s * 0.78, s * 0.55);
+      g.closePath();
+      g.fill();
+    }
+    g.restore();
+  }
+
+  // --- Capes estàtiques offscreen (Nou Spotify Camp Nou 2.5D + Vidre) ---
+  let staticStageCanvas = null;
+  let staticGlassCanvas = null;
+  let renderScale = 1;
+  let renderDpr = 1;
+
+  function buildStaticLayers() {
+    const pw = cv.width;
+    const ph = cv.height;
+    const sc = renderScale * renderDpr;
+
+    staticStageCanvas = document.createElement('canvas');
+    staticStageCanvas.width = pw;
+    staticStageCanvas.height = ph;
+    const g = staticStageCanvas.getContext('2d');
+    g.setTransform(sc, 0, 0, sc, 0, 0);
+
+    const extGrad = g.createLinearGradient(0, 0, 0, H);
+    extGrad.addColorStop(0, '#040814');
+    extGrad.addColorStop(0.5, '#070f24');
+    extGrad.addColorStop(1, '#040712');
+    g.fillStyle = extGrad;
+    g.fillRect(0, 0, W, H);
+
+    g.save();
+    g.beginPath();
+    g.moveTo(16, 210);
+    g.ellipse(230, 210, 214, 194, 0, Math.PI, Math.PI * 2);
+    g.lineTo(444, 712);
+    g.lineTo(404, 712);
+    g.lineTo(404, 560);
+    g.lineTo(298, 650);
+    g.lineTo(298, H);
+    g.lineTo(122, H);
+    g.lineTo(122, 650);
+    g.lineTo(16, 560);
+    g.closePath();
+    g.clip();
+
+    // Gespa nocturna del Nou Camp Nou
+    const turfGrad = g.createRadialGradient(PLAY_CX, 320, 30, PLAY_CX, 380, 420);
+    turfGrad.addColorStop(0, '#0d2c1e');
+    turfGrad.addColorStop(0.6, '#082016');
+    turfGrad.addColorStop(1, '#05140e');
+    g.fillStyle = turfGrad;
+    g.fillRect(0, 0, W, H);
+
+    for (let y = 130; y < 700; y += 38) {
+      g.fillStyle = ((y / 38) % 2 === 0) ? 'rgba(255, 255, 255, 0.022)' : 'rgba(0, 0, 0, 0.05)';
+      g.fillRect(16, y, 388, 38);
+    }
+
+    // Graderies blaugrana en anell
+    const tiers = [
+      { rx: 214, ry: 194, w: 22, col: '#091f48' },
+      { rx: 192, ry: 173, w: 20, col: '#4a0826' },
+      { rx: 172, ry: 154, w: 18, col: '#0b2a5e' }
+    ];
+    tiers.forEach((t, ti) => {
+      g.strokeStyle = t.col;
+      g.lineWidth = t.w;
+      g.beginPath();
+      g.ellipse(230, 210, t.rx - t.w / 2, t.ry - t.w / 2, 0, Math.PI, Math.PI * 2);
+      g.stroke();
+
+      g.strokeStyle = ti === 1 ? 'rgba(255, 213, 61, 0.22)' : 'rgba(140, 185, 255, 0.16)';
+      g.lineWidth = 1.2;
+      g.beginPath();
+      g.ellipse(230, 210, t.rx - t.w, t.ry - t.w, 0, Math.PI, Math.PI * 2);
+      g.stroke();
+
+      const dots = 42 - ti * 4;
+      for (let i = 1; i < dots; i++) {
+        const a = Math.PI + (Math.PI * i) / dots;
+        const sx = 230 + (t.rx - t.w * 0.5) * Math.cos(a);
+        const sy = 210 + (t.ry - t.w * 0.5) * Math.sin(a);
+        g.fillStyle = (i + ti) % 5 === 0 ? 'rgba(255, 213, 61, 0.22)' : ((i % 2 === 0) ? 'rgba(0, 110, 220, 0.24)' : 'rgba(180, 15, 85, 0.24)');
+        g.fillRect(sx - 1.5, sy - 1.5, 3, 2);
+      }
+    });
+
+    const sideLeft = g.createLinearGradient(16, 0, 52, 0);
+    sideLeft.addColorStop(0, 'rgba(0, 56, 122, 0.45)');
+    sideLeft.addColorStop(0.5, 'rgba(122, 0, 51, 0.22)');
+    sideLeft.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    g.fillStyle = sideLeft;
+    g.fillRect(16, 200, 36, 380);
+
+    const sideRight = g.createLinearGradient(404, 0, 368, 0);
+    sideRight.addColorStop(0, 'rgba(122, 0, 51, 0.45)');
+    sideRight.addColorStop(0.5, 'rgba(0, 56, 122, 0.22)');
+    sideRight.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    g.fillStyle = sideRight;
+    g.fillRect(368, 200, 36, 380);
+
+    // Línies del camp (10-12% opacitat)
+    g.strokeStyle = 'rgba(225, 255, 240, 0.12)';
+    g.lineWidth = 2;
+    g.beginPath();
+    g.moveTo(30, 442);
+    g.lineTo(390, 442);
+    g.stroke();
+
+    g.beginPath();
+    g.arc(PLAY_CX, 442, 64, 0, Math.PI * 2);
+    g.stroke();
+
+    g.fillStyle = 'rgba(225, 255, 240, 0.16)';
+    g.beginPath();
+    g.arc(PLAY_CX, 442, 4, 0, Math.PI * 2);
+    g.fill();
+
+    // Àrea superior alineada amb la porteria del Barça (y=144)
+    g.strokeRect(108, 144, 204, 134);
+    g.strokeRect(156, 144, 108, 48);
+    g.beginPath();
+    g.arc(PLAY_CX, 278, 36, 0, Math.PI);
+    g.stroke();
+
+    g.strokeRect(112, 560, 196, 94);
+
+    // Coberta arquitectònica tensada del Nou Spotify Camp Nou
+    g.save();
+    const roofGrad = g.createLinearGradient(0, 16, 0, 125);
+    roofGrad.addColorStop(0, 'rgba(225, 238, 255, 0.26)');
+    roofGrad.addColorStop(0.6, 'rgba(130, 175, 240, 0.12)');
+    roofGrad.addColorStop(1, 'rgba(10, 20, 45, 0)');
+    g.fillStyle = roofGrad;
+    g.beginPath();
+    g.ellipse(230, 210, 214, 194, 0, Math.PI * 1.05, Math.PI * 1.95);
+    g.ellipse(230, 210, 174, 156, 0, Math.PI * 1.95, Math.PI * 1.05, true);
+    g.closePath();
+    g.fill();
+
+    g.strokeStyle = 'rgba(215, 232, 255, 0.22)';
+    g.lineWidth = 1.2;
+    for (let i = 1; i < 16; i++) {
+      const a = Math.PI * 1.04 + (Math.PI * 0.92 * i) / 16;
+      g.beginPath();
+      g.moveTo(230 + 214 * Math.cos(a), 210 + 194 * Math.sin(a));
+      g.lineTo(230 + 174 * Math.cos(a), 210 + 156 * Math.sin(a));
+      g.stroke();
+    }
+
+    g.strokeStyle = 'rgba(235, 244, 255, 0.34)';
+    g.lineWidth = 2.2;
+    g.beginPath();
+    g.ellipse(230, 210, 174, 156, 0, Math.PI * 1.04, Math.PI * 1.96);
+    g.stroke();
+
+    [Math.PI * 1.18, Math.PI * 1.38, Math.PI * 1.62, Math.PI * 1.82].forEach(a => {
+      const fx = 230 + 184 * Math.cos(a);
+      const fy = 210 + 166 * Math.sin(a);
+      g.fillStyle = '#dceaff';
+      g.beginPath();
+      g.arc(fx, fy, 4.2, 0, Math.PI * 2);
+      g.fill();
+      g.strokeStyle = '#304970';
+      g.lineWidth = 1.5;
+      g.stroke();
+    });
+    g.restore();
+
+    // Rètol superior "BON NADAL!!!" centrat al mig de la pantalla (W/2 = 230) i més gran
+    const titleCx = W / 2;
+    g.fillStyle = 'rgba(6, 14, 34, 0.88)';
+    g.strokeStyle = 'rgba(255, 213, 61, 0.78)';
+    g.lineWidth = 2;
+    g.beginPath();
+    g.roundRect(titleCx - 122, 20, 244, 36, 12);
+    g.fill();
+    g.stroke();
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+    g.fillStyle = '#ffd53d';
+    g.font = "900 24px 'Trebuchet MS', 'Avenir Next', sans-serif";
+    g.fillText('BON NADAL!!!', titleCx, 39);
+
+    // Textos gravats al terreny de joc
+    g.font = "900 15px 'Trebuchet MS', sans-serif";
+    g.fillStyle = 'rgba(0, 0, 0, 0.45)';
+    g.fillText('VISCA EL BARÇA!', PLAY_CX + 1, 471);
+    g.fillText('VISCA CATALUNYA!', PLAY_CX + 1, 492);
+    g.fillStyle = 'rgba(220, 62, 128, 0.85)';
+    g.fillText('VISCA EL BARÇA!', PLAY_CX, 470);
+    g.fillStyle = 'rgba(255, 213, 61, 0.85)';
+    g.fillText('VISCA CATALUNYA!', PLAY_CX, 491);
+
+    // Carril de llançament metàl·lic fosc
+    const laneGrad = g.createLinearGradient(404, 0, 444, 0);
+    laneGrad.addColorStop(0, '#070f22');
+    laneGrad.addColorStop(0.5, '#111e3d');
+    laneGrad.addColorStop(1, '#060c1c');
+    g.fillStyle = laneGrad;
+    g.fillRect(404, 176, 40, 536);
+
+    // Ombra ambiental estàtica sota rails
+    g.lineCap = 'round';
+    g.lineJoin = 'round';
+    g.strokeStyle = 'rgba(0, 0, 0, 0.55)';
+    g.lineWidth = 10;
+    for (const w of walls) {
+      if (w.kind.startsWith('sling')) continue;
+      g.beginPath();
+      g.moveTo(w.x1 + 3, w.y1 + 6);
+      g.lineTo(w.x2 + 3, w.y2 + 6);
+      g.stroke();
+    }
+
+    // Cavitats 3D dels 4 forats
+    for (const h of holes) {
+      g.fillStyle = 'rgba(0, 0, 0, 0.55)';
+      g.beginPath();
+      g.arc(h.x + 2, h.y + 4, 25, 0, Math.PI * 2);
+      g.fill();
+
+      const rimGrad = g.createLinearGradient(h.x - 22, h.y - 22, h.x + 22, h.y + 22);
+      rimGrad.addColorStop(0, '#eef4ff');
+      rimGrad.addColorStop(0.5, '#546685');
+      rimGrad.addColorStop(1, '#1d273b');
+      g.fillStyle = rimGrad;
+      g.beginPath();
+      g.arc(h.x, h.y, 24, 0, Math.PI * 2);
+      g.fill();
+
+      const pitGrad = g.createRadialGradient(h.x + 3, h.y + 4, 3, h.x, h.y, 20);
+      pitGrad.addColorStop(0, '#02040a');
+      pitGrad.addColorStop(0.75, '#070e1f');
+      pitGrad.addColorStop(1, '#192a4d');
+      g.fillStyle = pitGrad;
+      g.beginPath();
+      g.arc(h.x, h.y, 19.5, 0, Math.PI * 2);
+      g.fill();
+    }
+
+    g.restore();
+
+    // Rails extruïts 2.5D
+    g.lineCap = 'round';
+    g.lineJoin = 'round';
+    g.strokeStyle = '#1b2b4a';
+    g.lineWidth = 7.5;
+    for (const w of walls) {
+      if (w.kind.startsWith('sling')) continue;
+      g.beginPath();
+      g.moveTo(w.x1, w.y1 + 4.5);
+      g.lineTo(w.x2, w.y2 + 4.5);
+      g.stroke();
+    }
+
+    for (const w of walls) {
+      if (w.kind.startsWith('sling')) continue;
+      g.strokeStyle = w.kind === 'div' ? '#ffd53d' : (w.kind === 'arc' ? '#2c7be5' : '#4a90e2');
+      g.lineWidth = 5.5;
+      g.beginPath();
+      g.moveTo(w.x1, w.y1);
+      g.lineTo(w.x2, w.y2);
+      g.stroke();
+
+      g.strokeStyle = w.kind === 'div' ? '#fff4b8' : '#cfe6ff';
+      g.lineWidth = 1.8;
+      g.beginPath();
+      g.moveTo(w.x1, w.y1 - 1);
+      g.lineTo(w.x2, w.y2 - 1);
+      g.stroke();
+    }
+
+    // Comporteta unidireccional
+    g.strokeStyle = 'rgba(255, 213, 61, 0.6)';
+    g.lineWidth = 2.2;
+    g.setLineDash([4, 4]);
+    g.beginPath();
+    g.moveTo(404, 176);
+    g.lineTo(434, 146);
+    g.stroke();
+    g.setLineDash([]);
+
+    // Peu del tauler
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+    g.fillStyle = 'rgba(130, 215, 255, 0.85)';
+    g.font = "700 12px 'Trebuchet MS', sans-serif";
+    g.fillText('◀ toca esquerra      toca dreta ▶', PLAY_CX, 725);
+    g.fillStyle = 'rgba(220, 232, 255, 0.72)';
+    g.font = "700 11px 'Trebuchet MS', sans-serif";
+    g.fillText('Victor Quintana ©  ·  Nou Camp Nou', PLAY_CX, 746);
+
+    // Vidre protector pre-renderitzat
+    staticGlassCanvas = document.createElement('canvas');
+    staticGlassCanvas.width = pw;
+    staticGlassCanvas.height = ph;
+    const gg = staticGlassCanvas.getContext('2d');
+    gg.setTransform(sc, 0, 0, sc, 0, 0);
+    const glass = gg.createLinearGradient(0, 0, W, H * 0.62);
+    glass.addColorStop(0, 'rgba(255, 255, 255, 0.04)');
+    glass.addColorStop(0.28, 'rgba(255, 255, 255, 0.0)');
+    glass.addColorStop(0.52, 'rgba(255, 255, 255, 0.02)');
+    glass.addColorStop(0.75, 'rgba(255, 255, 255, 0.0)');
+    glass.addColorStop(1, 'rgba(255, 255, 255, 0.015)');
+    gg.fillStyle = glass;
+    gg.fillRect(0, 0, W, H);
+  }
+
+  let resizeTimer = null;
+  function fit() {
+    const rect = stageWrap.getBoundingClientRect();
+    const availW = rect.width - 10;
+    const availH = rect.height - 10;
+    if (availW < 40 || availH < 40) return;
+    renderScale = Math.min(availW / W, availH / H);
+    renderDpr = Math.min(window.devicePixelRatio || 1, 2);
+    cv.style.width = Math.floor(W * renderScale) + 'px';
+    cv.style.height = Math.floor(H * renderScale) + 'px';
+    cv.width = Math.max(1, Math.round(W * renderScale * renderDpr));
+    cv.height = Math.max(1, Math.round(H * renderScale * renderDpr));
+    ctx.setTransform(renderScale * renderDpr, 0, 0, renderScale * renderDpr, 0, 0);
+    buildStaticLayers();
+  }
+  function scheduleFit() {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(fit, 90);
+  }
+  window.addEventListener('resize', scheduleFit);
+  window.addEventListener('orientationchange', () => setTimeout(fit, 220));
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener('resize', scheduleFit);
+  }
+  if (typeof ResizeObserver !== 'undefined') {
+    new ResizeObserver(scheduleFit).observe(stageWrap);
+  }
+  fit();
+  requestAnimationFrame(fit);
+
+  // --- Estat del joc ---
+  let score = 0;
+  let ballsLeft = 3;
+  let mult = 1;
+  let combo = 0;
+  let comboTimer = 0;
+  let goalsScored = 0;
+  let balls = [];
+  let won = new Set();
+  let allPrizesCelebrated = false;
+  let gameOver = false;
+  let paused = false;
+  let clock = 0;
+  let ballSaverUntil = 0;
+  let rolloverResetAt = 0;
+  let targetResetAt = 0;
+
+  // Estat de la Porteria del Barça
+  let goalCooldownUntil = 0;
+  let goalFlashUntil = 0;
+  let goalNetWave = 0;
+
+  // Estat del Tió interactiu
+  let tioX = PLAY_CX;
+  let tioHits = 0;
+  let tioJumpUntil = 0;
+  let tioSquash = 0;
+  let kingsCheerUntil = 0;
+
+  // Porter retràctil («Escut Barça», només en Mode Nens)
+  const KEEPER_Y = 692;
+  let keeperCooldownUntil = 0;
+  let keeperFlashUntil = 0;
+
+  // Llançador i sacsejada
+  let plungerPull = 0;
+  let plungerCharging = false;
+  let shakeTime = 0;
+  let shakeMag = 0;
+  let nudgeCount = 0;
+  let nudgeResetAt = 0;
+  let tilted = false;
+
+  // FX
+  let sparks = [];
+  let rings = [];
+  let floaters = [];
+  let confetti = [];
+  let treats = [];
+  let prizeFlashTimer = null;
+  let goUnlockTimer = null;
+
+  // --- UI de selecció de jugador i mode ---
+  function renderPlayerStrip() {
+    uiPlayerStrip.innerHTML = '';
+    PLAYERS.forEach(p => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'p-tag' + (store.player === p.id ? ' selected' : '');
+      b.textContent = `${p.icon} ${p.label}`;
+      b.addEventListener('click', () => {
+        store.player = p.id;
+        saveStore();
+        renderPlayerStrip();
+        if (hasBallInLane() && score === 0) {
+          showPrizeBanner(`Torn de ${p.icon} ${p.label}!`, 'Llança la bola per començar!');
+        }
+        b.blur();
+      });
+      uiPlayerStrip.appendChild(b);
+    });
+  }
+
+  function syncModeButton() {
+    const isKids = store.mode === 'kids';
+    btnMode.textContent = isKids ? '🧒 Nens' : '🏆 Clàssic';
+    btnMode.classList.toggle('kids-on', isKids);
+    btnMode.classList.toggle('classic-on', !isKids);
+    syncHUD();
+  }
+
+  btnMode.addEventListener('click', () => {
+    store.mode = store.mode === 'kids' ? 'classic' : 'kids';
+    saveStore();
+    syncModeButton();
+    showPrizeBanner(
+      store.mode === 'kids' ? '🧒 MODE NENS ACTIVAT!' : '🏆 MODE CLÀSSIC ACTIVAT!',
+      store.mode === 'kids' ? 'Bola més suau + Escut Barça entre les pales!' : 'Física ràpida sense porter protector!'
+    );
+    btnMode.blur();
+  });
+
+  function syncHUD() {
+    uiScore.textContent = score.toLocaleString('ca-ES');
+    const best = Math.max(score, getModeHiScore(store.mode));
+    uiHi.textContent = best.toLocaleString('ca-ES');
+    const dots = uiBalls.children;
+    for (let i = 0; i < dots.length; i++) {
+      dots[i].classList.toggle('used', i >= ballsLeft);
+    }
+    const chips = uiPrizeIcons.children;
+    for (let i = 0; i < chips.length; i++) {
+      chips[i].classList.toggle('won', won.has(i));
+    }
+  }
+
+  function showPrizeBanner(l1, l2) {
+    uiPrizeL1.textContent = l1;
+    uiPrizeL2.textContent = l2;
+    uiPrizeBar.classList.add('flash');
+    clearTimeout(prizeFlashTimer);
+    prizeFlashTimer = setTimeout(() => uiPrizeBar.classList.remove('flash'), 2200);
+  }
+
+  function addScore(pts, x, y, color = '#ffd53d', label = null) {
+    const total = Math.round(pts * mult);
+    score += total;
+    syncHUD();
+    if (x !== undefined && y !== undefined) {
+      floaters.push({ x, y, text: label || `+${total}`, color, life: 1.0, maxLife: 1.0 });
+    }
+  }
+
+  function addShake(mag, dur = 0.14) {
+    if (reducedMotion) return;
+    shakeMag = Math.max(shakeMag, mag);
+    shakeTime = Math.max(shakeTime, dur);
+  }
+
+  function spawnSparks(x, y, color, count = 12, speed = 220) {
+    if (sparks.length > 140) return;
+    for (let i = 0; i < count; i++) {
+      const a = Math.random() * Math.PI * 2;
+      const sp = speed * (0.4 + Math.random() * 0.8);
+      sparks.push({
+        x, y,
+        vx: Math.cos(a) * sp,
+        vy: Math.sin(a) * sp,
+        color,
+        life: 0.32 + Math.random() * 0.24,
+        maxLife: 0.56,
+        r: 1.7 + Math.random() * 2.1
+      });
+    }
+  }
+
+  function spawnFirework(x, y) {
+    const cols = ['#0077e6', '#d4145a', '#ffd53d', '#ffffff'];
+    const c = cols[Math.floor(Math.random() * cols.length)];
+    spawnSparks(x, y, c, 18, 280);
+    spawnRing(x, y, c, 8, 56);
+  }
+
+  function spawnTreats(x, y, count = 7) {
+    if (treats.length > 36) return;
+    for (let i = 0; i < count; i++) {
+      treats.push({
+        x: x + (Math.random() - 0.5) * 20,
+        y: y - 4,
+        vx: (Math.random() - 0.5) * 260,
+        vy: -190 - Math.random() * 190,
+        rot: Math.random() * Math.PI * 2,
+        vrot: (Math.random() - 0.5) * 11,
+        kind: i % treatSprites.length,
+        life: 1.35 + Math.random() * 0.4
+      });
+    }
+  }
+
+  function spawnRing(x, y, color, r0 = 12, r1 = 54) {
+    rings.push({ x, y, color, r0, r1, life: 0.32, maxLife: 0.32 });
+  }
+
+  function spawnConfetti(cx = PLAY_CX, cy = 280, count = 75) {
+    if (confetti.length > 160) return;
+    const palette = ['#004d98', '#a50044', '#ffd53d', '#39ff6a', '#4de8ff', '#ffffff'];
+    for (let i = 0; i < count; i++) {
+      const a = -Math.PI * 0.1 - Math.random() * Math.PI * 0.8;
+      const sp = 180 + Math.random() * 400;
+      confetti.push({
+        x: cx + (Math.random() - 0.5) * 40,
+        y: cy + (Math.random() - 0.5) * 30,
+        vx: Math.cos(a) * sp + (Math.random() - 0.5) * 140,
+        vy: Math.sin(a) * sp - 80,
+        rot: Math.random() * Math.PI * 2,
+        vrot: (Math.random() - 0.5) * 14,
+        w: 7 + Math.random() * 4,
+        h: 4 + Math.random() * 3,
+        c: palette[i % palette.length]
+      });
+    }
+  }
+
+  function createBallInLane() {
+    return {
+      x: LANE_X,
+      y: 660,
+      vx: 0,
+      vy: 0,
+      inLane: true,
+      trail: [],
+      slowTime: 0,
+      holeIgnore: -1,
+      holeIgnoreUntil: 0,
+      tioIgnoreUntil: 0,
+      gold: false
+    };
+  }
+
+  function triggerCagaTioMultiball() {
+    tioHits = 0;
+    tioJumpUntil = clock + 2.8;
+    tioSquash = 1.0;
+    kingsCheerUntil = clock + 2.8;
+    const isKids = store.mode === 'kids';
+    ballSaverUntil = Math.max(ballSaverUntil, clock + (isKids ? 10 : 7));
+
+    // Expulsa 1 o 2 boles daurades des del Tió (màxim 3 boles en joc)
+    const toSpawn = Math.min(2, Math.max(1, 3 - balls.length));
+    for (let i = 0; i < toSpawn; i++) {
+      if (balls.length >= 3) break;
+      const dir = i % 2 === 0 ? -1 : 1;
+      balls.push({
+        x: tioX + dir * 16,
+        y: 516,
+        vx: dir * (160 + Math.random() * 90),
+        vy: -430 - Math.random() * 90,
+        inLane: false,
+        trail: [],
+        slowTime: 0,
+        holeIgnore: -1,
+        holeIgnoreUntil: 0,
+        tioIgnoreUntil: clock + 1.0,
+        gold: true
+      });
+    }
+
+    spawnTreats(tioX, 534, 15);
+    spawnConfetti(tioX, 520, 65);
+    addScore(1000, PLAY_CX, 498, '#ffd53d', 'CAGA TIÓ! MULTIBOLA!');
+    showPrizeBanner('🪵 CAGA TIÓ! MULTIBOLA DE REGALS!', 'Boles daurades i pluja de torrons!');
+    sfx.cagaTio();
+  }
+
+  function openGameOverOverlay() {
+    const isNewRecord = recordScore(store.player, score, goalsScored, won.size, store.mode);
+    syncHUD();
+
+    goScore.textContent = score.toLocaleString('ca-ES');
+    goBadge.classList.toggle('hidden', !isNewRecord);
+    if (isNewRecord) {
+      const pObj = PLAYERS.find(p => p.id === store.player) || PLAYERS[0];
+      goBadge.textContent = `🎉 NOU RÈCORD DE ${pObj.label.toUpperCase()}!`;
+    }
+    goMeta.textContent = `Gols: ${goalsScored}  ·  Premis: ${won.size}/4`;
+    goModeLabel.textContent = store.mode === 'kids' ? '🧒 MODE NENS' : '🏆 MODE CLÀSSIC';
+
+    // Top 4 del mode actual
+    const list = (store.boards[store.mode] || []).slice(0, 4);
+    goRows.innerHTML = '';
+    if (!list.length) {
+      goRows.innerHTML = '<div class="go-row"><span>Encara sense puntuacions</span><span>—</span></div>';
+    } else {
+      const medals = ['🥇', '🥈', '🥉', '4.'];
+      list.forEach((entry, idx) => {
+        const pObj = PLAYERS.find(p => p.id === entry.player);
+        const row = document.createElement('div');
+        row.className = 'go-row' + (entry.player === store.player && entry.score === score ? ' me' : '');
+        row.innerHTML = `<span>${medals[idx] || (idx + 1) + '.'} ${pObj ? pObj.icon + ' ' + pObj.label : entry.player}</span><span class="go-row-pts">${entry.score.toLocaleString('ca-ES')}</span>`;
+        goRows.appendChild(row);
+      });
+    }
+
+    // Suggerir automàticament el següent jugador familiar!
+    const curIdx = PLAYERS.findIndex(p => p.id === store.player);
+    const nextPlayer = PLAYERS[(curIdx + 1) % PLAYERS.length].id;
+    let selectedNext = nextPlayer;
+
+    function renderNextChoices() {
+      goPlayers.innerHTML = '';
+      PLAYERS.forEach(p => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'p-tag' + (selectedNext === p.id ? ' selected' : '');
+        btn.textContent = `${p.icon} ${p.label}`;
+        btn.addEventListener('click', () => {
+          selectedNext = p.id;
+          renderNextChoices();
+          goPlayBtn.textContent = `JUGAR COM A ${p.label.toUpperCase()} ▶`;
+        });
+        goPlayers.appendChild(btn);
+      });
+      const selObj = PLAYERS.find(p => p.id === selectedNext) || PLAYERS[0];
+      goPlayBtn.textContent = `JUGAR COM A ${selObj.label.toUpperCase()} ▶`;
+    }
+    renderNextChoices();
+
+    // Protecció anti-toc accidental de 0,8 s
+    goPlayBtn.disabled = true;
+    clearTimeout(goUnlockTimer);
+    goUnlockTimer = setTimeout(() => { goPlayBtn.disabled = false; }, 800);
+
+    goPlayBtn.onclick = () => {
+      if (goPlayBtn.disabled) return;
+      store.player = selectedNext;
+      saveStore();
+      renderPlayerStrip();
+      resetGame();
+    };
+
+    uiGameOver.classList.add('open');
+  }
+
+  function resetGame() {
+    score = 0;
+    ballsLeft = 3;
+    mult = 1;
+    combo = 0;
+    comboTimer = 0;
+    goalsScored = 0;
+    won.clear();
+    allPrizesCelebrated = false;
+    gameOver = false;
+    paused = false;
+    uiGameOver.classList.remove('open');
+    btnPause.textContent = '⏸';
+    btnPause.classList.remove('active');
+    btnPause.setAttribute('aria-pressed', 'false');
+    tilted = false;
+    nudgeCount = 0;
+    plungerPull = 0;
+    plungerCharging = false;
+    tioHits = 0;
+    keeperCooldownUntil = 0;
+    goalCooldownUntil = 0;
+    goalNetWave = 0;
+    rolloverResetAt = 0;
+    targetResetAt = 0;
+    rollovers.forEach(r => { r.lit = false; r.cd = 0; });
+    targets.forEach(t => { t.lit = false; t.flash = 0; });
+    sparks = [];
+    rings = [];
+    floaters = [];
+    confetti = [];
+    treats = [];
+    balls = [createBallInLane()];
+    const pObj = PLAYERS.find(p => p.id === store.player) || PLAYERS[0];
+    uiPrizeL1.textContent = `Torn de ${pObj.icon} ${pObj.label} · Nou Camp Nou`;
+    uiPrizeL2.textContent = 'Fes GOL, pica el Tió (3 cops) i encerta els 4 premis!';
+    uiPrizeBar.classList.remove('flash');
+    syncHUD();
+  }
+
+  function hasBallInLane() {
+    return balls.some(b => b.inLane);
+  }
+
+  function launchLaneBall(power = 0.78) {
+    const b = balls.find(ball => ball.inLane);
+    if (!b) return;
+    const p = Math.max(0.68, Math.min(1, power));
+    const isKids = store.mode === 'kids';
+    b.vy = -((isKids ? 1080 : 1160) + p * 340 + Math.random() * 55);
+    b.vx = -18 - Math.random() * 25;
+    b.inLane = false;
+    ballSaverUntil = Math.max(ballSaverUntil, clock + (isKids ? 15 : 9));
+    plungerPull = 0;
+    plungerCharging = false;
+    sfx.launch(p);
+    spawnSparks(b.x, b.y + 10, '#4de8ff', 10, 160);
+  }
+
+  function doNudge() {
+    if (gameOver || paused || tilted || !balls.some(b => !b.inLane)) return;
+    if (clock > nudgeResetAt) nudgeCount = 0;
+    nudgeCount++;
+    nudgeResetAt = clock + 3.5;
+
+    const isKids = store.mode === 'kids';
+    if (!isKids && nudgeCount >= 3) {
+      tilted = true;
+      flippers[0].on = false;
+      flippers[1].on = false;
+      addShake(8, 0.32);
+      sfx.tilt();
+      floaters.push({ x: PLAY_CX, y: 340, text: 'TILT!', color: '#ff3b6b', life: 1.5, maxLife: 1.5 });
+      return;
+    }
+
+    addShake(4.2, 0.14);
+    sfx.nudge();
+    balls.forEach(b => {
+      if (!b.inLane) {
+        b.vx += (Math.random() - 0.5) * 190;
+        b.vy -= 115;
+      }
+    });
+    floaters.push({
+      x: PLAY_CX, y: 585,
+      text: (isKids && nudgeCount >= 4) ? 'UIX! SUAU!' : 'SACSEJADA!',
+      color: '#4de8ff', life: 0.7, maxLife: 0.7
+    });
+  }
+
+  const activePointers = new Map();
+
+  function togglePause(forceState) {
+    if (gameOver) return;
+    paused = typeof forceState === 'boolean' ? forceState : !paused;
+    if (paused) {
+      flippers[0].on = false;
+      flippers[1].on = false;
+      plungerCharging = false;
+      activePointers.clear();
+    }
+    btnPause.textContent = paused ? '▶' : '⏸';
+    btnPause.classList.toggle('active', paused);
+    btnPause.setAttribute('aria-pressed', String(paused));
+  }
+
+  btnPause.addEventListener('click', () => { togglePause(); btnPause.blur(); });
+  btnNudge.addEventListener('click', () => { doNudge(); btnNudge.blur(); });
+  btnReset.addEventListener('click', () => { resetGame(); btnReset.blur(); });
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden && !gameOver && !paused) togglePause(true);
+  });
+
+  // --- Física (12 sub-passos per fotograma) ---
+  function hitSegment(b, ax, ay, bx, by, rad, e) {
+    const dx = bx - ax;
+    const dy = by - ay;
+    const len2 = dx * dx + dy * dy;
+    if (len2 === 0) return false;
+    const u = Math.max(0, Math.min(1, ((b.x - ax) * dx + (b.y - ay) * dy) / len2));
+    const cx = ax + dx * u;
+    const cy = ay + dy * u;
+    const nx = b.x - cx;
+    const ny = b.y - cy;
+    const d = Math.hypot(nx, ny);
+    const minDist = R + rad;
+    if (d >= minDist || d === 0) return false;
+
+    const ux = nx / d;
+    const uy = ny / d;
+    b.x = cx + ux * minDist;
+    b.y = cy + uy * minDist;
+
+    const vn = b.vx * ux + b.vy * uy;
+    if (vn < 0) {
+      b.vx -= (1 + e) * vn * ux;
+      b.vy -= (1 + e) * vn * uy;
+      return { cx, cy, ux, uy, impact: -vn };
+    }
+    return false;
+  }
+
+  function stepPhysics(dt) {
+    clock += dt;
+
+    // Posició actual del Tió (recorregut segur x ∈ [144, 276], fora dels slingshots!)
+    const tk = (clock / 7.2) % 1;
+    tioX = 144 + 132 * (tk < 0.5 ? tk * 2 : 2 - tk * 2);
+
+    if (comboTimer > 0) {
+      comboTimer -= dt;
+      if (comboTimer <= 0) combo = 0;
+    }
+
+    if (rolloverResetAt > 0 && clock >= rolloverResetAt) {
+      rolloverResetAt = 0;
+      rollovers.forEach(r => { r.lit = false; });
+    }
+    if (targetResetAt > 0 && clock >= targetResetAt) {
+      targetResetAt = 0;
+      targets.forEach(t => { t.lit = false; });
+    }
+
+    if (shakeTime > 0) {
+      shakeTime = Math.max(0, shakeTime - dt);
+      if (shakeTime === 0) shakeMag = 0;
+    }
+
+    if (plungerCharging && hasBallInLane() && !gameOver) {
+      plungerPull = Math.min(1, plungerPull + dt * 1.35);
+    } else if (!plungerCharging) {
+      plungerPull = Math.max(0, plungerPull - dt * 8);
+    }
+
+    for (const f of flippers) {
+      const target = (!tilted && f.on) ? UP_ANGLE : REST_ANGLE;
+      const oldA = f.a;
+      const diff = target - f.a;
+      const speed = f.on ? 18 : 12;
+      const maxStep = speed * dt;
+      f.a += Math.max(-maxStep, Math.min(maxStep, diff));
+      f.w = (f.a - oldA) / dt;
+    }
+
+    if (gameOver) return;
+
+    const isKids = store.mode === 'kids';
+    const gravity = isKids ? 520 : 680;
+    const maxSpeed = isKids ? 1120 : 1350;
+
+    for (let bi = balls.length - 1; bi >= 0; bi--) {
+      const b = balls[bi];
+
+      if (b.inLane) {
+        b.x = LANE_X;
+        b.y = 656 + plungerPull * 34;
+        b.vx = 0;
+        b.vy = 0;
+        continue;
+      }
+
+      b.vy += gravity * dt;
+
+      // Comporteta unidireccional
+      if (b.x < 404 && b.x > 375 && b.y < 190 && b.vx > 0) {
+        hitSegment(b, 404, 176, 434, 146, 3, 0.5);
+      }
+
+      // Porteria del Barça direccional (només marca GOL quan la bola entra pujant!)
+      if (
+        clock > goalCooldownUntil &&
+        b.vy < -55 &&
+        b.x > GOAL.x1 + 3 && b.x < GOAL.x2 - 3 &&
+        b.y > GOAL.yTop - 4 && b.y < GOAL.yMouth + 2
+      ) {
+        goalsScored++;
+        goalCooldownUntil = clock + 3.5;
+        goalFlashUntil = clock + 0.85;
+        goalNetWave = 1.0;
+        kingsCheerUntil = clock + 3.0;
+        tioJumpUntil = clock + 2.4;
+        ballSaverUntil = Math.max(ballSaverUntil, clock + 6);
+
+        const goalPts = 1500 + Math.min(goalsScored - 1, 3) * 500;
+        addScore(goalPts, PLAY_CX, 152, '#ffd53d', `⚽ GOOOOL! +${goalPts * mult}`);
+        showPrizeBanner(`⚽ GOOOOL DEL BARÇA! (Gol #${goalsScored})`, 'El Nou Camp Nou esclata d’alegria!');
+        spawnFirework(155, 118);
+        spawnFirework(265, 118);
+        spawnFirework(PLAY_CX, 95);
+        addShake(4.8, 0.18);
+        sfx.goal();
+
+        // Rebot segur en diagonal (mai recte cap al forat central)
+        b.y = GOAL.yMouth + 8;
+        b.vy = 220;
+        b.vx = (b.x < PLAY_CX ? -1 : 1) * (170 + Math.random() * 60);
+      }
+
+      // Pals físics de la porteria (rebot metàl·lic "pal!")
+      for (const p of goalPosts) {
+        const nx = b.x - p.x;
+        const ny = b.y - p.y;
+        const d = Math.hypot(nx, ny);
+        const minDist = R + p.r;
+        if (d < minDist && d > 0) {
+          const ux = nx / d, uy = ny / d;
+          b.x = p.x + ux * minDist;
+          b.y = p.y + uy * minDist;
+          const vn = b.vx * ux + b.vy * uy;
+          if (vn < 0) {
+            b.vx -= 1.65 * vn * ux;
+            b.vy -= 1.65 * vn * uy;
+            p.flash = clock + 0.18;
+            spawnSparks(p.x, p.y, '#ffffff', 6, 150);
+            sfx.post();
+          }
+        }
+      }
+
+      // 4 Forats de premi (BIEL, MAX, NILS, QUINTANA)
+      for (const h of holes) {
+        if (b.holeIgnore === h.id && clock < b.holeIgnoreUntil) continue;
+        const dx = h.x - b.x;
+        const dy = h.y - b.y;
+        const d = Math.hypot(dx, dy);
+        if (d < 19) {
+          const isNew = !won.has(h.id);
+          won.add(h.id);
+          tioJumpUntil = clock + 2.6;
+          kingsCheerUntil = clock + 2.6;
+          addScore(isNew ? 2500 : 1000, h.x, h.y - 24, h.col, isNew ? `${h.name}! +2500` : `${h.name} +1000`);
+          spawnRing(h.x, h.y, h.col, 14, 75);
+          spawnConfetti(h.x, h.y, won.size === 4 ? 110 : 55);
+          addShake(4.2, 0.15);
+
+          b.x = h.x + (h.x < PLAY_CX ? 26 : -26);
+          b.y = h.y + 16;
+          b.vx = (h.x < PLAY_CX ? 1 : -1) * (260 + Math.random() * 95);
+          b.vy = -220 - Math.random() * 75;
+          b.holeIgnore = h.id;
+          b.holeIgnoreUntil = clock + 2.2;
+          ballSaverUntil = Math.max(ballSaverUntil, clock + (isKids ? 10 : 6));
+
+          if (won.size === 4 && !allPrizesCelebrated) {
+            allPrizesCelebrated = true;
+            addScore(5000, PLAY_CX, 240, '#ffd53d', 'FAMÍLIA QUINTANA! +5000');
+            showPrizeBanner('🏆 FAMÍLIA QUINTANA AL COMPLET! (+5.000 PTS)', `${h.e} ${h.t[0]} ${h.t[1]}`);
+            sfx.allPrizes();
+          } else {
+            showPrizeBanner(`${h.e} ${h.t[0]}`, h.t[1]);
+            sfx.prize();
+          }
+          break;
+        } else if (d < 56) {
+          const pull = 580 * (1 - d / 56);
+          b.vx += (dx / d) * pull * dt;
+          b.vy += (dy / d) * pull * dt;
+        }
+      }
+
+      // Sensor elàstic cap amunt del Tió (mai causa caigudes injustes SDTM!)
+      if (clock > b.tioIgnoreUntil && Math.abs(b.x - tioX) < 34 && Math.abs(b.y - 538) < 20) {
+        b.tioIgnoreUntil = clock + 0.65;
+        b.vy = Math.min(b.vy, -360);
+        b.vx += (b.x - tioX) * 5 + (Math.random() - 0.5) * 80;
+        tioHits++;
+        tioSquash = 1.0;
+        tioJumpUntil = clock + 1.1;
+        spawnTreats(tioX, 536, 7);
+        spawnRing(tioX, 538, '#ffd53d', 12, 46);
+        addScore(300, tioX, 512, '#ffd53d', tioHits < 3 ? `TIÓ! (${tioHits}/3)` : 'CAGA TIÓ!!');
+        if (tioHits >= 3) {
+          triggerCagaTioMultiball();
+        } else {
+          sfx.tioHit(tioHits);
+        }
+      }
+
+      const sp = Math.hypot(b.vx, b.vy);
+      if (sp > maxSpeed) {
+        b.vx *= maxSpeed / sp;
+        b.vy *= maxSpeed / sp;
+      }
+
+      b.x += b.vx * dt;
+      b.y += b.vy * dt;
+
+      // Parets i slingshots
+      for (const w of walls) {
+        const hit = hitSegment(b, w.x1, w.y1, w.x2, w.y2, 3.2, w.e);
+        if (hit && w.kind.startsWith('sling-')) {
+          const idx = w.kind === 'sling-0' ? 0 : (w.kind === 'sling-1' ? 1 : -1);
+          if (idx >= 0) {
+            b.vx += hit.ux * 290;
+            b.vy += hit.uy * 290 - 60;
+            slings[idx].flash = clock + 0.16;
+            addScore(150, hit.cx, hit.cy - 12, '#4de8ff');
+            spawnSparks(hit.cx, hit.cy, '#ffd53d', 10, 220);
+            addShake(2.4, 0.08);
+            sfx.sling();
+          }
+        }
+      }
+
+      // Rollover lanes (B - O - N)
+      for (const rl of rollovers) {
+        if (clock > rl.cd && Math.hypot(b.x - rl.x, b.y - rl.y) < 15) {
+          rl.cd = clock + 0.55;
+          if (!rl.lit) {
+            rl.lit = true;
+            addScore(300, rl.x, rl.y + 18, '#ffd53d');
+            spawnRing(rl.x, rl.y, '#ffd53d', 6, 26);
+            sfx.lane();
+            if (rollovers.every(r => r.lit)) {
+              mult = Math.min(5, mult + 1);
+              addScore(1500, PLAY_CX, 118, '#39ff6a', `MULTIPLICADOR x${mult}!`);
+              kingsCheerUntil = clock + 1.8;
+              spawnSparks(PLAY_CX, 93, '#ffd53d', 20, 250);
+              sfx.target(true);
+              rolloverResetAt = clock + 0.45;
+            }
+          } else {
+            addScore(100, rl.x, rl.y + 18, '#4de8ff');
+            sfx.lane();
+          }
+        }
+      }
+
+      // Bumpers 3D
+      bumpers.forEach(bm => {
+        const nx = b.x - bm.x;
+        const ny = b.y - bm.y;
+        const d = Math.hypot(nx, ny);
+        const minDist = R + bm.r;
+        if (d < minDist && d > 0) {
+          const ux = nx / d;
+          const uy = ny / d;
+          b.x = bm.x + ux * minDist;
+          b.y = bm.y + uy * minDist;
+          const kick = (isKids ? 430 : 470) + Math.min(combo * 18, 120);
+          b.vx = ux * kick + (Math.random() - 0.5) * 65;
+          b.vy = uy * kick;
+          bm.flash = clock + 0.16;
+          bm.scale = 1.22;
+
+          combo++;
+          comboTimer = 2.6;
+          const bonusPts = bm.pts + (combo > 2 ? combo * 40 : 0);
+          const lbl = combo >= 3 ? `COMBO x${combo}! +${bonusPts * mult}` : null;
+          addScore(bonusPts, bm.x, bm.y - bm.r - 8, bm.col, lbl);
+          spawnSparks(bm.x + ux * bm.r, bm.y + uy * bm.r, bm.col, 13, 250);
+          spawnRing(bm.x, bm.y, bm.col, bm.r, bm.r + 32);
+          addShake(3.0, 0.09);
+          sfx.bumper(combo);
+        }
+      });
+
+      // Dianes daurades (ara carreguen el Tió cap al Caga Tió Multibola!)
+      targets.forEach(tg => {
+        const cx = tg.x;
+        const cy = tg.y;
+        if (Math.abs(b.x - cx) < R + tg.w * 0.5 + 3 && Math.abs(b.y - cy) < R + tg.h * 0.5) {
+          b.vx = tg.side * Math.max(260, Math.abs(b.vx) * 0.9);
+          b.x = cx + tg.side * (R + tg.w * 0.5 + 3.5);
+          tg.flash = clock + 0.2;
+          if (!tg.lit) {
+            tg.lit = true;
+            addScore(400, cx + tg.side * 28, cy, '#ffd53d');
+            spawnSparks(cx, cy, '#ffd53d', 12, 200);
+            if (targets.every(t => t.lit)) {
+              sfx.target(true);
+              triggerCagaTioMultiball();
+              targetResetAt = clock + 0.9;
+            } else {
+              sfx.target(false);
+            }
+          } else {
+            addScore(150, cx + tg.side * 24, cy, '#4de8ff');
+            sfx.lane();
+          }
+        }
+      });
+
+      // Pales (Flippers) amb física anti-tunneling
+      for (const f of flippers) {
+        const cos = Math.cos(f.a) * f.dir;
+        const sin = Math.sin(f.a);
+        const ex = f.px + cos * FLIPPER_LEN;
+        const ey = f.py + sin * FLIPPER_LEN;
+        const dx = ex - f.px;
+        const dy = ey - f.py;
+        const len2 = dx * dx + dy * dy;
+        const u = Math.max(0, Math.min(1, ((b.x - f.px) * dx + (b.y - f.py) * dy) / len2));
+        const cx = f.px + dx * u;
+        const cy = f.py + dy * u;
+        const nx = b.x - cx;
+        const ny = b.y - cy;
+        const d = Math.hypot(nx, ny);
+        const minDist = R + 8.5;
+
+        if (d < minDist && d > 0) {
+          const swingingUp = f.w < -1.0;
+          const upX = Math.sin(f.a) * f.dir;
+          const upY = -Math.cos(f.a);
+
+          let ux = nx / d;
+          let uy = ny / d;
+          if (swingingUp && (ux * upX + uy * upY) < 0.2) {
+            ux = upX;
+            uy = upY;
+          }
+
+          b.x = cx + ux * (minDist + 0.5);
+          b.y = cy + uy * (minDist + 0.5);
+
+          const fvx = -Math.sin(f.a) * u * FLIPPER_LEN * f.w * f.dir;
+          const fvy = Math.cos(f.a) * u * FLIPPER_LEN * f.w;
+          const vn = (b.vx - fvx) * ux + (b.vy - fvy) * uy;
+
+          if (vn < 0) {
+            const rest = swingingUp ? 0.52 : 0.32;
+            b.vx -= (1 + rest) * vn * ux;
+            b.vy -= (1 + rest) * vn * uy;
+          }
+
+          if (swingingUp) {
+            const kickPower = (isKids ? 580 : 620) + u * 430;
+            const curUp = b.vx * upX + b.vy * upY;
+            if (curUp < kickPower) {
+              const boost = kickPower - curUp;
+              b.vx += upX * boost;
+              b.vy += upY * boost;
+            }
+            b.vx += (u - 0.45) * 190 * f.dir;
+            spawnSparks(cx, cy, '#ffd53d', 7, 170);
+          }
+        }
+      }
+
+      // Porter retràctil «Escut Barça» (només en Mode Nens, cooldown 6s -> mai embussa!)
+      if (isKids && clock > keeperCooldownUntil && b.vy > 0) {
+        const kx = PLAY_CX, ky = KEEPER_Y;
+        const distK = Math.hypot(b.x - kx, b.y - ky);
+        if (distK < R + 12) {
+          b.y = ky - (R + 13);
+          b.vy = -540;
+          b.vx = (Math.random() - 0.5) * 200;
+          keeperCooldownUntil = clock + 6.0;
+          keeperFlashUntil = clock + 0.28;
+          addScore(150, kx, ky - 24, '#39ff6a', '🧤 PARADA!');
+          spawnRing(kx, ky, '#39ff6a', 10, 42);
+          spawnSparks(kx, ky, '#39ff6a', 10, 190);
+          sfx.save();
+        }
+      }
+
+      // Anti-encallament
+      if (Math.hypot(b.vx, b.vy) < 22 && b.y < 610 && b.x < 400) {
+        b.slowTime += dt;
+        if (b.slowTime > 1.1) {
+          b.vx = (Math.random() - 0.5) * 340;
+          b.vy = -340;
+          b.slowTime = 0;
+        }
+      } else {
+        b.slowTime = 0;
+      }
+
+      // Si la bola cau pel carril de llançament (x > 402), la molla la torna a disparar cap amunt (mai es perd!)
+      if (b.x > 402 && b.y > 620 && b.vy >= -20) {
+        b.x = LANE_X;
+        b.y = 650;
+        b.vy = -(isKids ? 1240 : 1320);
+        b.vx = -22 - Math.random() * 20;
+        spawnSparks(LANE_X, 662, '#4de8ff', 10, 170);
+        sfx.launch(0.85);
+        continue;
+      }
+
+      // Caiguda inferior (Drain) — només al tauler principal, mai pel carril de llançament!
+      if (b.y > H + 26) {
+        if (b.x > 400) {
+          b.x = LANE_X;
+          b.y = 650;
+          b.vy = -(isKids ? 1240 : 1320);
+          b.vx = -22;
+          sfx.launch(0.85);
+          continue;
+        }
+        balls.splice(bi, 1);
+        if (balls.length > 0) continue;
+
+        if (clock < ballSaverUntil && !tilted) {
+          sfx.save();
+          floaters.push({ x: PLAY_CX, y: 580, text: 'BOLA SALVADA!', color: '#39ff6a', life: 1.3, maxLife: 1.3 });
+          balls.push(createBallInLane());
+          launchLaneBall(0.82);
+          continue;
+        }
+
+        sfx.drain();
+        tilted = false;
+        nudgeCount = 0;
+        combo = 0;
+        mult = 1;
+        ballsLeft--;
+        syncHUD();
+
+        if (ballsLeft > 0) {
+          balls.push(createBallInLane());
+        } else {
+          gameOver = true;
+          openGameOverOverlay();
+        }
+      }
+    }
+  }
+
+  function updateFX(dt) {
+    goalNetWave = Math.max(0, goalNetWave - dt * 1.4);
+    tioSquash = Math.max(0, tioSquash - dt * 3.2);
+
+    for (const s of snow) {
+      s.y += s.vy * dt;
+      s.x += (s.vx + Math.sin(clock * 1.4 + s.phase) * 14) * dt;
+      s.rot += s.vrot * dt;
+      if (s.y > H + 14) { s.y = -12; s.x = 12 + Math.random() * (W - 24); }
+      if (s.x > W + 14) s.x = -10;
+    }
+
+    for (const b of balls) {
+      if (!b.inLane) {
+        b.trail.push({ x: b.x, y: b.y });
+        if (b.trail.length > 10) b.trail.shift();
+      } else {
+        b.trail.length = 0;
+      }
+    }
+
+    for (const bm of bumpers) {
+      bm.scale += (1 - bm.scale) * Math.min(1, dt * 14);
+    }
+
+    for (let i = sparks.length - 1; i >= 0; i--) {
+      const p = sparks[i];
+      p.life -= dt;
+      if (p.life <= 0) { sparks.splice(i, 1); continue; }
+      p.vy += 320 * dt;
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+    }
+
+    for (let i = rings.length - 1; i >= 0; i--) {
+      rings[i].life -= dt;
+      if (rings[i].life <= 0) rings.splice(i, 1);
+    }
+
+    for (let i = floaters.length - 1; i >= 0; i--) {
+      const f = floaters[i];
+      f.life -= dt;
+      f.y -= 36 * dt;
+      if (f.life <= 0) floaters.splice(i, 1);
+    }
+
+    for (let i = confetti.length - 1; i >= 0; i--) {
+      const c = confetti[i];
+      c.vy += 460 * dt;
+      c.vx *= Math.pow(0.992, dt * 60);
+      c.x += c.vx * dt;
+      c.y += c.vy * dt;
+      c.rot += c.vrot * dt;
+      if (c.y > H + 20) confetti.splice(i, 1);
+    }
+
+    for (let i = treats.length - 1; i >= 0; i--) {
+      const t = treats[i];
+      t.life -= dt;
+      if (t.life <= 0 || t.y > H + 20) { treats.splice(i, 1); continue; }
+      t.vy += 520 * dt;
+      t.x += t.vx * dt;
+      t.y += t.vy * dt;
+      t.rot += t.vrot * dt;
+    }
+  }
+
+  // --- Dibuix 2.5D en 6 capes ---
+  function shadowOffset(x, y, z) {
+    return {
+      dx: ((x - LIGHT_X) / 260) * z * 0.45 + z * 0.14,
+      dy: ((y - LIGHT_Y) / 480) * z * 0.48 + z * 0.34
+    };
+  }
+
+  function drawThreeKings() {
+    const cheering = clock < kingsCheerUntil;
+    const speed = cheering ? Math.PI * 5 : Math.PI * 2;
+
+    // Estel d'Orient brillant guiant els 3 Reis al centre del Camp Nou
+    const starPulse = reducedMotion ? 0.5 : (0.42 + 0.16 * Math.sin(clock * 4));
+    drawGlow('gold', PLAY_CX, 354, 26, starPulse);
+    drawVectorIcon(ctx, 'star', PLAY_CX, 354, 9.5, '#ffe875');
+
+    // Melcior (esquerra), Gaspar (centre, lleugerament destacat), Baltasar (dreta)
+    const kings = [
+      { px: 152, py: 404, sc: 1.12, skin: '#f5cfa6', robe: '#cf1c2c', robeDark: '#7a0d18', trim: '#ffd53d', beard: '#f4f6fa', gift: 'gold',    jewel: '#ff3b6b' },
+      { px: 210, py: 408, sc: 1.22, skin: '#e6b487', robe: '#168f46', robeDark: '#0a4d24', trim: '#ffd53d', beard: '#85461e', gift: 'incense', jewel: '#4de8ff' },
+      { px: 268, py: 404, sc: 1.12, skin: '#7d4a2d', robe: '#1d56c9', robeDark: '#0c296b', trim: '#ffd53d', beard: '#1f130d', gift: 'myrrh',   jewel: '#39ff6a' }
+    ];
+
+    kings.forEach((k, i) => {
+      const sw = Math.sin(clock * speed + i * 0.65);
+      const bounce = cheering ? Math.abs(Math.sin(clock * 12 + i)) * 7 : 0;
+      const hx = sw * 5;
+
+      ctx.save();
+      ctx.translate(k.px, k.py - bounce);
+      ctx.scale(k.sc, k.sc);
+
+      // Ombra projectada sobre la gespa del cercle central
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.48)';
+      ctx.beginPath();
+      ctx.ellipse(2, 43 + bounce / k.sc, 18, 5.5, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Capa reial posterior (volum 2.5D)
+      ctx.fillStyle = k.robeDark;
+      ctx.beginPath();
+      ctx.moveTo(-18, 40);
+      ctx.quadraticCurveTo(-13 + hx * 1.4, 18, -9 - hx * 0.4, -2);
+      ctx.lineTo(9 - hx * 0.4, -2);
+      ctx.quadraticCurveTo(13 + hx * 1.4, 18, 18, 40);
+      ctx.closePath();
+      ctx.fill();
+
+      // Túnica principal amb gradient cilíndric
+      const rGrad = ctx.createLinearGradient(-15, 0, 15, 0);
+      rGrad.addColorStop(0, k.robe);
+      rGrad.addColorStop(0.68, k.robe);
+      rGrad.addColorStop(1, k.robeDark);
+      ctx.lineWidth = 1.5;
+      ctx.strokeStyle = '#091020';
+      ctx.fillStyle = rGrad;
+      ctx.beginPath();
+      ctx.moveTo(-15, 41);
+      ctx.quadraticCurveTo(-9 + hx * 1.5, 22, -8.5 - hx * 0.45, 0);
+      ctx.lineTo(8.5 - hx * 0.45, 0);
+      ctx.quadraticCurveTo(9 + hx * 1.5, 22, 15, 41);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Rivetats d'ermini i or de la capa reial
+      ctx.strokeStyle = k.trim;
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.moveTo(-13, 36);
+      ctx.lineTo(13, 36);
+      ctx.stroke();
+      ctx.fillStyle = '#f8fbff';
+      ctx.fillRect(-10, -1, 20, 4);
+
+      // Regal d'Orient a les mans (Or, Encens, Mirra)
+      ctx.save();
+      ctx.translate(0, 18 + Math.sin(clock * 3 + i) * 1.2);
+      if (k.gift === 'gold') {
+        ctx.fillStyle = '#ffd53d';
+        ctx.strokeStyle = '#5c3c00';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.roundRect(-8, -4, 16, 10, 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#fff3b0';
+        ctx.fillRect(-6, -2, 12, 2.5);
+      } else if (k.gift === 'incense') {
+        ctx.fillStyle = '#ffd53d';
+        ctx.strokeStyle = '#5c3c00';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.arc(0, 2, 6.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#ff3b6b';
+        ctx.fillRect(-4, -5, 8, 3);
+      } else {
+        ctx.fillStyle = '#ffd53d';
+        ctx.strokeStyle = '#5c3c00';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(-5, -4);
+        ctx.lineTo(5, -4);
+        ctx.lineTo(3, 4);
+        ctx.lineTo(5, 7);
+        ctx.lineTo(-5, 7);
+        ctx.lineTo(-3, 4);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      // Cap + barba + corona reial
+      ctx.save();
+      ctx.translate(-hx * 0.45, 2);
+      ctx.rotate(-sw * 0.1);
+      ctx.fillStyle = k.skin;
+      ctx.strokeStyle = '#091020';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.arc(0, -10, 11, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Barba reial
+      ctx.fillStyle = k.beard;
+      ctx.beginPath();
+      ctx.moveTo(-9.5, -7);
+      ctx.quadraticCurveTo(0, 19, 9.5, -7);
+      ctx.quadraticCurveTo(0, -1, -9.5, -7);
+      ctx.fill();
+
+      // Corona daurada amb joies
+      ctx.fillStyle = '#ffd53d';
+      ctx.beginPath();
+      ctx.moveTo(-11, -18);
+      ctx.lineTo(-13, -31);
+      ctx.lineTo(-5.5, -24);
+      ctx.lineTo(0, -35);
+      ctx.lineTo(5.5, -24);
+      ctx.lineTo(13, -31);
+      ctx.lineTo(11, -18);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = k.jewel;
+      ctx.beginPath();
+      ctx.arc(0, -22.5, 2.3, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Ulls que segueixen la bola
+      let ex = 0, ey = 0;
+      if (balls[0] && !balls[0].inLane) {
+        const ang = Math.atan2(balls[0].y - k.py, balls[0].x - k.px);
+        ex = Math.cos(ang) * 1.1;
+        ey = Math.sin(ang) * 1.1;
+      }
+      ctx.fillStyle = '#091020';
+      ctx.beginPath();
+      ctx.arc(-4.2 + ex, -12 + ey, 1.7, 0, Math.PI * 2);
+      ctx.arc(4.2 + ex, -12 + ey, 1.7, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = '#3b1c0a';
+      ctx.lineWidth = 1.3;
+      ctx.beginPath();
+      ctx.arc(0, -8.5, 3, 0.2, Math.PI - 0.2);
+      ctx.stroke();
+
+      ctx.restore();
+      ctx.restore();
+    });
+  }
+
+  function drawTio() {
+    const tk = (clock / 7.2) % 1;
+    const right = tk < 0.5;
+    const jumping = clock < tioJumpUntil;
+    const step = Math.sin(clock * (jumping ? 16 : 9)) * 6;
+    const py = 538 - (jumping ? Math.abs(Math.sin(clock * 14)) * 13 : Math.abs(Math.sin(clock * 9)) * 2.5);
+    const sx = (right ? 1 : -1) * (1 + tioSquash * 0.16);
+    const sy = 1 - tioSquash * 0.14;
+
+    ctx.save();
+    ctx.translate(tioX, py);
+    ctx.scale(sx, sy);
+
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.48)';
+    ctx.beginPath();
+    ctx.ellipse(0, 24, 29, 5.5, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.lineCap = 'round';
+    ctx.strokeStyle = '#5c3413';
+    ctx.lineWidth = 5;
+    [[-21, step], [-9, -step], [9, step], [19, -step]].forEach(([a, d]) => {
+      ctx.beginPath();
+      ctx.moveTo(a, 8);
+      ctx.lineTo(a + d, 22);
+      ctx.stroke();
+    });
+
+    const logGrad = ctx.createLinearGradient(0, -11, 0, 12);
+    logGrad.addColorStop(0, '#b3713c');
+    logGrad.addColorStop(0.5, '#8a5024');
+    logGrad.addColorStop(1, '#4d290f');
+    ctx.fillStyle = logGrad;
+    ctx.beginPath();
+    ctx.roundRect(-30, -11, 54, 23, 6);
+    ctx.fill();
+
+    // Manta vermella (s'aixeca una mica quan li piquen!)
+    const lift = tioSquash * 4;
+    const mantaGrad = ctx.createLinearGradient(0, -12, 0, 13);
+    mantaGrad.addColorStop(0, '#e31937');
+    mantaGrad.addColorStop(1, '#8c0a1e');
+    ctx.fillStyle = mantaGrad;
+    ctx.beginPath();
+    ctx.moveTo(-26, -12 - lift);
+    ctx.lineTo(13, -12);
+    ctx.lineTo(17, 13);
+    ctx.lineTo(-30, 13 - lift);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = '#ffd53d';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(-28, 9 - lift);
+    ctx.lineTo(15, 9);
+    ctx.stroke();
+
+    ctx.fillStyle = '#ecc082';
+    ctx.beginPath();
+    ctx.arc(24, 0, 13, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = '#e8102e';
+    ctx.beginPath();
+    ctx.moveTo(11, -8);
+    ctx.quadraticCurveTo(20, -31, 41, -14);
+    ctx.lineTo(36, -6);
+    ctx.lineTo(34, -9);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = '#111';
+    ctx.fillRect(11, -11, 25, 4);
+
+    ctx.fillStyle = '#111';
+    ctx.beginPath();
+    ctx.arc(23, -3, 1.8, 0, Math.PI * 2);
+    ctx.arc(31, -3, 1.8, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#e8102e';
+    ctx.beginPath();
+    ctx.arc(28, 2, 2.7, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#4a210c';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    if (jumping) {
+      ctx.fillStyle = '#7a1220';
+      ctx.arc(27, 5.5, 3.6, 0, Math.PI);
+      ctx.fill();
+    } else {
+      ctx.arc(27, 4.5, 4, 0.15, Math.PI - 0.15);
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    // 3 puntets diegètics de progrés «Caga Tió» just sota el Tió
+    for (let i = 0; i < 3; i++) {
+      const dx = tioX - 14 + i * 14;
+      const dy = 569;
+      const lit = i < tioHits;
+      if (lit) drawGlow('gold', dx, dy, 10, 0.7);
+      ctx.fillStyle = lit ? '#ffd53d' : 'rgba(255, 255, 255, 0.22)';
+      ctx.beginPath();
+      ctx.arc(dx, dy, lit ? 3.5 : 2.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  function drawBarcaGoal() {
+    const wave = Math.sin(clock * 28) * goalNetWave * 6;
+    const celebrating = clock < goalFlashUntil;
+
+    if (celebrating) {
+      drawGlow('gold', PLAY_CX, GOAL.yMouth - 6, 56, 0.75);
+    } else {
+      drawGlow('blue', PLAY_CX, GOAL.yTop + 4, 38, 0.22);
+    }
+
+    // Fons fosc interior de la porteria + xarxa blanca animada
+    ctx.save();
+    ctx.fillStyle = celebrating ? 'rgba(165, 0, 68, 0.42)' : 'rgba(4, 12, 28, 0.65)';
+    ctx.beginPath();
+    ctx.moveTo(GOAL.x1, GOAL.yMouth);
+    ctx.lineTo(GOAL.x1 + 4, GOAL.yTop - wave * 0.5);
+    ctx.quadraticCurveTo(PLAY_CX, GOAL.yTop - 5 - wave, GOAL.x2 - 4, GOAL.yTop - wave * 0.5);
+    ctx.lineTo(GOAL.x2, GOAL.yMouth);
+    ctx.closePath();
+    ctx.fill();
+
+    // Xarxa geomètrica
+    ctx.strokeStyle = celebrating ? 'rgba(255, 213, 61, 0.65)' : 'rgba(225, 240, 255, 0.34)';
+    ctx.lineWidth = 1;
+    for (let x = GOAL.x1 + 8; x < GOAL.x2; x += 8) {
+      ctx.beginPath();
+      ctx.moveTo(x, GOAL.yMouth);
+      ctx.lineTo(x, GOAL.yTop - wave * 0.4);
+      ctx.stroke();
+    }
+    ctx.beginPath();
+    ctx.moveTo(GOAL.x1 + 2, (GOAL.yTop + GOAL.yMouth) / 2);
+    ctx.quadraticCurveTo(PLAY_CX, (GOAL.yTop + GOAL.yMouth) / 2 - wave * 0.6, GOAL.x2 - 2, (GOAL.yTop + GOAL.yMouth) / 2);
+    ctx.stroke();
+
+    // Travesser i pals metàl·lics
+    ctx.strokeStyle = celebrating ? '#ffd53d' : '#eef5ff';
+    ctx.lineWidth = 3;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(GOAL.x1, GOAL.yMouth);
+    ctx.lineTo(GOAL.x1 + 3, GOAL.yTop);
+    ctx.lineTo(GOAL.x2 - 3, GOAL.yTop);
+    ctx.lineTo(GOAL.x2, GOAL.yMouth);
+    ctx.stroke();
+
+    // Pals circulars (amb flaix quan pica al pal!)
+    goalPosts.forEach(p => {
+      const hit = p.flash > clock;
+      if (hit) drawGlow('white', p.x, p.y, 16, 0.85);
+      ctx.fillStyle = hit ? '#ffd53d' : '#ffffff';
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fill();
+    });
+
+    // Etiqueta GOL subtil dins la porteria
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = celebrating ? '#ffd53d' : 'rgba(255, 213, 61, 0.78)';
+    ctx.font = "900 9.5px 'Trebuchet MS', sans-serif";
+    ctx.fillText('⚽ GOL', PLAY_CX, GOAL.yTop + 9);
+    ctx.restore();
+  }
+
+  function draw() {
+    ctx.save();
+
+    if (shakeTime > 0) {
+      const k = Math.min(1, shakeTime / 0.15);
+      ctx.translate((Math.random() - 0.5) * shakeMag * 2 * k, (Math.random() - 0.5) * shakeMag * 2 * k);
+    }
+
+    // === CAPA 0: Estadi Nou Spotify Camp Nou pre-renderitzat ===
+    if (staticStageCanvas) {
+      ctx.drawImage(staticStageCanvas, 0, 0, W, H);
+    }
+
+    // === CAPA 1: Il·luminació dinàmica de l'estadi sobre la gespa ===
+    const celebratingGoal = clock < goalFlashUntil;
+    const excite = (celebratingGoal || clock < kingsCheerUntil || balls.length > 1) ? 1 : (combo >= 2 ? 0.55 : 0.25);
+    const beamAlpha = reducedMotion ? 0.045 : (0.04 + excite * 0.05 + Math.sin(clock * 2.2) * 0.01);
+
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    [
+      [78, 108, PLAY_CX - 35, 430, celebratingGoal ? 'rgba(0, 120, 255,' : 'rgba(180, 215, 255,'],
+      [382, 108, PLAY_CX + 35, 430, celebratingGoal ? 'rgba(220, 25, 95,' : 'rgba(180, 215, 255,']
+    ].forEach(([fx, fy, tx, ty, colPrefix]) => {
+      ctx.fillStyle = `${colPrefix} ${beamAlpha})`;
+      ctx.beginPath();
+      ctx.moveTo(fx, fy);
+      ctx.lineTo(tx - 85, ty);
+      ctx.lineTo(tx + 85, ty);
+      ctx.closePath();
+      ctx.fill();
+    });
+    ctx.restore();
+
+    // Llum reactiva local sota cada bola
+    for (const b of balls) {
+      if (!b.inLane) {
+        drawGlow(b.gold ? 'gold' : 'cyan', b.x, b.y, 44, b.gold ? 0.32 : 0.2);
+      }
+    }
+
+    // Ràfega suau de flocs de neu de 6 segons cada ~18 segons (entrada/sortida progressiva)
+    const snowCycle = clock % 18;
+    let snowAlpha = 0;
+    if (!reducedMotion && snowCycle < 6) {
+      if (snowCycle < 1.0) snowAlpha = snowCycle;
+      else if (snowCycle > 5.0) snowAlpha = 6 - snowCycle;
+      else snowAlpha = 1;
+    }
+    if (snowAlpha > 0.01) {
+      ctx.save();
+      for (const s of snow) {
+        if (s.isFlake) {
+          ctx.globalAlpha = snowAlpha * 0.42;
+          ctx.save();
+          ctx.translate(s.x, s.y);
+          ctx.rotate(s.rot);
+          ctx.drawImage(snowflakeSpr, -s.sz, -s.sz, s.sz * 2, s.sz * 2);
+          ctx.restore();
+        } else {
+          ctx.globalAlpha = snowAlpha * 0.36;
+          ctx.fillStyle = '#e8f5ff';
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, s.sz, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+      ctx.restore();
+    }
+
+    // LEDs de Nadal integrats a la coberta del Camp Nou
+    const ledKeys = ['grana', 'gold', 'blue', 'green', 'white'];
+    const ledCols = ['#ff3b6b', '#ffd53d', '#4de8ff', '#39ff6a', '#ffffff'];
+    const ledSpeed = (celebratingGoal || clock < kingsCheerUntil) ? 9 : 3;
+    for (let i = 0; i <= 22; i++) {
+      const a = Math.PI * 1.03 + (Math.PI * 0.94 * i) / 22;
+      const lx = 230 + 201 * Math.cos(a);
+      const ly = 210 + 181 * Math.sin(a);
+      const idx = (i + Math.floor(clock * ledSpeed)) % ledCols.length;
+      drawGlow(ledKeys[idx], lx, ly, 12, 0.55);
+      ctx.fillStyle = ledCols[idx];
+      ctx.beginPath();
+      ctx.arc(lx, ly, 2.8, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Badge de multiplicador sota el rètol BON NADAL!!! (sense xocar amb la porteria)
+    if (mult > 1) {
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = '#39ff6a';
+      ctx.font = "900 11px 'Trebuchet MS', sans-serif";
+      ctx.fillText(`MULTIPLICADOR x${mult}`, PLAY_CX, 63);
+    }
+
+    // Rollover lanes (B - O - N)
+    rollovers.forEach(rl => {
+      if (rl.lit) drawGlow('gold', rl.x, rl.y, 24, 0.72);
+      ctx.fillStyle = rl.lit ? 'rgba(255, 213, 61, 0.28)' : 'rgba(6, 14, 30, 0.65)';
+      ctx.strokeStyle = rl.lit ? '#ffd53d' : 'rgba(255, 213, 61, 0.35)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(rl.x, rl.y, 13, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = rl.lit ? '#ffffff' : '#96a8cc';
+      ctx.font = "900 13px 'Trebuchet MS', sans-serif";
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(rl.label, rl.x, rl.y + 0.5);
+    });
+
+    // Porteria del Barça
+    drawBarcaGoal();
+
+    // 4 Forats (BIEL, MAX, NILS, QUINTANA)
+    for (const h of holes) {
+      const isWon = won.has(h.id);
+      const col = isWon ? '#39ff6a' : h.col;
+      const gKey = isWon ? 'green' : h.glowKey;
+      const pulse = reducedMotion ? 0.45 : (0.38 + 0.22 * Math.sin(clock * 4.5 + h.id));
+      drawGlow(gKey, h.x, h.y, 34, pulse);
+
+      ctx.strokeStyle = col;
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      ctx.arc(h.x, h.y, 20.5, 0, Math.PI * 2);
+      ctx.stroke();
+
+      drawVectorIcon(ctx, h.icon, h.x, h.y, 10, isWon ? '#39ff6a' : '#ffffff');
+
+      ctx.fillStyle = 'rgba(5, 11, 24, 0.82)';
+      ctx.beginPath();
+      ctx.roundRect(h.x - 32, h.y + 27, 64, 16, 6);
+      ctx.fill();
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = col;
+      ctx.font = "900 10.5px 'Trebuchet MS', sans-serif";
+      ctx.fillText(isWon ? `✔ ${h.name}` : h.name, h.x, h.y + 35.5);
+    }
+
+    // Llum de Salva-boles (Ball Saver)
+    if (clock < ballSaverUntil && !gameOver) {
+      const blink = Math.sin(clock * 16) > -0.2;
+      if (blink) {
+        drawGlow('green', PLAY_CX, 614, 28, 0.72);
+        ctx.fillStyle = 'rgba(10, 42, 24, 0.82)';
+        ctx.strokeStyle = '#39ff6a';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(PLAY_CX, 614, 15, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#39ff6a';
+        ctx.font = "900 8px 'Trebuchet MS', sans-serif";
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('SALVA', PLAY_CX, 614);
+      }
+    }
+
+    // Porter retràctil «Escut Barça» (només en Mode Nens)
+    if (store.mode === 'kids') {
+      const ready = clock > keeperCooldownUntil;
+      const kx = PLAY_CX, ky = KEEPER_Y;
+      if (ready) {
+        drawGlow('green', kx, ky, 22, 0.6);
+        ctx.fillStyle = '#004d98';
+        ctx.strokeStyle = '#39ff6a';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.arc(kx, ky, 10.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#ffd53d';
+        ctx.beginPath();
+        ctx.arc(kx, ky, 4, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        // Anell de recàrrega (6 segons)
+        const frac = 1 - Math.max(0, (keeperCooldownUntil - clock) / 6);
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.16)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(kx, ky, 9, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.strokeStyle = '#ffd53d';
+        ctx.beginPath();
+        ctx.arc(kx, ky, 9, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * frac);
+        ctx.stroke();
+      }
+      if (keeperFlashUntil > clock) {
+        drawGlow('white', kx, ky, 32, 0.85);
+      }
+    }
+
+    // === CAPA 2 i 3: Elements 2.5D extruïts i personatges ===
+    slings.forEach(s => {
+      const lit = s.flash > clock;
+      if (lit) drawGlow('gold', (s.ax + s.bx) / 2, (s.ay + s.by) / 2, 42, 0.7);
+
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.45)';
+      ctx.beginPath();
+      ctx.moveTo(s.ax + 3, s.ay + 7);
+      ctx.lineTo(s.bx + 3, s.by + 7);
+      ctx.lineTo(s.cx + 3, s.cy + 7);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = '#152342';
+      ctx.beginPath();
+      ctx.moveTo(s.ax, s.ay + 4);
+      ctx.lineTo(s.bx, s.by + 4);
+      ctx.lineTo(s.cx, s.cy + 4);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = lit ? '#ffd53d' : '#0f336b';
+      ctx.strokeStyle = lit ? '#ffffff' : '#6cb4ff';
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.moveTo(s.ax, s.ay);
+      ctx.lineTo(s.bx, s.by);
+      ctx.lineTo(s.cx, s.cy);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.strokeStyle = lit ? '#ffffff' : '#d4145a';
+      ctx.lineWidth = 4.8;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(s.ax, s.ay);
+      ctx.lineTo(s.bx, s.by);
+      ctx.stroke();
+    });
+
+    targets.forEach(tg => {
+      const hit = tg.flash > clock;
+      const col = hit ? '#ffffff' : (tg.lit ? '#39ff6a' : '#ffd53d');
+      drawGlow(tg.lit ? 'green' : 'gold', tg.x, tg.y, tg.lit ? 22 : 14, tg.lit ? 0.75 : 0.4);
+      ctx.fillStyle = '#1d273b';
+      ctx.beginPath();
+      ctx.roundRect(tg.x - tg.w / 2, tg.y - tg.h / 2 + 3, tg.w, tg.h, 4);
+      ctx.fill();
+      ctx.fillStyle = col;
+      ctx.beginPath();
+      ctx.roundRect(tg.x - tg.w / 2, tg.y - tg.h / 2, tg.w, tg.h, 4);
+      ctx.fill();
+    });
+
+    drawThreeKings();
+    drawTio();
+
+    // Regals, caramels i torrons que caga el Tió (mini-sprites pre-renderitzats!)
+    for (const t of treats) {
+      ctx.save();
+      ctx.globalAlpha = Math.min(1, t.life * 2);
+      ctx.translate(t.x, t.y);
+      ctx.rotate(t.rot);
+      ctx.drawImage(treatSprites[t.kind], -11, -11, 22, 22);
+      ctx.restore();
+    }
+
+    // Bumpers 3D
+    bumpers.forEach(bm => {
+      const on = bm.flash > clock;
+      const r = bm.r * bm.scale;
+      const sh = shadowOffset(bm.x, bm.y, 16);
+
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.5)';
+      ctx.beginPath();
+      ctx.arc(bm.x + sh.dx, bm.y + sh.dy, r * 1.04, 0, Math.PI * 2);
+      ctx.fill();
+
+      drawGlow(bm.glowKey, bm.x, bm.y, r * (on ? 2.5 : 1.7), on ? 0.95 : 0.42);
+
+      ctx.fillStyle = '#18243d';
+      ctx.beginPath();
+      ctx.arc(bm.x, bm.y + 5, r, 0, Math.PI * 2);
+      ctx.fill();
+
+      const grad = ctx.createRadialGradient(bm.x - r * 0.3, bm.y - r * 0.32, 2, bm.x, bm.y, r);
+      grad.addColorStop(0, '#ffffff');
+      grad.addColorStop(0.28, on ? '#ffffff' : bm.col);
+      grad.addColorStop(0.82, on ? bm.col : '#141e38');
+      grad.addColorStop(1, '#090e1c');
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(bm.x, bm.y, r, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = on ? '#ffffff' : '#d6e6ff';
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.arc(bm.x, bm.y, r * 0.72, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.fillStyle = '#091226';
+      ctx.beginPath();
+      ctx.arc(bm.x, bm.y, r * 0.52, 0, Math.PI * 2);
+      ctx.fill();
+      drawVectorIcon(ctx, bm.icon, bm.x, bm.y, r * 0.34, on ? '#ffffff' : '#ffd53d');
+
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.38)';
+      ctx.beginPath();
+      ctx.ellipse(bm.x - r * 0.32, bm.y - r * 0.38, r * 0.28, r * 0.14, -0.6, 0, Math.PI * 2);
+      ctx.fill();
+    });
+
+    // Llançador
+    const plungerTop = 668 + plungerPull * 34;
+    ctx.strokeStyle = '#9bb0d4';
+    ctx.lineWidth = 3;
+    const coils = 7;
+    const springH = 710 - plungerTop;
+    ctx.beginPath();
+    for (let i = 0; i <= coils; i++) {
+      const sy = plungerTop + (springH * i) / coils;
+      const sx = LANE_X + (i % 2 === 0 ? -9 : 9);
+      if (i === 0) ctx.moveTo(LANE_X, sy); else ctx.lineTo(sx, sy);
+    }
+    ctx.stroke();
+
+    if (plungerCharging) drawGlow('gold', LANE_X, plungerTop, 24, 0.75);
+    ctx.fillStyle = plungerCharging ? '#ffd53d' : '#d4145a';
+    ctx.beginPath();
+    ctx.roundRect(LANE_X - 13, plungerTop - 7, 26, 10, 4);
+    ctx.fill();
+
+    if (plungerPull > 0.02) {
+      const barH = plungerPull * 110;
+      const barGrad = ctx.createLinearGradient(0, 640, 0, 530);
+      barGrad.addColorStop(0, '#39ff6a');
+      barGrad.addColorStop(0.6, '#ffd53d');
+      barGrad.addColorStop(1, '#ff3b6b');
+      ctx.fillStyle = barGrad;
+      ctx.beginPath();
+      ctx.roundRect(418, 640 - barH, 12, barH, 6);
+      ctx.fill();
+    }
+
+    // Pales 2.5D
+    for (const f of flippers) {
+      const ex = f.px + Math.cos(f.a) * f.dir * FLIPPER_LEN;
+      const ey = f.py + Math.sin(f.a) * FLIPPER_LEN;
+      const sh = shadowOffset((f.px + ex) / 2, (f.py + ey) / 2, 12);
+
+      ctx.lineCap = 'round';
+      ctx.strokeStyle = 'rgba(0, 0, 0, 0.5)';
+      ctx.lineWidth = 17;
+      ctx.beginPath();
+      ctx.moveTo(f.px + sh.dx, f.py + sh.dy);
+      ctx.lineTo(ex + sh.dx, ey + sh.dy);
+      ctx.stroke();
+
+      ctx.strokeStyle = tilted ? '#2a2e38' : '#5e0a2b';
+      ctx.lineWidth = 16;
+      ctx.beginPath();
+      ctx.moveTo(f.px, f.py + 4.5);
+      ctx.lineTo(ex, ey + 4.5);
+      ctx.stroke();
+
+      ctx.strokeStyle = tilted ? '#555c6e' : '#d4145a';
+      ctx.lineWidth = 15;
+      ctx.beginPath();
+      ctx.moveTo(f.px, f.py);
+      ctx.lineTo(ex, ey);
+      ctx.stroke();
+
+      ctx.strokeStyle = tilted ? '#8a92a6' : '#ffd53d';
+      ctx.lineWidth = 4.5;
+      ctx.beginPath();
+      ctx.moveTo(f.px, f.py - 1.2);
+      ctx.lineTo(ex, ey - 1.2);
+      ctx.stroke();
+
+      ctx.fillStyle = '#eef5ff';
+      ctx.beginPath();
+      ctx.arc(f.px, f.py, 5.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#004d98';
+      ctx.beginPath();
+      ctx.arc(f.px, f.py, 2.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // === CAPA 4: Boles + FX ===
+    for (const r of rings) {
+      const p = 1 - r.life / r.maxLife;
+      const rad = r.r0 + (r.r1 - r.r0) * p;
+      ctx.save();
+      ctx.globalAlpha = 1 - p;
+      ctx.strokeStyle = r.color;
+      ctx.lineWidth = 3 * (1 - p) + 1;
+      ctx.beginPath();
+      ctx.arc(r.x, r.y, rad, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    for (const b of balls) {
+      for (let i = 0; i < b.trail.length; i++) {
+        const pt = b.trail[i];
+        const frac = (i + 1) / b.trail.length;
+        ctx.fillStyle = b.gold ? `rgba(255, 213, 61, ${frac * 0.34})` : `rgba(180, 232, 255, ${frac * 0.28})`;
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, R * frac * 0.8, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      const sh = shadowOffset(b.x, b.y, 11);
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.56)';
+      ctx.beginPath();
+      ctx.arc(b.x + sh.dx, b.y + sh.dy, R * 0.96, 0, Math.PI * 2);
+      ctx.fill();
+
+      const spr = b.gold ? ballGoldSpr : ballChromeSpr;
+      ctx.drawImage(spr, b.x - R * 1.12, b.y - R * 1.12, R * 2.24, R * 2.24);
+    }
+
+    for (const p of sparks) {
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+      ctx.fillStyle = p.color;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.font = "900 14px 'Trebuchet MS', sans-serif";
+    for (const f of floaters) {
+      ctx.save();
+      ctx.globalAlpha = Math.min(1, f.life / (f.maxLife * 0.55));
+      ctx.lineWidth = 3.5;
+      ctx.strokeStyle = 'rgba(4, 8, 18, 0.9)';
+      ctx.strokeText(f.text, f.x, f.y, 220);
+      ctx.fillStyle = f.color;
+      ctx.fillText(f.text, f.x, f.y, 220);
+      ctx.restore();
+    }
+
+    if (hasBallInLane() && !gameOver && !paused) {
+      const pulse = reducedMotion ? 0.9 : (0.65 + 0.35 * Math.sin(clock * 6));
+      ctx.save();
+      ctx.globalAlpha = pulse;
+      ctx.fillStyle = 'rgba(6, 14, 34, 0.82)';
+      ctx.strokeStyle = 'rgba(255, 213, 61, 0.65)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.roundRect(PLAY_CX - 138, 279, 276, 30, 15);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#ffffff';
+      ctx.font = "800 13px 'Trebuchet MS', sans-serif";
+      ctx.fillText('MANTÉN PREMUT O TOCA PER LLANÇAR', PLAY_CX, 294);
+      ctx.restore();
+    }
+
+    const showLaunch = hasBallInLane() && !gameOver && !paused;
+    if (showLaunch !== lastLaunchVis) {
+      lastLaunchVis = showLaunch;
+      padLaunch.classList.toggle('hidden', !showLaunch);
+    }
+    if (flippers[0].on !== lastLeftOn) {
+      lastLeftOn = flippers[0].on;
+      padLeft.classList.toggle('pressed', lastLeftOn);
+    }
+    if (flippers[1].on !== lastRightOn) {
+      lastRightOn = flippers[1].on;
+      padRight.classList.toggle('pressed', lastRightOn);
+    }
+    if (plungerCharging !== lastPlungerOn) {
+      lastPlungerOn = plungerCharging;
+      padLaunch.classList.toggle('pressed', lastPlungerOn);
+    }
+
+    // === CAPA 5: Vidre protector pre-renderitzat ===
+    if (staticGlassCanvas) {
+      ctx.drawImage(staticGlassCanvas, 0, 0, W, H);
+    }
+
+    // Pantalla de PAUSA
+    if (paused && !gameOver) {
+      ctx.fillStyle = 'rgba(4, 8, 20, 0.74)';
+      ctx.fillRect(0, 0, W, H);
+      const cx = W / 2;
+      ctx.fillStyle = '#0c1836';
+      ctx.strokeStyle = '#ffd53d';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.roundRect(cx - 135, 300, 270, 140, 20);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#ffd53d';
+      ctx.font = "900 30px 'Trebuchet MS', sans-serif";
+      ctx.fillText('PAUSA', cx, 348);
+      ctx.fillStyle = '#cfe0ff';
+      ctx.font = "700 14px 'Trebuchet MS', sans-serif";
+      ctx.fillText('Toca o prem P per continuar', cx, 398);
+    }
+
+    // Confeti
+    for (const c of confetti) {
+      ctx.save();
+      ctx.translate(c.x, c.y);
+      ctx.rotate(c.rot);
+      ctx.fillStyle = c.c;
+      ctx.fillRect(-c.w / 2, -c.h / 2, c.w, c.h);
+      ctx.restore();
+    }
+
+    ctx.restore();
+  }
+
+  // --- Controls ---
+  function pressFlipper(side) {
+    if (gameOver) return;
+    if (paused) { togglePause(false); return; }
+    if (hasBallInLane()) {
+      plungerCharging = true;
+      return;
+    }
+    if (!flippers[side].on && !tilted) {
+      flippers[side].on = true;
+      sfx.flipper();
+    }
+  }
+
+  function releaseFlipper(side) {
+    if (plungerCharging && hasBallInLane()) {
+      launchLaneBall(Math.max(0.62, plungerPull));
+      return;
+    }
+    flippers[side].on = false;
+  }
+
+  let lastLaunchVis = null;
+  let lastLeftOn = null;
+  let lastRightOn = null;
+  let lastPlungerOn = null;
+
+  // Evita menús contextuals, zoom per gest i bloqueig d'àudio en iOS/iPadOS/Android
+  stageWrap.addEventListener('contextmenu', e => e.preventDefault());
+  document.addEventListener('gesturestart', e => e.preventDefault(), { passive: false });
+  document.addEventListener('touchstart', () => { if (!ac || ac.state !== 'running') ensureAudio(); }, { passive: true });
+
+  function startInput(id, role) {
+    if (gameOver) return;
+    ensureAudio();
+    if (paused) { togglePause(false); return; }
+    if (role === 'plunger' || hasBallInLane()) {
+      activePointers.set(id, 'plunger');
+      plungerCharging = true;
+    } else {
+      activePointers.set(id, role);
+      pressFlipper(role);
+    }
+  }
+
+  function endInput(id) {
+    const role = activePointers.get(id);
+    if (role === undefined) return;
+    activePointers.delete(id);
+
+    if (role === 'plunger') {
+      if (plungerCharging && hasBallInLane() && ![...activePointers.values()].includes('plunger')) {
+        launchLaneBall(Math.max(0.68, plungerPull));
+      }
+      if (![...activePointers.values()].includes('plunger')) {
+        plungerCharging = false;
+      }
+      return;
+    }
+
+    if (![...activePointers.values()].includes(role)) {
+      flippers[role].on = false;
+    }
+  }
+
+  function bindTouchPad(el, role) {
+    el.addEventListener('contextmenu', e => e.preventDefault());
+    if (window.PointerEvent) {
+      el.addEventListener('pointerdown', e => {
+        if (gameOver) return;
+        e.preventDefault();
+        if (el.setPointerCapture) {
+          try { el.setPointerCapture(e.pointerId); } catch (_) {}
+        }
+        startInput(e.pointerId, role);
+      });
+      el.addEventListener('lostpointercapture', e => endInput(e.pointerId));
+    } else {
+      el.addEventListener('touchstart', e => {
+        if (gameOver) return;
+        e.preventDefault();
+        for (const t of e.changedTouches) startInput('t' + t.identifier, role);
+      }, { passive: false });
+      el.addEventListener('touchend', e => {
+        for (const t of e.changedTouches) endInput('t' + t.identifier);
+      }, { passive: true });
+      el.addEventListener('touchcancel', e => {
+        for (const t of e.changedTouches) endInput('t' + t.identifier);
+      }, { passive: true });
+    }
+  }
+
+  bindTouchPad(padLeft, 0);
+  bindTouchPad(padRight, 1);
+  bindTouchPad(padLaunch, 'plunger');
+
+  if (window.PointerEvent) {
+    stageWrap.addEventListener('pointerdown', e => {
+      if (gameOver || e.target.closest('.gameover-overlay')) return;
+      e.preventDefault();
+      const side = e.clientX < window.innerWidth / 2 ? 0 : 1;
+      startInput(e.pointerId, side);
+    });
+    window.addEventListener('pointerup', e => endInput(e.pointerId));
+    window.addEventListener('pointercancel', e => endInput(e.pointerId));
+  } else {
+    stageWrap.addEventListener('touchstart', e => {
+      if (gameOver || e.target.closest('.gameover-overlay')) return;
+      e.preventDefault();
+      for (const t of e.changedTouches) {
+        const side = t.clientX < window.innerWidth / 2 ? 0 : 1;
+        startInput('t' + t.identifier, side);
+      }
+    }, { passive: false });
+    window.addEventListener('touchend', e => {
+      for (const t of e.changedTouches) endInput('t' + t.identifier);
+    }, { passive: true });
+    window.addEventListener('touchcancel', e => {
+      for (const t of e.changedTouches) endInput('t' + t.identifier);
+    }, { passive: true });
+  }
+
+  window.addEventListener('blur', () => {
+    activePointers.clear();
+    flippers[0].on = false;
+    flippers[1].on = false;
+    plungerCharging = false;
+  });
+
+  window.addEventListener('keydown', e => {
+    if (e.repeat) return;
+    const k = e.key.toLowerCase();
+
+    if (k === 'p' || k === 'escape') {
+      e.preventDefault();
+      togglePause();
+      return;
+    }
+    if (k === 'r') {
+      e.preventDefault();
+      resetGame();
+      return;
+    }
+    if (k === ' ' || k === 'arrowdown' || k === 'enter') {
+      e.preventDefault();
+      ensureAudio();
+      if (gameOver) {
+        if (!goPlayBtn.disabled) goPlayBtn.click();
+        return;
+      }
+      if (paused) { togglePause(false); return; }
+      if (hasBallInLane()) plungerCharging = true;
+      return;
+    }
+    if (k === 'arrowleft' || k === 'a' || k === 'z') {
+      e.preventDefault();
+      ensureAudio();
+      pressFlipper(0);
+      return;
+    }
+    if (k === 'arrowright' || k === 'd' || k === 'm') {
+      e.preventDefault();
+      ensureAudio();
+      pressFlipper(1);
+      return;
+    }
+    if (k === 'arrowup' || k === 'w') {
+      e.preventDefault();
+      ensureAudio();
+      doNudge();
+    }
+  });
+
+  window.addEventListener('keyup', e => {
+    const k = e.key.toLowerCase();
+    if (k === ' ' || k === 'arrowdown' || k === 'enter') {
+      if (plungerCharging && hasBallInLane()) {
+        launchLaneBall(Math.max(0.62, plungerPull));
+      }
+      plungerCharging = false;
+    }
+    if (k === 'arrowleft' || k === 'a' || k === 'z') releaseFlipper(0);
+    if (k === 'arrowright' || k === 'd' || k === 'm') releaseFlipper(1);
+  });
+
+  // --- Inicialització i bucle principal ---
+  renderPlayerStrip();
+  syncModeButton();
+  resetGame();
+
+  let lastTs = 0;
+  function frame(ts) {
+    if (lastTs && ts <= lastTs) {
+      requestAnimationFrame(frame);
+      return;
+    }
+    const dt = lastTs ? Math.max(0.001, Math.min(0.033, (ts - lastTs) / 1000)) : 0.016;
+    lastTs = ts;
+
+    if (!paused) {
+      const SUBSTEPS = 12;
+      const subDt = dt / SUBSTEPS;
+      for (let i = 0; i < SUBSTEPS; i++) {
+        stepPhysics(subDt);
+      }
+      updateFX(dt);
+    }
+    draw();
+
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
