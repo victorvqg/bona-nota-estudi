@@ -2292,7 +2292,7 @@
     syncModeButton();
     showPrizeBanner(
       store.mode === 'kids' ? '🧒 MODE NENS ACTIVAT!' : '🏆 MODE CLÀSSIC ACTIVAT!',
-      store.mode === 'kids' ? 'Bola més suau + Escut Barça entre les pales!' : 'Física ràpida sense porter protector!'
+      store.mode === 'kids' ? 'Bola més suau i fàcil de controlar!' : 'Física ràpida estil arcade clàssic!'
     );
     btnMode.blur();
   });
@@ -3043,23 +3043,6 @@
         }
       }
 
-      // Porter retràctil «Escut Barça» (només en Mode Nens, cooldown 6s -> mai embussa!)
-      if (isKids && clock > keeperCooldownUntil && b.vy > 0) {
-        const kx = PLAY_CX, ky = KEEPER_Y;
-        const distK = Math.hypot(b.x - kx, b.y - ky);
-        if (distK < R + 12) {
-          b.y = ky - (R + 13);
-          b.vy = -540;
-          b.vx = (Math.random() - 0.5) * 200;
-          keeperCooldownUntil = clock + 6.0;
-          keeperFlashUntil = clock + 0.28;
-          addScore(150, kx, ky - 24, '#39ff6a', '🧤 PARADA!');
-          spawnRing(kx, ky, '#39ff6a', 10, 42);
-          spawnSparks(kx, ky, '#39ff6a', 10, 190);
-          sfx.save();
-        }
-      }
-
       // Anti-encallament
       if (Math.hypot(b.vx, b.vy) < 22 && b.y < 610 && b.x < 400) {
         b.slowTime += dt;
@@ -3693,41 +3676,6 @@
       ctx.fillStyle = col;
       ctx.font = "900 10.5px 'Trebuchet MS', sans-serif";
       ctx.fillText(isWon ? `✔ ${h.name}` : h.name, h.x, h.y + 35.5);
-    }
-
-    // Porter retràctil «Escut Barça» (només en Mode Nens)
-    if (store.mode === 'kids') {
-      const ready = clock > keeperCooldownUntil;
-      const kx = PLAY_CX, ky = KEEPER_Y;
-      if (ready) {
-        drawGlow('green', kx, ky, 22, 0.6);
-        ctx.fillStyle = '#004d98';
-        ctx.strokeStyle = '#39ff6a';
-        ctx.lineWidth = 2.5;
-        ctx.beginPath();
-        ctx.arc(kx, ky, 10.5, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
-        ctx.fillStyle = '#ffd53d';
-        ctx.beginPath();
-        ctx.arc(kx, ky, 4, 0, Math.PI * 2);
-        ctx.fill();
-      } else {
-        // Anell de recàrrega (6 segons)
-        const frac = 1 - Math.max(0, (keeperCooldownUntil - clock) / 6);
-        ctx.strokeStyle = 'rgba(255, 255, 255, 0.16)';
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.arc(kx, ky, 9, 0, Math.PI * 2);
-        ctx.stroke();
-        ctx.strokeStyle = '#ffd53d';
-        ctx.beginPath();
-        ctx.arc(kx, ky, 9, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * frac);
-        ctx.stroke();
-      }
-      if (keeperFlashUntil > clock) {
-        drawGlow('white', kx, ky, 32, 0.85);
-      }
     }
 
     // === CAPA 2 i 3: Elements 2.5D extruïts i personatges ===
