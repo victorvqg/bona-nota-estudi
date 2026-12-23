@@ -747,7 +747,8 @@
     </div>
 
     <div class="controls">
-      <button id="btn-music" class="btn" type="button" aria-pressed="false" title="Activa o para la Rumba de Nadal">▶ Rumba</button>
+      <button id="btn-music" class="btn" type="button" aria-pressed="false" title="Activa o para les nadales aleatòries">▶ Música</button>
+      <button id="btn-next-song" class="btn icon-only" type="button" title="Següent nadala aleatòria">⏭</button>
       <button id="btn-sfx" class="btn icon-only active" type="button" aria-pressed="true" title="Efectes de so">🔊</button>
       <button id="btn-nudge" class="btn icon-only" type="button" title="Sacsejar la màquina (W / ↑)">⚡</button>
       <button id="btn-pause" class="btn" type="button" aria-pressed="false" title="Pausa (P)">⏸ Pausa</button>
@@ -868,6 +869,7 @@
   const uiPrizeL1 = document.getElementById('ui-prize-l1');
   const uiPrizeL2 = document.getElementById('ui-prize-l2');
   const btnMusic = document.getElementById('btn-music');
+  const btnNextSong = document.getElementById('btn-next-song');
   const btnSfx = document.getElementById('btn-sfx');
   const btnPause = document.getElementById('btn-pause');
   const btnNudge = document.getElementById('btn-nudge');
@@ -947,10 +949,12 @@
   // --- Àudio Web Audio API (Rumba Catalana + SFX + Gol + Tió, blindat per a iOS/Android) ---
   let ac = null;
   let masterOut = null;
+  let musicOut = null;
   let musicOn = false;
   let sfxOn = true;
   let musicTimer = null;
-  let nextBarTime = 0;
+  let nextSongTime = 0;
+  let currentSongIdx = -1;
   let htmlUnlockPlayed = false;
 
   // Petit WAV silenciós en base64 per activar el canal 'playback' en iPhone (fins i tot amb el botó de silenci!)
@@ -990,6 +994,9 @@
         master.connect(comp);
         comp.connect(ac.destination);
         masterOut = master;
+        musicOut = ac.createGain();
+        musicOut.gain.value = 1.0;
+        musicOut.connect(masterOut);
       } catch (_) { return null; }
     }
     if (ac.state !== 'running') {
@@ -1182,40 +1189,174 @@
     }
   };
 
-  function scheduleRumba(t0) {
-    if (!ac) return;
-    const st = 0.125;
-    const hz = m => 440 * Math.pow(2, (m - 69) / 12);
-    const mel = [
-      [72, 0, 76, 79, 0, 79, 76, 0],
-      [77, 0, 81, 84, 0, 81, 77, 0],
-      [79, 0, 83, 86, 0, 83, 79, 81],
-      [79, 76, 0, 72, 0, 0, 0, 0],
-      [76, 76, 0, 79, 81, 0, 79, 0],
-      [77, 77, 0, 81, 84, 0, 81, 0],
-      [83, 81, 79, 77, 74, 0, 79, 0],
-      [72, 0, 79, 0, 84, 0, 0, 0]
-    ];
-    const roots = [48, 53, 55, 48, 48, 53, 55, 48];
+  function playMusicTone(freq, start, dur, type, vol) {
+    if (!ac || !musicOut) return;
+    const o = ac.createOscillator();
+    const g = ac.createGain();
+    o.type = type;
+    o.frequency.setValueAtTime(freq, start);
+    g.gain.setValueAtTime(0.0001, start);
+    g.gain.linearRampToValueAtTime(vol, start + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.0008, start + dur);
+    o.connect(g);
+    g.connect(musicOut);
+    o.start(start);
+    o.stop(start + dur + 0.02);
+  }
 
-    mel.forEach((bar, b) => {
-      const t = t0 + b;
-      const r = roots[b];
-      bar.forEach((m, i) => {
-        if (m) {
-          playTone(hz(m), t + i * st, 0.21, 'triangle', 0.085);
-          playTone(hz(m + 12), t + i * st, 0.12, 'sine', 0.025);
-        }
-      });
-      [0, 3, 6].forEach(i => {
-        playTone(hz(r + (i === 3 ? 7 : 0)), t + i * st, 0.24, 'triangle', 0.15);
-      });
-      [2, 3, 5, 7].forEach(i => {
-        [12, 16, 19].forEach(k => playTone(hz(r + k), t + i * st, 0.085, 'sawtooth', 0.015));
-      });
-      [2, 6].forEach(i => playNoise(t + i * st, 0.045, 0.032, 0, 1800));
-      [4].forEach(i => playNoise(t + i * st, 0.03, 0.02, 0, 2600));
+  function playSleighBell(start, vol) {
+    if (!ac || !musicOut) return;
+    const len = Math.max(1, Math.floor(ac.sampleRate * 0.045));
+    const buf = ac.createBuffer(1, len, ac.sampleRate);
+    const data = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+    const src = ac.createBufferSource();
+    src.buffer = buf;
+    const filter = ac.createBiquadFilter();
+    filter.type = 'highpass';
+    filter.frequency.value = 5200;
+    const g = ac.createGain();
+    g.gain.setValueAtTime(vol, start);
+    g.gain.exponentialRampToValueAtTime(0.001, start + 0.045);
+    src.connect(filter);
+    filter.connect(g);
+    g.connect(musicOut);
+    src.start(start);
+  }
+
+  // Repertori de 6 nadales catalanes i clàssiques (100% offline, mode aleatori)
+  // Cada nota és [midi, durSteps] (0 = silenci)
+  const NADALES = [
+    {
+      name: 'Fum, fum, fum!',
+      step: 0.21,
+      bass: [57, 52, 57, 52, 60, 55, 57, 52],
+      notes: [
+        [69,1],[69,1],[69,1],[68,1],[69,1],[71,1],[69,1],[68,1],[64,2],[72,1],[71,1],[69,2],[0,2],
+        [72,1],[72,1],[72,1],[71,1],[72,1],[74,1],[72,1],[71,1],[67,2],[72,1],[71,1],[69,2],[0,2],
+        [76,2],[74,1],[72,1],[71,2],[69,1],[71,1],[72,1],[74,1],[72,1],[71,1],[69,2],[68,1],[69,3]
+      ]
+    },
+    {
+      name: 'Caga Tió',
+      step: 0.22,
+      bass: [48, 55, 53, 55, 48, 55, 53, 48],
+      notes: [
+        [67,1],[64,1],[67,1],[64,1],[65,1],[67,1],[69,1],[67,1],
+        [69,1],[67,1],[65,1],[64,1],[62,2],[0,2],
+        [67,1],[65,1],[64,1],[62,1],[60,2],[64,2],
+        [72,1],[67,1],[64,1],[67,1],[69,1],[67,1],[65,1],[62,1],[60,3],[0,1]
+      ]
+    },
+    {
+      name: 'Jingle Bells',
+      step: 0.20,
+      bass: [48, 48, 53, 48, 55, 48, 53, 55],
+      notes: [
+        [76,1],[76,1],[76,2],[76,1],[76,1],[76,2],
+        [76,1],[79,1],[72,1.5],[74,0.5],[76,3],[0,1],
+        [77,1],[77,1],[77,1.5],[77,0.5],[77,1],[76,1],[76,1],[76,1],
+        [79,1],[79,1],[77,1],[74,1],[72,3],[0,1]
+      ]
+    },
+    {
+      name: 'We Wish You a Merry Christmas',
+      step: 0.21,
+      bass: [48, 53, 50, 55, 48, 53, 55, 48],
+      notes: [
+        [67,1],[72,1],[72,0.5],[74,0.5],[72,0.5],[71,0.5],[69,1],[69,1],[69,1],
+        [74,1],[74,0.5],[76,0.5],[74,0.5],[72,0.5],[71,1],[67,1],[67,1],
+        [76,1],[76,0.5],[77,0.5],[76,0.5],[74,0.5],[72,1],[69,1],[67,0.5],[67,0.5],
+        [69,1],[74,1],[71,1],[72,3]
+      ]
+    },
+    {
+      name: 'El dimoni escuat',
+      step: 0.21,
+      bass: [48, 55, 48, 53, 55, 48, 55, 48],
+      notes: [
+        [67,1],[72,1],[72,1],[71,1],[69,1],[67,1],[69,1],[71,1],[72,2],[0,2],
+        [74,1],[76,1],[74,1],[72,1],[71,1],[69,1],[67,2],[0,2],
+        [72,1],[74,1],[76,1],[72,1],[69,1],[74,1],[71,1],[72,3],[0,2]
+      ]
+    },
+    {
+      name: 'El noi de la mare',
+      step: 0.25,
+      bass: [55, 50, 55, 48, 55, 50, 55, 55],
+      notes: [
+        [67,1],[69,1],[71,1],[67,1],[71,1],[72,1],[74,2],[0,1],
+        [74,1],[76,1],[74,1],[72,1],[71,1],[69,1],[67,2],[0,1],
+        [71,1],[72,1],[74,1],[72,1],[71,1],[69,1],[71,1],[67,3],[0,1]
+      ]
+    }
+  ];
+
+  function pickRandomNadala() {
+    let idx = Math.floor(Math.random() * NADALES.length);
+    if (idx === currentSongIdx) idx = (idx + 1 + Math.floor(Math.random() * (NADALES.length - 1))) % NADALES.length;
+    currentSongIdx = idx;
+    return NADALES[idx];
+  }
+
+  function scheduleNadala(t0, song) {
+    if (!ac || !musicOut) return 4;
+    const hz = m => 440 * Math.pow(2, (m - 69) / 12);
+    let cursor = t0;
+    let totalSteps = 0;
+
+    song.notes.forEach(([m, len]) => {
+      const dur = len * song.step;
+      if (m > 0) {
+        // Melodia càlida + campaneta harmònica suau a l'octava superior
+        playMusicTone(hz(m), cursor, Math.max(0.14, dur * 0.92), 'triangle', 0.095);
+        playMusicTone(hz(m + 12), cursor, Math.min(0.16, dur * 0.6), 'sine', 0.028);
+      }
+      cursor += dur;
+      totalSteps += len;
     });
+
+    const totalDur = cursor - t0;
+    const beatDur = song.step * 2;
+    const beats = Math.floor(totalDur / beatDur);
+    for (let b = 0; b < beats; b++) {
+      const bt = t0 + b * beatDur;
+      const root = song.bass[b % song.bass.length];
+      playMusicTone(hz(root), bt, beatDur * 0.85, 'triangle', 0.085);
+      if (b % 2 === 1) playSleighBell(bt, 0.024);
+    }
+
+    return totalDur + 0.35;
+  }
+
+  function resetMusicBus() {
+    if (!ac || !masterOut) return;
+    if (musicOut) {
+      try { musicOut.disconnect(); } catch (_) {}
+    }
+    musicOut = ac.createGain();
+    musicOut.gain.value = 1.0;
+    musicOut.connect(masterOut);
+  }
+
+  function startMusicLoop(announce = true) {
+    if (!musicOn || !ac) return;
+    resetMusicBus();
+    nextSongTime = ac.currentTime + 0.06;
+    const tick = () => {
+      if (musicOn && ac && ac.state === 'running' && nextSongTime < ac.currentTime + 1.4) {
+        const song = pickRandomNadala();
+        const dur = scheduleNadala(nextSongTime, song);
+        nextSongTime += dur;
+        if (announce) {
+          showPrizeBanner(`🎵 Nadala: ${song.name}`, 'Reproducció aleatòria · Prem ⏭ per canviar');
+          announce = false;
+        }
+      }
+    };
+    tick();
+    clearInterval(musicTimer);
+    musicTimer = setInterval(tick, 300);
   }
 
   function toggleMusic() {
@@ -1223,7 +1364,8 @@
       musicOn = false;
       clearInterval(musicTimer);
       musicTimer = null;
-      btnMusic.textContent = '▶ Rumba';
+      resetMusicBus();
+      btnMusic.textContent = '▶ Música';
       btnMusic.classList.remove('active');
       btnMusic.setAttribute('aria-pressed', 'false');
       return;
@@ -1231,32 +1373,31 @@
     const a = ensureAudio();
     if (!a) return;
     musicOn = true;
-    btnMusic.textContent = '■ Rumba';
+    btnMusic.textContent = '■ Música';
     btnMusic.classList.add('active');
     btnMusic.setAttribute('aria-pressed', 'true');
 
-    const startLoop = () => {
-      if (!musicOn || !ac) return;
-      nextBarTime = ac.currentTime + 0.08;
-      const tick = () => {
-        if (musicOn && ac && ac.state === 'running' && nextBarTime < ac.currentTime + 1.2) {
-          scheduleRumba(nextBarTime);
-          nextBarTime += 8;
-        }
-      };
-      tick();
-      clearInterval(musicTimer);
-      musicTimer = setInterval(tick, 250);
-    };
-
     if (a.state === 'running') {
-      startLoop();
+      startMusicLoop(true);
     } else {
-      a.resume().then(startLoop).catch(startLoop);
+      a.resume().then(() => startMusicLoop(true)).catch(() => startMusicLoop(true));
     }
   }
 
   btnMusic.addEventListener('click', () => { toggleMusic(); btnMusic.blur(); });
+  btnNextSong.addEventListener('click', () => {
+    const a = ensureAudio();
+    if (!a) return;
+    if (!musicOn) {
+      toggleMusic();
+    } else {
+      clearInterval(musicTimer);
+      musicTimer = null;
+      if (a.state === 'running') startMusicLoop(true);
+      else a.resume().then(() => startMusicLoop(true)).catch(() => startMusicLoop(true));
+    }
+    btnNextSong.blur();
+  });
   btnSfx.addEventListener('click', () => {
     sfxOn = !sfxOn;
     btnSfx.textContent = sfxOn ? '🔊' : '🔇';
