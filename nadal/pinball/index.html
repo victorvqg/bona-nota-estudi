@@ -2275,6 +2275,7 @@
   // Llançador i sacsejada
   let plungerPull = 0;
   let plungerCharging = false;
+  let laneReadyAt = 0;
   let shakeTime = 0;
   let shakeMag = 0;
   let nudgeCount = 0;
@@ -2444,6 +2445,9 @@
   }
 
   function createBallInLane() {
+    plungerCharging = false;
+    plungerPull = 0;
+    laneReadyAt = clock + 0.55;
     return {
       x: LANE_X,
       y: 660,
@@ -3107,6 +3111,9 @@
         b.y = 656;
         b.vx = 0;
         b.vy = 0;
+        plungerCharging = false;
+        plungerPull = 0;
+        laneReadyAt = clock + 0.55;
         continue;
       }
 
@@ -3118,6 +3125,9 @@
           b.y = 656;
           b.vx = 0;
           b.vy = 0;
+          plungerCharging = false;
+          plungerPull = 0;
+          laneReadyAt = clock + 0.55;
           continue;
         }
         balls.splice(bi, 1);
@@ -4043,14 +4053,10 @@
     ctx.restore();
   }
 
-  // --- Controls ---
+  // --- Controls (les pales MAI disparen la bola automàticament!) ---
   function pressFlipper(side) {
     if (gameOver) return;
     if (paused) { togglePause(false); return; }
-    if (hasBallInLane()) {
-      plungerCharging = true;
-      return;
-    }
     if (!flippers[side].on && !tilted) {
       flippers[side].on = true;
       sfx.flipper();
@@ -4058,10 +4064,6 @@
   }
 
   function releaseFlipper(side) {
-    if (plungerCharging && hasBallInLane()) {
-      launchLaneBall(Math.max(0.62, plungerPull));
-      return;
-    }
     flippers[side].on = false;
   }
 
@@ -4077,17 +4079,27 @@
   document.addEventListener('touchend', () => { if (!ac || ac.state !== 'running') ensureAudio(); }, { passive: true });
   document.addEventListener('click', () => { if (!ac || ac.state !== 'running') ensureAudio(); }, { passive: true });
 
-  function startInput(id, role) {
+  function startInput(id, role, fromStage = false) {
     if (gameOver) return;
     ensureAudio();
     if (paused) { togglePause(false); return; }
-    if (role === 'plunger' || hasBallInLane()) {
-      activePointers.set(id, 'plunger');
-      plungerCharging = true;
-    } else {
-      activePointers.set(id, role);
-      pressFlipper(role);
+    if (role === 'plunger') {
+      if (hasBallInLane() && clock >= laneReadyAt) {
+        activePointers.set(id, 'plunger');
+        plungerCharging = true;
+      }
+      return;
     }
+    // Tocar directament el tauler (no els botons de pales) llança la bola només un cop passats els 0,55s de pausa
+    if (fromStage && hasBallInLane()) {
+      if (clock >= laneReadyAt) {
+        activePointers.set(id, 'plunger');
+        plungerCharging = true;
+      }
+      return;
+    }
+    activePointers.set(id, role);
+    pressFlipper(role);
   }
 
   function endInput(id) {
@@ -4146,7 +4158,7 @@
       if (gameOver || e.target.closest('.gameover-overlay')) return;
       e.preventDefault();
       const side = e.clientX < window.innerWidth / 2 ? 0 : 1;
-      startInput(e.pointerId, side);
+      startInput(e.pointerId, side, true);
     });
     window.addEventListener('pointerup', e => endInput(e.pointerId));
     window.addEventListener('pointercancel', e => endInput(e.pointerId));
@@ -4156,7 +4168,7 @@
       e.preventDefault();
       for (const t of e.changedTouches) {
         const side = t.clientX < window.innerWidth / 2 ? 0 : 1;
-        startInput('t' + t.identifier, side);
+        startInput('t' + t.identifier, side, true);
       }
     }, { passive: false });
     window.addEventListener('touchend', e => {
@@ -4196,7 +4208,7 @@
         return;
       }
       if (paused) { togglePause(false); return; }
-      if (hasBallInLane()) plungerCharging = true;
+      if (hasBallInLane() && clock >= laneReadyAt) plungerCharging = true;
       return;
     }
     if (k === 'arrowleft' || k === 'a' || k === 'z') {
