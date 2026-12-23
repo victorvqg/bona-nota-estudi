@@ -513,12 +513,99 @@
     margin-bottom: 6px;
   }
 
-  .go-players {
+  .go-players, .go-levels {
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
     gap: 5px;
-    margin-bottom: 12px;
+    margin-bottom: 10px;
+  }
+
+  /* Franja flotant d'1 toc a l'inici per triar pantalla (N1..N7) abans de tirar la 1a bola */
+  .start-level-strip {
+    position: absolute;
+    left: 10px;
+    right: 10px;
+    bottom: 66px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: 6px 8px;
+    border-radius: 14px;
+    background: rgba(6, 13, 32, 0.88);
+    border: 1.5px solid rgba(255, 213, 61, 0.52);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
+    z-index: 12;
+    touch-action: manipulation;
+  }
+
+  .start-level-strip.hidden {
+    display: none;
+  }
+
+  .start-level-title {
+    font-size: 10.5px;
+    font-weight: 800;
+    color: var(--gold);
+    letter-spacing: 0.03em;
+  }
+
+  .start-level-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 4px;
+  }
+
+  /* Modal selector de les 7 pantalles */
+  .lvl-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+    margin: 10px 0 12px;
+    text-align: left;
+  }
+
+  .lvl-card {
+    appearance: none;
+    touch-action: manipulation;
+    border: 1.5px solid rgba(77, 232, 255, 0.28);
+    background: rgba(8, 16, 38, 0.9);
+    color: #eef5ff;
+    border-radius: 12px;
+    padding: 7px 8px;
+    font-family: inherit;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    transition: border-color 0.15s ease, transform 0.1s ease, background 0.15s ease;
+  }
+
+  .lvl-card:active {
+    transform: scale(0.97);
+  }
+
+  .lvl-card.selected {
+    border-color: var(--gold);
+    background: linear-gradient(135deg, rgba(0, 77, 152, 0.85), rgba(165, 0, 68, 0.85));
+  }
+
+  .lvl-card-name {
+    font-size: 11.5px;
+    font-weight: 900;
+    color: #fff;
+  }
+
+  .lvl-card-hint {
+    font-size: 9.5px;
+    color: #b7c8e8;
+    line-height: 1.2;
+  }
+
+  .lvl-card:last-child {
+    grid-column: 1 / -1;
   }
 
   .go-actions {
@@ -756,8 +843,9 @@
     </div>
   </header>
 
-  <div class="family-bar" aria-label="Selecció de jugador i dificultat">
+  <div class="family-bar" aria-label="Selecció de jugador, pantalla i dificultat">
     <div class="player-quick-strip" id="ui-player-strip" role="group" aria-label="Qui juga"></div>
+    <button id="btn-level" class="pill-btn" type="button" title="Tria una de les 7 pantalles (tecles 1-7)">🗺️ N1</button>
     <button id="btn-mode" class="pill-btn kids-on" type="button" title="Canvia entre Mode Nens i Mode Clàssic">🧒 Nens</button>
   </div>
 
@@ -778,6 +866,19 @@
     <div class="cabinet">
       <canvas id="c" aria-label="Pinball de Nadal — Bones Festes 2026: toca esquerra o dreta per moure les pales, o mantén premut per llançar"></canvas>
 
+      <div class="start-level-strip" id="ui-start-levels" aria-label="Tria pantalla inicial">
+        <div class="start-level-title" id="ui-start-level-title">🗺️ Pantalla N1 · Estadi Clàssic</div>
+        <div class="start-level-row" id="ui-start-level-row"></div>
+      </div>
+
+      <div class="gameover-overlay" id="ui-level-overlay" role="dialog" aria-modal="true" aria-labelledby="lvl-modal-title">
+        <div class="go-card">
+          <h2 class="go-title" id="lvl-modal-title">TRIA PANTALLA (1–7)</h2>
+          <div class="lvl-grid" id="ui-lvl-grid"></div>
+          <button class="go-play-btn" id="lvl-close-btn" type="button">TORNAR AL JOC ▶</button>
+        </div>
+      </div>
+
       <div class="gameover-overlay" id="ui-gameover" role="dialog" aria-modal="true" aria-labelledby="go-title">
         <div class="go-card">
           <h2 class="go-title" id="go-title">FI DE LA PARTIDA</h2>
@@ -795,6 +896,8 @@
 
           <div class="go-next-label">Qui juga ara? (1 toc):</div>
           <div class="go-players" id="go-players"></div>
+          <div class="go-next-label">Pantalla següent:</div>
+          <div class="go-levels" id="go-levels"></div>
           <div class="go-actions">
             <button class="go-continue-btn" id="go-continue-btn" type="button">▶ SEGUIR PARTIDA ACTUAL (+3 BOLES)</button>
             <button class="go-play-btn" id="go-play-btn" type="button">🔄 PARTIDA NOVA</button>
@@ -863,7 +966,15 @@
   const uiHi = document.getElementById('ui-hi');
   const uiBalls = document.getElementById('ui-balls');
   const uiPlayerStrip = document.getElementById('ui-player-strip');
+  const btnLevel = document.getElementById('btn-level');
   const btnMode = document.getElementById('btn-mode');
+  const uiStartLevels = document.getElementById('ui-start-levels');
+  const uiStartLevelTitle = document.getElementById('ui-start-level-title');
+  const uiStartLevelRow = document.getElementById('ui-start-level-row');
+  const uiLevelOverlay = document.getElementById('ui-level-overlay');
+  const uiLvlGrid = document.getElementById('ui-lvl-grid');
+  const lvlCloseBtn = document.getElementById('lvl-close-btn');
+  const goLevels = document.getElementById('go-levels');
   const uiPrizeBar = document.getElementById('ui-prize-bar');
   const uiPrizeIcons = document.getElementById('ui-prize-icons');
   const uiPrizeL1 = document.getElementById('ui-prize-l1');
@@ -896,6 +1007,7 @@
   let store = {
     player: 'Biel',
     mode: 'kids',
+    level: 0,
     boards: { kids: [], classic: [] }
   };
 
@@ -908,6 +1020,7 @@
           store = {
             player: parsed.player || 'Biel',
             mode: parsed.mode === 'classic' ? 'classic' : 'kids',
+            level: (typeof parsed.level === 'number' && parsed.level >= 0 && parsed.level < 7) ? parsed.level : 0,
             boards: {
               kids: Array.isArray(parsed.boards.kids) ? parsed.boards.kids : [],
               classic: Array.isArray(parsed.boards.classic) ? parsed.boards.classic : []
@@ -1453,13 +1566,134 @@
     seg(s.cx, s.cy, s.bx, s.by, 0.45, 'sling-back');
   });
 
-  // 4 Bumpers 3D estil cúpula (bumper superior a y=194 per deixar 29px nets sota la porteria!)
-  const bumpers = [
-    { x: 210, y: 194, r: 21, col: '#d4145a', glowKey: 'grana', icon: 'star', pts: 250, flash: 0, scale: 1 },
-    { x: 138, y: 252, r: 20, col: '#1db954', glowKey: 'green', icon: 'tree', pts: 200, flash: 0, scale: 1 },
-    { x: 282, y: 252, r: 20, col: '#0077e6', glowKey: 'blue',  icon: 'snow', pts: 200, flash: 0, scale: 1 },
-    { x: 210, y: 326, r: 16, col: '#ffb800', glowKey: 'gold',  icon: 'bell', pts: 350, flash: 0, scale: 1 }
+  // --- 7 Pantalles/Nivells seleccionables (totes verificades amb >= 29 px de pas lliure) ---
+  const LEVELS = [
+    {
+      id: 1, short: 'N1', name: 'Estadi Clàssic', icon: '🏟️',
+      hint: '4 bumpers en rombe · Equilibri total',
+      accent: '#0077e6', accentGlow: 'blue',
+      bumpers: [
+        { x: 210, y: 194, r: 21, col: '#d4145a', glowKey: 'grana', icon: 'star', pts: 250 },
+        { x: 138, y: 252, r: 20, col: '#1db954', glowKey: 'green', icon: 'tree', pts: 200 },
+        { x: 282, y: 252, r: 20, col: '#0077e6', glowKey: 'blue',  icon: 'snow', pts: 200 },
+        { x: 210, y: 326, r: 16, col: '#ffb800', glowKey: 'gold',  icon: 'bell', pts: 350 }
+      ],
+      deflectors: []
+    },
+    {
+      id: 2, short: 'N2', name: 'Piràmide de Nadal', icon: '🎄',
+      hint: '5 bumpers en piràmide + 2 deflectors',
+      accent: '#39ff6a', accentGlow: 'green',
+      bumpers: [
+        { x: 210, y: 194, r: 19, col: '#ffb800', glowKey: 'gold',  icon: 'star', pts: 300 },
+        { x: 150, y: 254, r: 18, col: '#1db954', glowKey: 'green', icon: 'tree', pts: 220 },
+        { x: 270, y: 254, r: 18, col: '#1db954', glowKey: 'green', icon: 'tree', pts: 220 },
+        { x: 130, y: 326, r: 17, col: '#d4145a', glowKey: 'grana', icon: 'bell', pts: 250 },
+        { x: 290, y: 326, r: 17, col: '#0077e6', glowKey: 'blue',  icon: 'snow', pts: 250 }
+      ],
+      deflectors: [
+        { x1: 56, y1: 258, x2: 84, y2: 294, e: 0.78, col: '#39ff6a', pts: 80 },
+        { x1: 364, y1: 258, x2: 336, y2: 294, e: 0.78, col: '#39ff6a', pts: 80 }
+      ]
+    },
+    {
+      id: 3, short: 'N3', name: 'Canals Ràpids', icon: '⚡',
+      hint: '2 rails diagonals + 3 bumpers en línia',
+      accent: '#4de8ff', accentGlow: 'cyan',
+      bumpers: [
+        { x: 136, y: 200, r: 16, col: '#4de8ff', glowKey: 'cyan',  icon: 'snow', pts: 250 },
+        { x: 210, y: 200, r: 18, col: '#ffb800', glowKey: 'gold',  icon: 'star', pts: 350 },
+        { x: 284, y: 200, r: 16, col: '#d4145a', glowKey: 'grana', icon: 'bell', pts: 250 }
+      ],
+      deflectors: [
+        { x1: 96, y1: 260, x2: 146, y2: 336, e: 0.82, col: '#4de8ff', pts: 100 },
+        { x1: 324, y1: 260, x2: 274, y2: 336, e: 0.82, col: '#4de8ff', pts: 100 }
+      ]
+    },
+    {
+      id: 4, short: 'N4', name: 'Pluja d’Estrelles', icon: '✨',
+      hint: '6 mini-bumpers en zig-zag (rebot continu)',
+      accent: '#ffd53d', accentGlow: 'gold',
+      bumpers: [
+        { x: 162, y: 192, r: 13, col: '#ffd53d', glowKey: 'gold',  icon: 'star', pts: 220 },
+        { x: 258, y: 192, r: 13, col: '#ffd53d', glowKey: 'gold',  icon: 'star', pts: 220 },
+        { x: 210, y: 248, r: 13, col: '#d4145a', glowKey: 'grana', icon: 'star', pts: 300 },
+        { x: 132, y: 300, r: 13, col: '#4de8ff', glowKey: 'cyan',  icon: 'star', pts: 250 },
+        { x: 288, y: 300, r: 13, col: '#39ff6a', glowKey: 'green', icon: 'star', pts: 250 },
+        { x: 210, y: 344, r: 13, col: '#ffd53d', glowKey: 'gold',  icon: 'star', pts: 350 }
+      ],
+      deflectors: []
+    },
+    {
+      id: 5, short: 'N5', name: 'La Fortalesa', icon: '🏰',
+      hint: 'Barreres davant la porteria + 3 megabumpers',
+      accent: '#ff3b6b', accentGlow: 'grana',
+      bumpers: [
+        { x: 142, y: 272, r: 22, col: '#d4145a', glowKey: 'grana', icon: 'star',  pts: 350, kickMult: 1.22 },
+        { x: 278, y: 272, r: 22, col: '#0077e6', glowKey: 'blue',  icon: 'snow',  pts: 350, kickMult: 1.22 },
+        { x: 210, y: 336, r: 20, col: '#ffb800', glowKey: 'gold',  icon: 'crown', pts: 400, kickMult: 1.22 }
+      ],
+      deflectors: [
+        { x1: 132, y1: 206, x2: 182, y2: 182, e: 0.85, col: '#ff3b6b', pts: 120 },
+        { x1: 288, y1: 206, x2: 238, y2: 182, e: 0.85, col: '#ff3b6b', pts: 120 }
+      ]
+    },
+    {
+      id: 6, short: 'N6', name: 'Defenses Mòbils', icon: '🛸',
+      hint: '2 bumpers que es mouen + 2 fixos',
+      accent: '#4de8ff', accentGlow: 'cyan',
+      bumpers: [
+        { x: 136, y: 196, r: 17, col: '#0077e6', glowKey: 'blue',  icon: 'snow', pts: 260 },
+        { x: 284, y: 196, r: 17, col: '#d4145a', glowKey: 'grana', icon: 'bell', pts: 260 },
+        { x: 210, y: 264, r: 17, col: '#ffb800', glowKey: 'gold',  icon: 'star', pts: 320, move: { amp: 68, freq: 1.9, phase: 0 } },
+        { x: 210, y: 328, r: 17, col: '#1db954', glowKey: 'green', icon: 'tree', pts: 320, move: { amp: 68, freq: 2.3, phase: Math.PI } }
+      ],
+      deflectors: []
+    },
+    {
+      id: 7, short: 'N7', name: 'Gran Final de Reis', icon: '👑',
+      hint: '5 bumpers + 2 deflectors + 1 defensa mòbil',
+      accent: '#ffd53d', accentGlow: 'gold',
+      bumpers: [
+        { x: 154, y: 194, r: 16, col: '#d4145a', glowKey: 'grana', icon: 'star',  pts: 300 },
+        { x: 266, y: 194, r: 16, col: '#0077e6', glowKey: 'blue',  icon: 'star',  pts: 300 },
+        { x: 210, y: 262, r: 16, col: '#ffb800', glowKey: 'gold',  icon: 'star',  pts: 400, move: { amp: 56, freq: 2.4, phase: 0 } },
+        { x: 134, y: 326, r: 15, col: '#1db954', glowKey: 'green', icon: 'tree',  pts: 300 },
+        { x: 286, y: 326, r: 15, col: '#4de8ff', glowKey: 'cyan',  icon: 'snow',  pts: 300 },
+        { x: 210, y: 344, r: 15, col: '#ffd53d', glowKey: 'gold',  icon: 'crown', pts: 450 }
+      ],
+      deflectors: [
+        { x1: 56, y1: 258, x2: 86, y2: 294, e: 0.8, col: '#ffd53d', pts: 110 },
+        { x1: 364, y1: 258, x2: 334, y2: 294, e: 0.8, col: '#ffd53d', pts: 110 }
+      ]
+    }
   ];
+
+  let currentLevelIdx = store.level || 0;
+  let bumpers = [];
+  let deflectors = [];
+
+  function loadLevel(idx) {
+    currentLevelIdx = ((idx % LEVELS.length) + LEVELS.length) % LEVELS.length;
+    store.level = currentLevelIdx;
+    saveStore();
+    const lv = LEVELS[currentLevelIdx];
+    bumpers = lv.bumpers.map(b => ({
+      ...b,
+      cx: b.x,
+      vx: 0,
+      flash: 0,
+      scale: 1
+    }));
+    deflectors = lv.deflectors.map(d => ({
+      ...d,
+      flash: 0
+    }));
+    btnLevel.textContent = `🗺️ ${lv.short}`;
+    uiStartLevelTitle.textContent = `${lv.icon} ${lv.short} · ${lv.name}`;
+    renderStartLevelButtons();
+    renderLevelModalGrid();
+  }
 
   // 3 Dianes daurades (ara carreguen el Tió per unificar el Caga Tió Multibola!)
   const targets = [
@@ -2458,6 +2692,69 @@
     });
   }
 
+  let levelModalOpen = false;
+  let wasPausedBeforeModal = false;
+
+  function renderStartLevelButtons() {
+    uiStartLevelRow.innerHTML = '';
+    LEVELS.forEach((lv, idx) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'p-tag' + (currentLevelIdx === idx ? ' selected' : '');
+      b.textContent = `${lv.icon} ${lv.short}`;
+      b.title = `${lv.name} — ${lv.hint}`;
+      b.addEventListener('click', () => {
+        loadLevel(idx);
+        showPrizeBanner(`${lv.icon} ${lv.short} · ${lv.name}`, lv.hint);
+        b.blur();
+      });
+      uiStartLevelRow.appendChild(b);
+    });
+  }
+
+  function renderLevelModalGrid() {
+    uiLvlGrid.innerHTML = '';
+    LEVELS.forEach((lv, idx) => {
+      const card = document.createElement('button');
+      card.type = 'button';
+      card.className = 'lvl-card' + (currentLevelIdx === idx ? ' selected' : '');
+      card.innerHTML = `<span class="lvl-card-name">${lv.icon} ${lv.short} · ${lv.name}</span><span class="lvl-card-hint">${lv.hint}</span>`;
+      card.addEventListener('click', () => {
+        const changed = idx !== currentLevelIdx;
+        loadLevel(idx);
+        closeLevelModal(false);
+        if (changed && score > 0) {
+          resetGame();
+        } else {
+          showPrizeBanner(`${lv.icon} ${lv.short} · ${lv.name}`, lv.hint);
+        }
+      });
+      uiLvlGrid.appendChild(card);
+    });
+  }
+
+  function openLevelModal() {
+    if (gameOver) return;
+    wasPausedBeforeModal = paused;
+    if (!paused) togglePause(true);
+    levelModalOpen = true;
+    renderLevelModalGrid();
+    uiLevelOverlay.classList.add('open');
+  }
+
+  function closeLevelModal(restorePause = true) {
+    levelModalOpen = false;
+    uiLevelOverlay.classList.remove('open');
+    if (restorePause && !wasPausedBeforeModal && paused) {
+      togglePause(false);
+    } else if (!restorePause && paused) {
+      togglePause(false);
+    }
+  }
+
+  btnLevel.addEventListener('click', () => { openLevelModal(); btnLevel.blur(); });
+  lvlCloseBtn.addEventListener('click', () => { closeLevelModal(true); lvlCloseBtn.blur(); });
+
   function syncModeButton() {
     const isKids = store.mode === 'kids';
     btnMode.textContent = isKids ? '🧒 Nens' : '🏆 Clàssic';
@@ -2719,6 +3016,23 @@
     }
     renderNextChoices();
 
+    let selectedNextLevel = currentLevelIdx;
+    function renderGoLevels() {
+      goLevels.innerHTML = '';
+      LEVELS.forEach((lv, idx) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'p-tag' + (selectedNextLevel === idx ? ' selected' : '');
+        b.textContent = `${lv.icon} ${lv.short}`;
+        b.addEventListener('click', () => {
+          selectedNextLevel = idx;
+          renderGoLevels();
+        });
+        goLevels.appendChild(b);
+      });
+    }
+    renderGoLevels();
+
     // Protecció anti-toc accidental de 0,8 s
     goPlayBtn.disabled = true;
     goContinueBtn.disabled = true;
@@ -2736,6 +3050,7 @@
     goPlayBtn.onclick = () => {
       if (goPlayBtn.disabled) return;
       store.player = selectedNext;
+      if (selectedNextLevel !== currentLevelIdx) loadLevel(selectedNextLevel);
       saveStore();
       renderPlayerStrip();
       resetGame();
@@ -2789,8 +3104,9 @@
     treats = [];
     balls = [createBallInLane()];
     const pObj = PLAYERS.find(p => p.id === store.player) || PLAYERS[0];
-    uiPrizeL1.textContent = `Torn de ${pObj.icon} ${pObj.label} · Bones Festes 2026`;
-    uiPrizeL2.textContent = 'Fes GOL, pica el Tió (3 cops) i encerta els 4 premis!';
+    const lv = LEVELS[currentLevelIdx];
+    uiPrizeL1.textContent = `Torn de ${pObj.icon} ${pObj.label} · ${lv.short} ${lv.name}`;
+    uiPrizeL2.textContent = 'Bones Festes 2026 · Fes GOL, pica el Tió i encerta els 4 premis!';
     uiPrizeBar.classList.remove('flash');
     syncHUD();
   }
@@ -2958,6 +3274,18 @@
     const isKids = store.mode === 'kids';
     const gravity = isKids ? 520 : 680;
     const maxSpeed = isKids ? 1120 : 1350;
+
+    // Actualitzar bumpers mòbils (N6 i N7) dins stepPhysics (12 substeps -> zero pessics/tunneling!)
+    for (const bm of bumpers) {
+      if (bm.move) {
+        const f = bm.move.freq * (isKids ? 0.75 : 1.0);
+        const angle = clock * f + bm.move.phase;
+        bm.x = bm.cx + Math.sin(angle) * bm.move.amp;
+        bm.vx = Math.cos(angle) * bm.move.amp * f;
+      } else {
+        bm.vx = 0;
+      }
+    }
 
     for (let bi = balls.length - 1; bi >= 0; bi--) {
       const b = balls[bi];
@@ -3137,6 +3465,17 @@
         }
       }
 
+      // Deflectors i barreres del nivell actual
+      for (const df of deflectors) {
+        const hit = hitSegment(b, df.x1, df.y1, df.x2, df.y2, 4, df.e);
+        if (hit) {
+          df.flash = clock + 0.16;
+          addScore(df.pts || 90, hit.cx, hit.cy - 10, df.col);
+          spawnSparks(hit.cx, hit.cy, df.col, 8, 180);
+          sfx.post();
+        }
+      }
+
       // Bumpers 3D
       bumpers.forEach(bm => {
         const nx = b.x - bm.x;
@@ -3148,8 +3487,8 @@
           const uy = ny / d;
           b.x = bm.x + ux * minDist;
           b.y = bm.y + uy * minDist;
-          const kick = (isKids ? 430 : 470) + Math.min(combo * 18, 120);
-          b.vx = ux * kick + (Math.random() - 0.5) * 65;
+          const kick = ((isKids ? 430 : 470) + Math.min(combo * 18, 120)) * (bm.kickMult || 1);
+          b.vx = ux * kick + (bm.vx || 0) * 0.35 + (Math.random() - 0.5) * 65;
           b.vy = uy * kick;
           bm.flash = clock + 0.16;
           bm.scale = 1.22;
@@ -3955,6 +4294,40 @@
       ctx.restore();
     }
 
+    // Deflectors / barreres 2.5D del nivell actual
+    for (const df of deflectors) {
+      const lit = df.flash > clock;
+      if (lit) drawGlow('white', (df.x1 + df.x2) / 2, (df.y1 + df.y2) / 2, 28, 0.7);
+      ctx.lineCap = 'round';
+      ctx.strokeStyle = 'rgba(0, 0, 0, 0.48)';
+      ctx.lineWidth = 10;
+      ctx.beginPath(); ctx.moveTo(df.x1 + 2, df.y1 + 6); ctx.lineTo(df.x2 + 2, df.y2 + 6); ctx.stroke();
+      ctx.strokeStyle = '#18243d';
+      ctx.lineWidth = 9;
+      ctx.beginPath(); ctx.moveTo(df.x1, df.y1 + 3.5); ctx.lineTo(df.x2, df.y2 + 3.5); ctx.stroke();
+      ctx.strokeStyle = lit ? '#ffffff' : df.col;
+      ctx.lineWidth = 7;
+      ctx.beginPath(); ctx.moveTo(df.x1, df.y1); ctx.lineTo(df.x2, df.y2); ctx.stroke();
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(df.x1, df.y1 - 1); ctx.lineTo(df.x2, df.y2 - 1); ctx.stroke();
+    }
+
+    // Rail guia puntejat sota els bumpers mòbils (N6 i N7)
+    for (const bm of bumpers) {
+      if (!bm.move) continue;
+      ctx.save();
+      ctx.strokeStyle = 'rgba(255, 213, 61, 0.35)';
+      ctx.lineWidth = 2.5;
+      ctx.setLineDash([5, 5]);
+      ctx.beginPath();
+      ctx.moveTo(bm.cx - bm.move.amp, bm.y);
+      ctx.lineTo(bm.cx + bm.move.amp, bm.y);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.restore();
+    }
+
     // Bumpers 3D
     bumpers.forEach(bm => {
       const on = bm.flash > clock;
@@ -4154,6 +4527,11 @@
     }
 
     const showLaunch = hasBallInLane() && !gameOver && !paused;
+    const showStartPicker = showLaunch && score === 0 && ballsLeft === 3 && !continuedRun && !levelModalOpen;
+    if (showStartPicker !== lastStartPickerVis) {
+      lastStartPickerVis = showStartPicker;
+      uiStartLevels.classList.toggle('hidden', !showStartPicker);
+    }
     if (showLaunch !== lastLaunchVis) {
       lastLaunchVis = showLaunch;
       padLaunch.classList.toggle('hidden', !showLaunch);
@@ -4224,6 +4602,7 @@
   }
 
   let lastLaunchVis = null;
+  let lastStartPickerVis = null;
   let lastLeftOn = null;
   let lastRightOn = null;
   let lastPlungerOn = null;
@@ -4311,7 +4690,7 @@
 
   if (window.PointerEvent) {
     stageWrap.addEventListener('pointerdown', e => {
-      if (gameOver || e.target.closest('.gameover-overlay')) return;
+      if (gameOver || levelModalOpen || e.target.closest('.gameover-overlay') || e.target.closest('.start-level-strip')) return;
       e.preventDefault();
       const side = e.clientX < window.innerWidth / 2 ? 0 : 1;
       startInput(e.pointerId, side, true);
@@ -4320,7 +4699,7 @@
     window.addEventListener('pointercancel', e => endInput(e.pointerId));
   } else {
     stageWrap.addEventListener('touchstart', e => {
-      if (gameOver || e.target.closest('.gameover-overlay')) return;
+      if (gameOver || levelModalOpen || e.target.closest('.gameover-overlay') || e.target.closest('.start-level-strip')) return;
       e.preventDefault();
       for (const t of e.changedTouches) {
         const side = t.clientX < window.innerWidth / 2 ? 0 : 1;
@@ -4346,8 +4725,18 @@
     if (e.repeat) return;
     const k = e.key.toLowerCase();
 
+    if (k >= '1' && k <= '7' && !gameOver) {
+      const idx = Number(k) - 1;
+      if (hasBallInLane() && score === 0) {
+        loadLevel(idx);
+        const lv = LEVELS[idx];
+        showPrizeBanner(`${lv.icon} ${lv.short} · ${lv.name}`, lv.hint);
+      }
+      return;
+    }
     if (k === 'p' || k === 'escape') {
       e.preventDefault();
+      if (levelModalOpen) { closeLevelModal(true); return; }
       togglePause();
       return;
     }
@@ -4399,6 +4788,7 @@
   });
 
   // --- Inicialització i bucle principal ---
+  loadLevel(currentLevelIdx);
   renderPlayerStrip();
   syncModeButton();
   resetGame();
