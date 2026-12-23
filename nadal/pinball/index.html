@@ -66,9 +66,10 @@
     width: 100%;
     max-width: 474px;
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 5px;
+    gap: 4px 6px;
     background: linear-gradient(180deg, rgba(11, 20, 44, 0.96) 0%, rgba(6, 11, 26, 0.96) 100%);
     border: 1.5px solid rgba(0, 120, 220, 0.42);
     border-top-color: rgba(255, 213, 61, 0.45);
@@ -138,15 +139,17 @@
 
   .controls {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
+    justify-content: flex-end;
     gap: 4px;
-    flex-shrink: 0;
+    flex: 1 1 auto;
   }
 
   .btn {
     appearance: none;
     touch-action: manipulation;
-    min-height: 32px;
+    min-height: 28px;
     border: 1.5px solid rgba(77, 232, 255, 0.42);
     background: linear-gradient(180deg, rgba(16, 30, 66, 0.95), rgba(8, 16, 38, 0.95));
     color: #fff;
@@ -746,9 +749,9 @@
     <div class="controls">
       <button id="btn-music" class="btn" type="button" aria-pressed="false" title="Activa o para la Rumba de Nadal">▶ Rumba</button>
       <button id="btn-sfx" class="btn icon-only active" type="button" aria-pressed="true" title="Efectes de so">🔊</button>
-      <button id="btn-pause" class="btn icon-only" type="button" aria-pressed="false" title="Pausa (P)">⏸</button>
       <button id="btn-nudge" class="btn icon-only" type="button" title="Sacsejar la màquina (W / ↑)">⚡</button>
-      <button id="btn-reset" class="btn icon-only" type="button" title="Nova partida (R)">↻</button>
+      <button id="btn-pause" class="btn" type="button" aria-pressed="false" title="Pausa (P)">⏸ Pausa</button>
+      <button id="btn-reset" class="btn" type="button" title="Inici nova partida (R)">↻ Inici nova partida</button>
     </div>
   </header>
 
@@ -2608,7 +2611,7 @@
     gameOver = false;
     paused = false;
     uiGameOver.classList.remove('open');
-    btnPause.textContent = '⏸';
+    btnPause.textContent = '⏸ Pausa';
     btnPause.classList.remove('active');
     btnPause.setAttribute('aria-pressed', 'false');
     tilted = false;
@@ -2706,7 +2709,7 @@
       plungerCharging = false;
       activePointers.clear();
     }
-    btnPause.textContent = paused ? '▶' : '⏸';
+    btnPause.textContent = paused ? '▶ Seguir' : '⏸ Pausa';
     btnPause.classList.toggle('active', paused);
     btnPause.setAttribute('aria-pressed', String(paused));
   }
