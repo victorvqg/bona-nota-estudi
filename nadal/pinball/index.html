@@ -3695,26 +3695,6 @@
       ctx.fillText(isWon ? `✔ ${h.name}` : h.name, h.x, h.y + 35.5);
     }
 
-    // Llum de Salva-boles (Ball Saver)
-    if (clock < ballSaverUntil && !gameOver) {
-      const blink = Math.sin(clock * 16) > -0.2;
-      if (blink) {
-        drawGlow('green', PLAY_CX, 614, 28, 0.72);
-        ctx.fillStyle = 'rgba(10, 42, 24, 0.82)';
-        ctx.strokeStyle = '#39ff6a';
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.arc(PLAY_CX, 614, 15, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
-        ctx.fillStyle = '#39ff6a';
-        ctx.font = "900 8px 'Trebuchet MS', sans-serif";
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText('SALVA', PLAY_CX, 614);
-      }
-    }
-
     // Porter retràctil «Escut Barça» (només en Mode Nens)
     if (store.mode === 'kids') {
       const ready = clock > keeperCooldownUntil;
