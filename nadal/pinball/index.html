@@ -762,7 +762,7 @@
       <span class="prize-chip" data-id="0" title="Biel">🎁</span>
       <span class="prize-chip" data-id="1" title="Max">⭐</span>
       <span class="prize-chip" data-id="2" title="Nils">🍲</span>
-      <span class="prize-chip" data-id="3" title="Família Quintana">👑</span>
+      <span class="prize-chip" data-id="3" title="Eudald">👑</span>
     </div>
     <div class="prize-msg" id="ui-prize-msg">
       <span class="prize-line" id="ui-prize-l1">Nou Camp Nou · Família Quintana</span>
@@ -844,12 +844,12 @@
   const LIGHT_Y = 42;
 
   const PLAYERS = [
-    { id: 'Biel',     icon: '🎁', label: 'Biel' },
-    { id: 'Max',      icon: '⭐', label: 'Max' },
-    { id: 'Nils',     icon: '🍲', label: 'Nils' },
-    { id: 'Papa',     icon: '👑', label: 'Papa' },
-    { id: 'Mama',     icon: '👑', label: 'Mama' },
-    { id: 'Quintana', icon: '💙', label: 'Família' }
+    { id: 'Biel',   icon: '🎁', label: 'Biel' },
+    { id: 'Max',    icon: '⭐', label: 'Max' },
+    { id: 'Nils',   icon: '🍲', label: 'Nils' },
+    { id: 'Eudald', icon: '👑', label: 'Eudald' },
+    { id: 'Papa',   icon: '💙', label: 'Papa' },
+    { id: 'Mama',   icon: '❤️', label: 'Mama' }
   ];
 
   const cv = document.getElementById('c');
@@ -1324,7 +1324,13 @@
     { x: 396, y: 315, w: 8, h: 36, side: -1, lit: false, flash: 0 }
   ];
 
-  // 4 Forats de Premi personalitzats (BIEL, MAX, NILS, QUINTANA)
+  // 4 Forats de Premi personalitzats (BIEL, MAX, NILS, EUDALD — canvien de posició aleatòriament!)
+  const HOLE_SLOTS = [
+    { x: 68,  y: 205 },
+    { x: 352, y: 205 },
+    { x: 68,  y: 392 },
+    { x: 352, y: 392 }
+  ];
   const holes = [
     {
       id: 0, x: 68, y: 205, e: '🎁', icon: 'gift', name: 'BIEL', col: '#ff3b6b', glowKey: 'grana',
@@ -1339,10 +1345,36 @@
       t: ["En Nils amb tants galets i tanta pilota,", "al gener farà la marmota!"]
     },
     {
-      id: 3, x: 352, y: 392, e: '👑', icon: 'crown', name: 'QUINTANA', col: '#4de8ff', glowKey: 'cyan',
-      t: ["El Faruk ja busca la Família Quintana:", "porteu-vos bé o carbó a palada!"]
+      id: 3, x: 352, y: 392, e: '👑', icon: 'crown', name: 'EUDALD', col: '#4de8ff', glowKey: 'cyan',
+      t: ["El Faruk ja busca en Eudald:", "porta't bé o carbó a palada!"]
     }
   ];
+
+  function shuffleHolePositions() {
+    // No barregis si alguna bola és molt a prop d'un forat (evita sensació de trampa)
+    for (const b of balls) {
+      if (b.inLane) continue;
+      for (const s of HOLE_SLOTS) {
+        if (Math.hypot(b.x - s.x, b.y - s.y) < 58) return false;
+      }
+    }
+    const perm = [0, 1, 2, 3];
+    const prevKey = holes.map(h => `${h.x},${h.y}`).join('|');
+    for (let tries = 0; tries < 8; tries++) {
+      for (let i = perm.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [perm[i], perm[j]] = [perm[j], perm[i]];
+      }
+      const nextKey = perm.map(idx => `${HOLE_SLOTS[idx].x},${HOLE_SLOTS[idx].y}`).join('|');
+      if (nextKey !== prevKey) break;
+    }
+    holes.forEach((h, i) => {
+      h.x = HOLE_SLOTS[perm[i]].x;
+      h.y = HOLE_SLOTS[perm[i]].y;
+      spawnRing(h.x, h.y, h.col, 14, 34);
+    });
+    return true;
+  }
 
   // Pales (Flippers)
   const FLIPPER_LEN = 74;
@@ -2221,6 +2253,7 @@
   let ballSaverUntil = 0;
   let rolloverResetAt = 0;
   let targetResetAt = 0;
+  let nextHoleShuffleAt = 15;
 
   // Estat de la Porteria del Barça
   let goalCooldownUntil = 0;
@@ -2584,6 +2617,11 @@
     goalNetWave = 0;
     rolloverResetAt = 0;
     targetResetAt = 0;
+    nextHoleShuffleAt = clock + 14;
+    holes.forEach((h, i) => {
+      h.x = HOLE_SLOTS[i].x;
+      h.y = HOLE_SLOTS[i].y;
+    });
     currentTheme = 0;
     prevTheme = 0;
     themeFade = 1;
@@ -2725,6 +2763,13 @@
     if (targetResetAt > 0 && clock >= targetResetAt) {
       targetResetAt = 0;
       targets.forEach(t => { t.lit = false; });
+    }
+    if (!gameOver && clock >= nextHoleShuffleAt) {
+      if (shuffleHolePositions()) {
+        nextHoleShuffleAt = clock + 13 + Math.random() * 5;
+      } else {
+        nextHoleShuffleAt = clock + 1.5;
+      }
     }
 
     if (shakeTime > 0) {
@@ -3055,25 +3100,24 @@
         b.slowTime = 0;
       }
 
-      // Si la bola cau pel carril de llançament (x > 402), la molla la torna a disparar cap amunt (mai es perd!)
+      // Si la bola cau pel carril de llançament (x > 402), reposa a la molla i espera que el jugador la llanci (mai es perd!)
       if (b.x > 402 && b.y > 620 && b.vy >= -20) {
+        b.inLane = true;
         b.x = LANE_X;
-        b.y = 650;
-        b.vy = -(isKids ? 1240 : 1320);
-        b.vx = -22 - Math.random() * 20;
-        spawnSparks(LANE_X, 662, '#4de8ff', 10, 170);
-        sfx.launch(0.85);
+        b.y = 656;
+        b.vx = 0;
+        b.vy = 0;
         continue;
       }
 
       // Caiguda inferior (Drain) — només al tauler principal, mai pel carril de llançament!
       if (b.y > H + 26) {
         if (b.x > 400) {
+          b.inLane = true;
           b.x = LANE_X;
-          b.y = 650;
-          b.vy = -(isKids ? 1240 : 1320);
-          b.vx = -22;
-          sfx.launch(0.85);
+          b.y = 656;
+          b.vx = 0;
+          b.vy = 0;
           continue;
         }
         balls.splice(bi, 1);
@@ -3083,7 +3127,6 @@
           sfx.save();
           floaters.push({ x: PLAY_CX, y: 580, text: 'BOLA SALVADA!', color: '#39ff6a', life: 1.3, maxLife: 1.3 });
           balls.push(createBallInLane());
-          launchLaneBall(0.82);
           continue;
         }
 
