@@ -518,6 +518,38 @@
     margin-bottom: 12px;
   }
 
+  .go-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+
+  .go-continue-btn {
+    width: 100%;
+    appearance: none;
+    touch-action: manipulation;
+    border: 1.5px solid var(--gold);
+    border-radius: 999px;
+    padding: 10px 16px;
+    font-size: 14.5px;
+    font-weight: 900;
+    font-family: inherit;
+    background: linear-gradient(90deg, #004d98, #a50044);
+    color: #fff6cc;
+    cursor: pointer;
+    box-shadow: 0 5px 16px rgba(165, 0, 68, 0.35);
+    transition: transform 0.12s ease, opacity 0.15s ease;
+  }
+
+  .go-continue-btn:active {
+    transform: scale(0.97);
+  }
+
+  .go-continue-btn:disabled {
+    opacity: 0.5;
+    cursor: default;
+  }
+
   .go-play-btn {
     width: 100%;
     appearance: none;
@@ -759,7 +791,10 @@
 
           <div class="go-next-label">Qui juga ara? (1 toc):</div>
           <div class="go-players" id="go-players"></div>
-          <button class="go-play-btn" id="go-play-btn" type="button">JUGAR! ▶</button>
+          <div class="go-actions">
+            <button class="go-continue-btn" id="go-continue-btn" type="button">▶ SEGUIR PARTIDA ACTUAL (+3 BOLES)</button>
+            <button class="go-play-btn" id="go-play-btn" type="button">🔄 PARTIDA NOVA</button>
+          </div>
         </div>
       </div>
     </div>
@@ -846,6 +881,7 @@
   const goModeLabel = document.getElementById('go-mode-label');
   const goRows = document.getElementById('go-rows');
   const goPlayers = document.getElementById('go-players');
+  const goContinueBtn = document.getElementById('go-continue-btn');
   const goPlayBtn = document.getElementById('go-play-btn');
 
   const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1582,11 +1618,11 @@
   }
 
   // --- Capes estàtiques offscreen (Nou Spotify Camp Nou 2.5D + Vidre) ---
-  // --- 4 Escenaris que roten cada 3.000 punts (Camp Nou + 3 Estelades adequades!) ---
-  const THEME_STEP = 3000;
+  // --- 4 Escenaris que roten cada 10.000 punts (Camp Nou + 3 Estelades adequades!) ---
+  const THEME_STEP = 10000;
   const THEME_NAMES = [
     { name: "Nou Camp Nou", banner: "🏟️ TORNEM AL NOU CAMP NOU!", sub: "Nit màgica blaugrana!" },
-    { name: "Estelada Blava", banner: "⭐ NOU FONS: ESTELADA CATALANA!", sub: "3.000 punts superats! Som-hi!" },
+    { name: "Estelada Blava", banner: "⭐ NOU FONS: ESTELADA CATALANA!", sub: "10.000 punts superats! Som-hi!" },
     { name: "Quatre Columnes", banner: "🏛️ NOU FONS: ESTELADA AL MNAC!", sub: "Quina puntuació més bèstia!" },
     { name: "Castellers", banner: "🏰 NOU FONS: CASTELLERS I ESTELADA!", sub: "Força, equilibri, valor i seny!" }
   ];
@@ -2119,7 +2155,7 @@
     g.fillText('◀ toca esquerra      toca dreta ▶', PLAY_CX, 725);
     g.fillStyle = 'rgba(220, 232, 255, 0.72)';
     g.font = "700 11px 'Trebuchet MS', sans-serif";
-    g.fillText('Victor Quintana ©  ·  Nou Camp Nou', PLAY_CX, 746);
+    g.fillText('VQG ©  ·  Nou Camp Nou', PLAY_CX, 746);
 
     // Vidre protector pre-renderitzat
     staticGlassCanvas = document.createElement('canvas');
@@ -2178,6 +2214,7 @@
   let balls = [];
   let won = new Set();
   let allPrizesCelebrated = false;
+  let continuedRun = false;
   let gameOver = false;
   let paused = false;
   let clock = 0;
@@ -2424,15 +2461,34 @@
     sfx.cagaTio();
   }
 
+  function continueCurrentGame() {
+    continuedRun = true;
+    ballsLeft = 3;
+    gameOver = false;
+    paused = false;
+    tilted = false;
+    nudgeCount = 0;
+    plungerPull = 0;
+    plungerCharging = false;
+    uiGameOver.classList.remove('open');
+    balls = [createBallInLane()];
+    const pObj = PLAYERS.find(p => p.id === store.player) || PLAYERS[0];
+    showPrizeBanner(`▶ ${pObj.icon} ${pObj.label} segueix jugant! (+3 boles)`, 'Mantenint punts, gols i premis actuals!');
+    syncHUD();
+  }
+
   function openGameOverOverlay() {
-    const isNewRecord = recordScore(store.player, score, goalsScored, won.size, store.mode);
+    // El rànquing oficial només registra la puntuació aconseguida amb les 3 boles inicials
+    const isNewRecord = !continuedRun && recordScore(store.player, score, goalsScored, won.size, store.mode);
     syncHUD();
 
     goScore.textContent = score.toLocaleString('ca-ES');
-    goBadge.classList.toggle('hidden', !isNewRecord);
+    goBadge.classList.toggle('hidden', !isNewRecord && !continuedRun);
     if (isNewRecord) {
       const pObj = PLAYERS.find(p => p.id === store.player) || PLAYERS[0];
       goBadge.textContent = `🎉 NOU RÈCORD DE ${pObj.label.toUpperCase()}!`;
+    } else if (continuedRun) {
+      goBadge.textContent = '▶ PARTIDA CONTINUADA (RÈCORD NO MODIFICAT)';
     }
     goMeta.textContent = `Gols: ${goalsScored}  ·  Premis: ${won.size}/4`;
     goModeLabel.textContent = store.mode === 'kids' ? '🧒 MODE NENS' : '🏆 MODE CLÀSSIC';
@@ -2447,7 +2503,7 @@
       list.forEach((entry, idx) => {
         const pObj = PLAYERS.find(p => p.id === entry.player);
         const row = document.createElement('div');
-        row.className = 'go-row' + (entry.player === store.player && entry.score === score ? ' me' : '');
+        row.className = 'go-row' + (!continuedRun && entry.player === store.player && entry.score === score ? ' me' : '');
         row.innerHTML = `<span>${medals[idx] || (idx + 1) + '.'} ${pObj ? pObj.icon + ' ' + pObj.label : entry.player}</span><span class="go-row-pts">${entry.score.toLocaleString('ca-ES')}</span>`;
         goRows.appendChild(row);
       });
@@ -2468,19 +2524,28 @@
         btn.addEventListener('click', () => {
           selectedNext = p.id;
           renderNextChoices();
-          goPlayBtn.textContent = `JUGAR COM A ${p.label.toUpperCase()} ▶`;
+          goPlayBtn.textContent = `🔄 PARTIDA NOVA (${p.label.toUpperCase()})`;
         });
         goPlayers.appendChild(btn);
       });
       const selObj = PLAYERS.find(p => p.id === selectedNext) || PLAYERS[0];
-      goPlayBtn.textContent = `JUGAR COM A ${selObj.label.toUpperCase()} ▶`;
+      goPlayBtn.textContent = `🔄 PARTIDA NOVA (${selObj.label.toUpperCase()})`;
     }
     renderNextChoices();
 
     // Protecció anti-toc accidental de 0,8 s
     goPlayBtn.disabled = true;
+    goContinueBtn.disabled = true;
     clearTimeout(goUnlockTimer);
-    goUnlockTimer = setTimeout(() => { goPlayBtn.disabled = false; }, 800);
+    goUnlockTimer = setTimeout(() => {
+      goPlayBtn.disabled = false;
+      goContinueBtn.disabled = false;
+    }, 800);
+
+    goContinueBtn.onclick = () => {
+      if (goContinueBtn.disabled) return;
+      continueCurrentGame();
+    };
 
     goPlayBtn.onclick = () => {
       if (goPlayBtn.disabled) return;
@@ -2502,6 +2567,7 @@
     goalsScored = 0;
     won.clear();
     allPrizesCelebrated = false;
+    continuedRun = false;
     gameOver = false;
     paused = false;
     uiGameOver.classList.remove('open');
@@ -3627,26 +3693,6 @@
       ctx.fillStyle = col;
       ctx.font = "900 10.5px 'Trebuchet MS', sans-serif";
       ctx.fillText(isWon ? `✔ ${h.name}` : h.name, h.x, h.y + 35.5);
-    }
-
-    // Llum de Salva-boles (Ball Saver)
-    if (clock < ballSaverUntil && !gameOver) {
-      const blink = Math.sin(clock * 16) > -0.2;
-      if (blink) {
-        drawGlow('green', PLAY_CX, 614, 28, 0.72);
-        ctx.fillStyle = 'rgba(10, 42, 24, 0.82)';
-        ctx.strokeStyle = '#39ff6a';
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.arc(PLAY_CX, 614, 15, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
-        ctx.fillStyle = '#39ff6a';
-        ctx.font = "900 8px 'Trebuchet MS', sans-serif";
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText('SALVA', PLAY_CX, 614);
-      }
     }
 
     // Porter retràctil «Escut Barça» (només en Mode Nens)
