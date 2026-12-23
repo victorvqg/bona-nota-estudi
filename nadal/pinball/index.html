@@ -898,38 +898,73 @@
 
   loadStore();
 
-  // --- Àudio Web Audio API (Rumba Catalana + SFX + Gol + Tió) ---
+  // --- Àudio Web Audio API (Rumba Catalana + SFX + Gol + Tió, blindat per a iOS/Android) ---
   let ac = null;
+  let masterOut = null;
   let musicOn = false;
   let sfxOn = true;
   let musicTimer = null;
   let nextBarTime = 0;
+  let htmlUnlockPlayed = false;
 
-  let audioUnlocked = false;
+  // Petit WAV silenciós en base64 per activar el canal 'playback' en iPhone (fins i tot amb el botó de silenci!)
+  const SILENT_WAV = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
+  let unlockAudioEl = null;
+
+  function unlockIOSPlayback() {
+    try {
+      if (navigator.audioSession && navigator.audioSession.type !== 'playback') {
+        navigator.audioSession.type = 'playback';
+      }
+    } catch (_) {}
+    if (!htmlUnlockPlayed) {
+      htmlUnlockPlayed = true;
+      try {
+        unlockAudioEl = new Audio(SILENT_WAV);
+        unlockAudioEl.setAttribute('playsinline', '');
+        unlockAudioEl.volume = 0.01;
+        const p = unlockAudioEl.play();
+        if (p && p.catch) p.catch(() => { htmlUnlockPlayed = false; });
+      } catch (_) { htmlUnlockPlayed = false; }
+    }
+  }
+
   function ensureAudio() {
+    unlockIOSPlayback();
     const AudioCtx = window.AudioContext || window.webkitAudioContext;
     if (!AudioCtx) return null;
     if (!ac) {
-      try { ac = new AudioCtx(); } catch (_) { return null; }
+      try {
+        ac = new AudioCtx();
+        const comp = ac.createDynamicsCompressor();
+        comp.threshold.value = -14;
+        comp.ratio.value = 6;
+        const master = ac.createGain();
+        master.gain.value = 2.3; // Volum nítid i audible en altaveus de mòbil
+        master.connect(comp);
+        comp.connect(ac.destination);
+        masterOut = master;
+      } catch (_) { return null; }
     }
     if (ac.state !== 'running') {
-      try { ac.resume().catch(() => {}); } catch (_) {}
-    }
-    if (!audioUnlocked && ac) {
-      audioUnlocked = true;
       try {
-        const b = ac.createBuffer(1, 1, 22050);
-        const s = ac.createBufferSource();
-        s.buffer = b;
-        s.connect(ac.destination);
-        s.start(0);
+        ac.resume().then(() => {
+          // Desbloqueig amb buffer silenciós un cop running
+          try {
+            const b = ac.createBuffer(1, 1, 22050);
+            const s = ac.createBufferSource();
+            s.buffer = b;
+            s.connect(ac.destination);
+            s.start(0);
+          } catch (_) {}
+        }).catch(() => {});
       } catch (_) {}
     }
     return ac;
   }
 
   function playTone(freq, start, dur, type, vol, slideTo) {
-    if (!ac) return;
+    if (!ac || !masterOut) return;
     const o = ac.createOscillator();
     const g = ac.createGain();
     o.type = type;
@@ -939,13 +974,13 @@
     g.gain.linearRampToValueAtTime(vol, start + 0.008);
     g.gain.exponentialRampToValueAtTime(0.0008, start + dur);
     o.connect(g);
-    g.connect(ac.destination);
+    g.connect(masterOut);
     o.start(start);
     o.stop(start + dur + 0.02);
   }
 
   function playNoise(start, dur, vol, hpFreq, bpFreq, slideBpTo) {
-    if (!ac) return;
+    if (!ac || !masterOut) return;
     const len = Math.max(1, Math.floor(ac.sampleRate * dur));
     const buf = ac.createBuffer(1, len, ac.sampleRate);
     const data = buf.getChannelData(0);
@@ -963,7 +998,7 @@
     g.gain.exponentialRampToValueAtTime(0.001, start + dur);
     src.connect(filter);
     filter.connect(g);
-    g.connect(ac.destination);
+    g.connect(masterOut);
     src.start(start);
   }
 
@@ -1150,18 +1185,29 @@
     const a = ensureAudio();
     if (!a) return;
     musicOn = true;
-    nextBarTime = a.currentTime + 0.08;
-    const tick = () => {
-      if (musicOn && ac && nextBarTime < ac.currentTime + 1.2) {
-        scheduleRumba(nextBarTime);
-        nextBarTime += 8;
-      }
-    };
-    tick();
-    musicTimer = setInterval(tick, 250);
     btnMusic.textContent = '■ Rumba';
     btnMusic.classList.add('active');
     btnMusic.setAttribute('aria-pressed', 'true');
+
+    const startLoop = () => {
+      if (!musicOn || !ac) return;
+      nextBarTime = ac.currentTime + 0.08;
+      const tick = () => {
+        if (musicOn && ac && ac.state === 'running' && nextBarTime < ac.currentTime + 1.2) {
+          scheduleRumba(nextBarTime);
+          nextBarTime += 8;
+        }
+      };
+      tick();
+      clearInterval(musicTimer);
+      musicTimer = setInterval(tick, 250);
+    };
+
+    if (a.state === 'running') {
+      startLoop();
+    } else {
+      a.resume().then(startLoop).catch(startLoop);
+    }
   }
 
   btnMusic.addEventListener('click', () => { toggleMusic(); btnMusic.blur(); });
@@ -3702,6 +3748,8 @@
   stageWrap.addEventListener('contextmenu', e => e.preventDefault());
   document.addEventListener('gesturestart', e => e.preventDefault(), { passive: false });
   document.addEventListener('touchstart', () => { if (!ac || ac.state !== 'running') ensureAudio(); }, { passive: true });
+  document.addEventListener('touchend', () => { if (!ac || ac.state !== 'running') ensureAudio(); }, { passive: true });
+  document.addEventListener('click', () => { if (!ac || ac.state !== 'running') ensureAudio(); }, { passive: true });
 
   function startInput(id, role) {
     if (gameOver) return;
